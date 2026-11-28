@@ -83,6 +83,10 @@ if (item[0].trim().toLowerCase() === "scholarly commentary") {
   openArchaeology(workspace);
   return;
 }
+    if (item[0].trim().toLowerCase() === "theology") {
+  openTheology(workspace);
+  return;
+}
   const passage = document.querySelector("#scripture h2").textContent;
 
   workspace.innerHTML = `
