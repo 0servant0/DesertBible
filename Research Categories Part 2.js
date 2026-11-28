@@ -22029,3 +22029,5448 @@ function openManuscripts(workspace) {
 
 }
 
+async function openPlacesGeography(workspace) {
+  "use strict";
+
+  const repository =
+    "https://github.com/openbibleinfo/Bible-Geocoding-Data";
+
+  const raw =
+    "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/main/";
+
+  const resources = [
+    [
+      "OpenBible Biblical Geography",
+      "Biblical places, competing identifications, references and source documentation.",
+      "https://www.openbible.info/geo/"
+    ],
+    [
+      "Pleiades",
+      "Research gazetteer of ancient geographical locations.",
+      "https://pleiades.stoa.org/"
+    ],
+    [
+      "Digital Atlas of the Roman Empire",
+      "Geographical research into the ancient Roman world.",
+      "https://imperium.ahlfeldt.se/"
+    ],
+    [
+      "Ancient World Mapping Center",
+      "Historical cartography and ancient geographical research.",
+      "https://awmc.unc.edu/"
+    ],
+    [
+      "ORACC",
+      "Ancient Mesopotamian texts and historical documentation.",
+      "https://oracc.museum.upenn.edu/"
+    ],
+    [
+      "British Museum",
+      "Archaeological objects and ancient Near Eastern collections.",
+      "https://www.britishmuseum.org/collection"
+    ],
+    [
+      "UNESCO World Heritage",
+      "Documentation of archaeological and historical sites.",
+      "https://whc.unesco.org/en/list/"
+    ],
+    [
+      "Israel Antiquities Authority",
+      "Archaeological research and heritage documentation.",
+      "https://www.antiquities.org.il/"
+    ],
+    [
+      "Bible Mapper",
+      "Historical biblical cartography.",
+      "https://biblemapper.com/"
+    ],
+    [
+      "STEP Bible",
+      "Biblical passages and original-language research.",
+      "https://www.stepbible.org/"
+    ],
+    [
+      "OpenStreetMap",
+      "Modern geographical mapping.",
+      "https://www.openstreetmap.org/"
+    ],
+    [
+      "OpenTopoMap",
+      "Modern topographic mapping.",
+      "https://opentopomap.org/"
+    ]
+  ];
+
+  const books = [
+    "Genesis","Exodus","Leviticus","Numbers",
+    "Deuteronomy","Joshua","Judges","Ruth",
+    "1 Samuel","2 Samuel","1 Kings","2 Kings",
+    "1 Chronicles","2 Chronicles","Ezra",
+    "Nehemiah","Esther","Job","Psalms",
+    "Proverbs","Ecclesiastes","Song of Solomon",
+    "Isaiah","Jeremiah","Lamentations","Ezekiel",
+    "Daniel","Hosea","Joel","Amos","Obadiah",
+    "Jonah","Micah","Nahum","Habakkuk",
+    "Zephaniah","Haggai","Zechariah","Malachi",
+    "Matthew","Mark","Luke","John","Acts",
+    "Romans","1 Corinthians","2 Corinthians",
+    "Galatians","Ephesians","Philippians",
+    "Colossians","1 Thessalonians","2 Thessalonians",
+    "1 Timothy","2 Timothy","Titus","Philemon",
+    "Hebrews","James","1 Peter","2 Peter",
+    "1 John","2 John","3 John","Jude","Revelation"
+  ];
+
+  /*
+    Editorial research profiles.
+    Coordinates identify modern locations or
+    approximate representative points.
+
+    They do not establish exact ancient boundaries.
+  */
+
+  const profiles = [
+
+    [
+      "Jerusalem",
+      "Southern Levant",
+      "Ancient city",
+      31.778,35.235,
+      "Established",
+      "Jerusalem",
+      "2 Samuel 5:6–10; 1 Kings 6; Micah 1:1; Luke 19:28–44",
+      "Political and religious center of Judah. Associated with the Davidic monarchy, First and Second Temple periods, and major events in the New Testament.",
+      "The precise locations and historical extent of some ancient structures remain debated."
+    ],
+
+    [
+      "Samaria",
+      "Southern Levant",
+      "Ancient city",
+      32.276,35.190,
+      "Established",
+      "Sebastia archaeological site",
+      "1 Kings 16:24; 2 Kings 17; Micah 1:1–7",
+      "Founded as a royal capital by Omri according to Kings. The site contains remains associated with Israelite and later periods.",
+      "The ancient city must be distinguished from the wider region also called Samaria."
+    ],
+
+    [
+      "Bethlehem",
+      "Southern Levant",
+      "Ancient city",
+      31.704,35.207,
+      "Established",
+      "Bethlehem",
+      "Ruth 1:1–2; 1 Samuel 16; Micah 5:2; Matthew 2",
+      "Associated with Ruth, David and the birth narratives of Jesus.",
+      "Identification of the city does not independently establish the precise location of every event described."
+    ],
+
+    [
+      "Jericho",
+      "Jordan Valley",
+      "Archaeological site",
+      31.871,35.444,
+      "Established",
+      "Tell es-Sultan",
+      "Joshua 2–6; Luke 19:1–10",
+      "An ancient settlement near the Jordan Valley with a long archaeological history.",
+      "The chronology and archaeological interpretation of the destruction described in Joshua remain disputed. New Testament Jericho also occupied areas beyond the ancient tell."
+    ],
+
+    [
+      "Lachish",
+      "Shephelah",
+      "Archaeological site",
+      31.565,34.848,
+      "Established",
+      "Tel Lachish",
+      "Joshua 10; 2 Kings 18:14; Micah 1:13",
+      "A fortified Judean city documented through excavation and Assyrian reliefs depicting Sennacherib's conquest in 701 BCE.",
+      "Archaeological evidence for the Assyrian campaign must be distinguished from earlier destruction levels."
+    ],
+
+    [
+      "Megiddo",
+      "Jezreel Valley",
+      "Archaeological site",
+      32.584,35.184,
+      "Established",
+      "Tel Megiddo",
+      "Joshua 12:21; 1 Kings 9:15; 2 Kings 23:29",
+      "A strategic settlement controlling important routes through the region.",
+      "The dating and attribution of particular monumental structures remain subjects of scholarly discussion."
+    ],
+
+    [
+      "Hazor",
+      "Northern Levant",
+      "Archaeological site",
+      33.017,35.570,
+      "Established",
+      "Tel Hazor",
+      "Joshua 11; Judges 4; 1 Kings 9:15",
+      "A major Bronze Age urban center and later Iron Age settlement.",
+      "The historical attribution of destruction layers should not be assumed without examining their chronology."
+    ],
+
+    [
+      "Dan",
+      "Northern Levant",
+      "Archaeological site",
+      33.249,35.652,
+      "Established",
+      "Tel Dan",
+      "Judges 18; 1 Kings 12:29; 2 Kings 10:29",
+      "An important northern settlement associated with Israelite worship and the discovery of the Tel Dan inscription.",
+      "The inscription is fragmentary and must be interpreted independently from later historical reconstructions."
+    ],
+
+    [
+      "Beersheba",
+      "Negev",
+      "Archaeological site",
+      31.245,34.840,
+      "Established",
+      "Tel Be'er Sheva",
+      "Genesis 21:31; Genesis 26:23; Amos 5:5",
+      "Associated with patriarchal narratives and the southern extent of Israelite settlement.",
+      "The excavated Iron Age town and locations associated with earlier narratives are not necessarily identical."
+    ],
+
+    [
+      "Hebron",
+      "Southern Levant",
+      "Ancient city",
+      31.535,35.095,
+      "Established",
+      "Hebron",
+      "Genesis 23; Joshua 14:13; 2 Samuel 2:1–4",
+      "Associated with patriarchal traditions and David's early reign.",
+      "Traditional associations with specific burial locations do not constitute independent verification of individual burials."
+    ],
+
+    [
+      "Shechem",
+      "Central Highlands",
+      "Archaeological site",
+      32.213,35.282,
+      "Established",
+      "Tell Balata",
+      "Genesis 12:6; Joshua 24; 1 Kings 12",
+      "An important settlement situated between Mount Gerizim and Mount Ebal.",
+      "The identification of the settlement does not establish every event associated with it."
+    ],
+
+    [
+      "Shiloh",
+      "Central Highlands",
+      "Archaeological site",
+      32.055,35.290,
+      "Established",
+      "Khirbet Seilun",
+      "Joshua 18:1; 1 Samuel 1–4; Jeremiah 7:12",
+      "Associated with early Israelite worship and the sanctuary traditions of Samuel.",
+      "The exact location and physical arrangement of the biblical sanctuary remain uncertain."
+    ],
+
+    [
+      "Bethel",
+      "Central Highlands",
+      "Ancient city",
+      31.928,35.238,
+      "Probable",
+      "Beitin",
+      "Genesis 28:19; Genesis 35; 1 Kings 12:29",
+      "Associated with patriarchal narratives and northern Israelite religious activity.",
+      "Beitin is the conventional identification, although alternatives have been proposed."
+    ],
+
+    [
+      "Gezer",
+      "Shephelah",
+      "Archaeological site",
+      31.859,34.920,
+      "Established",
+      "Tel Gezer",
+      "Joshua 10:33; 1 Kings 9:15–17",
+      "An important fortified settlement near routes connecting the coastal plain and inland highlands.",
+      "The attribution of individual construction phases to named biblical rulers requires archaeological and chronological analysis."
+    ],
+
+    [
+      "Moresheth-Gath",
+      "Shephelah",
+      "Ancient settlement",
+      null,null,
+      "Disputed",
+      "Several proposed locations",
+      "Micah 1:1,14; Jeremiah 26:18",
+      "The hometown associated with the prophet Micah, situated within the geographical setting of Judah's western foothills.",
+      "Its precise archaeological identification is uncertain. No definitive point is assigned in this editorial profile."
+    ],
+
+    [
+      "Gath",
+      "Shephelah",
+      "Archaeological site",
+      31.700,34.847,
+      "Established",
+      "Tell es-Safi",
+      "1 Samuel 17:4; 2 Kings 12:17; Micah 1:10",
+      "One of the principal Philistine cities, associated with major Iron Age settlement remains.",
+      "Biblical references and excavated evidence must be compared according to their respective historical periods."
+    ],
+
+    [
+      "Ashkelon",
+      "Mediterranean Coast",
+      "Ancient city",
+      31.665,34.548,
+      "Established",
+      "Tel Ashkelon",
+      "Judges 14:19; Jeremiah 47; Zephaniah 2:4",
+      "A major coastal city associated with Philistine history and Mediterranean commerce.",
+      "The city underwent numerous changes in population, political control and settlement extent."
+    ],
+
+    [
+      "Ashdod",
+      "Mediterranean Coast",
+      "Archaeological site",
+      31.752,34.656,
+      "Established",
+      "Tel Ashdod",
+      "Joshua 11:22; 1 Samuel 5; Isaiah 20",
+      "A principal Philistine settlement documented in biblical and Assyrian sources.",
+      "The ancient inland settlement should be distinguished from the modern coastal city."
+    ],
+
+    [
+      "Tyre",
+      "Phoenician Coast",
+      "Ancient city",
+      33.271,35.194,
+      "Established",
+      "Sur",
+      "1 Kings 5; Ezekiel 26–28; Acts 21:3–6",
+      "A major Phoenician maritime and commercial center.",
+      "The ancient island and mainland settlements must be distinguished. Alexander's causeway altered the coastline."
+    ],
+
+    [
+      "Sidon",
+      "Phoenician Coast",
+      "Ancient city",
+      33.563,35.369,
+      "Established",
+      "Saida",
+      "Genesis 10:15; 1 Kings 16:31; Mark 7:31",
+      "An influential Phoenician coastal center associated with maritime trade.",
+      "Continuous occupation complicates reconstruction of earlier urban phases."
+    ],
+
+    [
+      "Damascus",
+      "Syria",
+      "Ancient city",
+      33.511,36.306,
+      "Established",
+      "Damascus",
+      "Genesis 14:15; 2 Kings 5; Acts 9",
+      "A major inland city associated with Aramean kingdoms and Paul's conversion narrative.",
+      "Modern city coordinates represent the historical urban area rather than every ancient structure."
+    ],
+
+    [
+      "Nineveh",
+      "Mesopotamia",
+      "Archaeological site",
+      36.360,43.153,
+      "Established",
+      "Ancient Nineveh, Mosul",
+      "Genesis 10:11; Jonah 3; Nahum 1:1",
+      "A major Neo-Assyrian royal capital associated especially with Sennacherib and Ashurbanipal.",
+      "The ancient city's size, population and chronology should be evaluated separately from literary descriptions."
+    ],
+
+    [
+      "Babylon",
+      "Mesopotamia",
+      "Archaeological site",
+      32.543,44.421,
+      "Established",
+      "Babylon archaeological site",
+      "2 Kings 25; Jeremiah 29; Daniel 1",
+      "A major Mesopotamian city and capital associated with Nebuchadnezzar II and the Babylonian exile.",
+      "Historical Babylon must be distinguished from symbolic uses of Babylon in later biblical literature."
+    ],
+
+    [
+      "Ur",
+      "Mesopotamia",
+      "Archaeological site",
+      30.963,46.103,
+      "Disputed",
+      "Tell el-Muqayyar",
+      "Genesis 11:28–31; Nehemiah 9:7",
+      "The southern Mesopotamian city of Ur is securely identified archaeologically and is a conventional identification of biblical Ur of the Chaldeans.",
+      "The identification of the patriarchal homeland with this particular Ur is debated."
+    ],
+
+    [
+      "Haran",
+      "Upper Mesopotamia",
+      "Ancient city",
+      36.865,39.031,
+      "Established",
+      "Harran",
+      "Genesis 11:31; Genesis 12:4; Genesis 29:4",
+      "A historically important settlement on routes through northern Mesopotamia.",
+      "The existence of the ancient city is distinct from verification of the individual patriarchal journeys."
+    ],
+
+    [
+      "Susa",
+      "Persia",
+      "Archaeological site",
+      32.190,48.257,
+      "Established",
+      "Shush",
+      "Nehemiah 1:1; Esther 1:2; Daniel 8:2",
+      "A major Elamite and Achaemenid administrative and royal center.",
+      "The identification of royal buildings does not independently demonstrate the historicity of every narrative set there."
+    ],
+
+    [
+      "Memphis",
+      "Egypt",
+      "Archaeological site",
+      29.849,31.254,
+      "Established",
+      "Mit Rahina",
+      "Isaiah 19:13; Jeremiah 44:1; Ezekiel 30:13",
+      "A major ancient Egyptian administrative and religious center.",
+      "Its archaeological remains represent multiple periods of Egyptian history."
+    ],
+
+    [
+      "Alexandria",
+      "Egypt",
+      "Ancient city",
+      31.200,29.918,
+      "Established",
+      "Alexandria",
+      "Acts 6:9; Acts 18:24; Acts 27:6",
+      "A major Hellenistic and Roman intellectual, commercial and Jewish cultural center.",
+      "Many ancient remains are buried beneath the modern city or lie underwater."
+    ],
+
+    [
+      "Nazareth",
+      "Galilee",
+      "Ancient settlement",
+      32.702,35.297,
+      "Established",
+      "Nazareth",
+      "Matthew 2:23; Luke 4:16; John 1:46",
+      "Associated with Jesus' upbringing and early ministry.",
+      "The extent and population of the early Roman settlement cannot be inferred directly from the modern city."
+    ],
+
+    [
+      "Capernaum",
+      "Galilee",
+      "Archaeological site",
+      32.881,35.575,
+      "Established",
+      "Kefar Nahum",
+      "Matthew 4:13; Mark 1:21; John 6:59",
+      "A lakeside settlement prominent in the Gospel accounts of Jesus' ministry.",
+      "The visible monumental synagogue belongs to a later period than Jesus' ministry."
+    ],
+
+    [
+      "Cana",
+      "Galilee",
+      "Ancient settlement",
+      null,null,
+      "Disputed",
+      "Khirbet Qana and Kafr Kanna are among proposed sites",
+      "John 2:1–11; John 4:46; John 21:2",
+      "Associated with the wedding narrative and other events in John's Gospel.",
+      "Several proposed identifications exist. No single location should be presented as conclusively established."
+    ],
+
+    [
+      "Magdala",
+      "Galilee",
+      "Archaeological site",
+      32.825,35.517,
+      "Probable",
+      "Migdal archaeological area",
+      "Luke 8:2; Matthew 27:56",
+      "An ancient settlement associated conventionally with Mary Magdalene's geographical designation.",
+      "The relationship between ancient place names and individual literary references requires careful distinction."
+    ],
+
+    [
+      "Caesarea Maritima",
+      "Mediterranean Coast",
+      "Archaeological site",
+      32.500,34.890,
+      "Established",
+      "Caesarea",
+      "Acts 10; Acts 23–26",
+      "A major Roman administrative center developed under Herod the Great. The Pilate inscription was discovered here.",
+      "The geographical identification does not independently verify each event in Acts."
+    ],
+
+    [
+      "Caesarea Philippi",
+      "Northern Levant",
+      "Archaeological site",
+      33.248,35.694,
+      "Established",
+      "Banias",
+      "Matthew 16:13; Mark 8:27",
+      "A settlement near the headwaters of the Jordan associated with the sanctuary of Pan and Herodian administration.",
+      "The Gospel accounts identify the surrounding district, not necessarily a precise archaeological spot."
+    ],
+
+    [
+      "Bethany",
+      "Southern Levant",
+      "Ancient settlement",
+      31.771,35.263,
+      "Probable",
+      "Al-Eizariya",
+      "John 11; John 12:1; Mark 14:3",
+      "Associated with Lazarus, Martha and Mary near Jerusalem.",
+      "This Bethany must be distinguished from Bethany beyond the Jordan in John 1:28."
+    ],
+
+    [
+      "Emmaus",
+      "Southern Levant",
+      "Ancient settlement",
+      null,null,
+      "Disputed",
+      "Several proposed sites",
+      "Luke 24:13–35",
+      "The destination of two disciples in Luke's resurrection narrative.",
+      "Emmaus Nicopolis, Abu Ghosh, El-Qubeibeh and other locations have been proposed. Manuscript distance variants complicate identification."
+    ],
+
+    [
+      "Sea of Galilee",
+      "Galilee",
+      "Body of water",
+      32.820,35.590,
+      "Established",
+      "Lake Kinneret",
+      "Matthew 4:18; Mark 4:35–41; John 6",
+      "A freshwater lake central to the geography of Jesus' Galilean ministry.",
+      "Coordinates represent the lake generally; ancient shoreline positions and water levels varied."
+    ],
+
+    [
+      "Dead Sea",
+      "Jordan Valley",
+      "Body of water",
+      31.500,35.470,
+      "Established",
+      "Dead Sea",
+      "Genesis 14:3; Numbers 34:3; Joshua 3:16",
+      "A hypersaline lake forming a major feature of the southern Jordan Rift Valley.",
+      "The modern shoreline differs substantially from shorelines in ancient periods."
+    ],
+
+    [
+      "Jordan River",
+      "Jordan Valley",
+      "River",
+      32.000,35.550,
+      "Established",
+      "Jordan River",
+      "Joshua 3; 2 Kings 5; Matthew 3:13",
+      "A major river forming an important geographical and narrative feature throughout Scripture.",
+      "The displayed coordinate is representative and does not identify a particular crossing or baptism site."
+    ],
+
+    [
+      "Mount Carmel",
+      "Northern Levant",
+      "Mountain range",
+      32.730,35.025,
+      "Established",
+      "Carmel range",
+      "1 Kings 18; Amos 1:2; Micah 7:14",
+      "A prominent mountain range extending toward the Mediterranean coast.",
+      "The traditional location of Elijah's confrontation is not independently established by the identification of the mountain range."
+    ],
+
+    [
+      "Mount Sinai",
+      "Egypt and Arabian region",
+      "Mountain",
+      null,null,
+      "Disputed",
+      "Multiple proposed identifications",
+      "Exodus 19–34; Deuteronomy 33:2",
+      "Associated with the giving of the covenant and law in the Exodus narrative.",
+      "Jebel Musa is a traditional identification. Other proposals exist, and no location enjoys universally accepted archaeological confirmation."
+    ],
+
+    [
+      "Mount of Olives",
+      "Southern Levant",
+      "Mountain ridge",
+      31.779,35.245,
+      "Established",
+      "Mount of Olives, Jerusalem",
+      "Zechariah 14:4; Matthew 24:3; Acts 1:12",
+      "A ridge east of Jerusalem associated with biblical prophetic and Gospel traditions.",
+      "Individual traditional sites on the ridge require independent assessment."
+    ],
+
+    [
+      "Mount Gerizim",
+      "Central Highlands",
+      "Mountain",
+      32.200,35.273,
+      "Established",
+      "Jabal Jarizim",
+      "Deuteronomy 11:29; Joshua 8:33; John 4:20",
+      "A mountain overlooking Shechem and a central sacred location in Samaritan tradition.",
+      "The archaeological sanctuary and its successive historical phases require distinction."
+    ],
+
+    [
+      "Mount Ebal",
+      "Central Highlands",
+      "Mountain",
+      32.233,35.273,
+      "Established",
+      "Jabal Ebal",
+      "Deuteronomy 11:29; Joshua 8:30–35",
+      "Located north of Shechem and associated with covenant ceremonies.",
+      "The interpretation of particular archaeological structures as biblical altars remains disputed."
+    ],
+
+    [
+      "Antioch",
+      "Syria",
+      "Ancient city",
+      36.202,36.160,
+      "Established",
+      "Antakya",
+      "Acts 11:19–26; Acts 13:1–3; Galatians 2:11",
+      "A major Roman city and an important center of early Christianity.",
+      "Syrian Antioch must be distinguished from Pisidian Antioch."
+    ],
+
+    [
+      "Tarsus",
+      "Cilicia",
+      "Ancient city",
+      36.917,34.892,
+      "Established",
+      "Tarsus",
+      "Acts 9:11; Acts 21:39; Acts 22:3",
+      "An important city of Cilicia identified in Acts as Paul's birthplace.",
+      "The ancient urban landscape is only partly recoverable beneath modern occupation."
+    ],
+
+    [
+      "Ephesus",
+      "Asia Minor",
+      "Archaeological site",
+      37.939,27.341,
+      "Established",
+      "Ephesus archaeological site",
+      "Acts 19; 1 Corinthians 16:8; Revelation 2:1–7",
+      "A major Roman provincial city associated with the Artemis cult and early Christian communities.",
+      "Sedimentation and coastal changes have altered its relationship to the sea."
+    ],
+
+    [
+      "Corinth",
+      "Greece",
+      "Archaeological site",
+      37.906,22.880,
+      "Established",
+      "Ancient Corinth",
+      "Acts 18; 1 Corinthians 1:2; 2 Corinthians 1:1",
+      "An important Roman colony with strategic commercial connections.",
+      "Greek Corinth and its later Roman refoundation represent distinct historical phases."
+    ],
+
+    [
+      "Athens",
+      "Greece",
+      "Ancient city",
+      37.972,23.726,
+      "Established",
+      "Athens",
+      "Acts 17:16–34",
+      "A major center of Greek philosophy, religion and intellectual culture.",
+      "The exact physical setting of Paul's Areopagus address is not established solely by identifying Athens."
+    ],
+
+    [
+      "Philippi",
+      "Macedonia",
+      "Archaeological site",
+      41.013,24.286,
+      "Established",
+      "Philippi archaeological site",
+      "Acts 16; Philippians 1:1",
+      "A Roman colony situated along the Via Egnatia and associated with Paul's missionary activity.",
+      "The identification of the city does not establish the exact location of every narrated event."
+    ],
+
+    [
+      "Thessalonica",
+      "Macedonia",
+      "Ancient city",
+      40.640,22.944,
+      "Established",
+      "Thessaloniki",
+      "Acts 17:1–9; 1 Thessalonians 1:1",
+      "A strategically important Macedonian city associated with early Christian communities.",
+      "Modern urban development covers substantial portions of the ancient settlement."
+    ],
+
+    [
+      "Berea",
+      "Macedonia",
+      "Ancient city",
+      40.524,22.202,
+      "Established",
+      "Veria",
+      "Acts 17:10–15",
+      "A Macedonian settlement visited during Paul's missionary travels.",
+      "Later religious monuments do not necessarily identify first-century activity sites."
+    ],
+
+    [
+      "Rome",
+      "Italy",
+      "Ancient city",
+      41.893,12.486,
+      "Established",
+      "Rome",
+      "Acts 28; Romans 1:7",
+      "Imperial capital and a major setting for early Christian history.",
+      "Traditions concerning particular apostolic burial locations require separate historical examination."
+    ],
+
+    [
+      "Patmos",
+      "Aegean",
+      "Island",
+      37.310,26.550,
+      "Established",
+      "Patmos",
+      "Revelation 1:9",
+      "An Aegean island identified in Revelation as the location of John's visionary experience.",
+      "The traditional cave associated with Revelation cannot independently establish the exact location of its composition."
+    ],
+
+    [
+      "Smyrna",
+      "Asia Minor",
+      "Ancient city",
+      38.418,27.138,
+      "Established",
+      "Izmir",
+      "Revelation 2:8–11",
+      "An important commercial city and one of the seven churches addressed in Revelation.",
+      "Earlier and later settlements called Smyrna occupied different urban locations."
+    ],
+
+    [
+      "Pergamum",
+      "Asia Minor",
+      "Archaeological site",
+      39.132,27.183,
+      "Established",
+      "Bergama archaeological area",
+      "Revelation 2:12–17",
+      "A major Hellenistic and Roman political and religious center.",
+      "Identifying a particular monument with the expression Satan's throne remains interpretive rather than established."
+    ],
+
+    [
+      "Thyatira",
+      "Asia Minor",
+      "Ancient city",
+      38.918,27.838,
+      "Established",
+      "Akhisar",
+      "Acts 16:14; Revelation 2:18–29",
+      "A city associated with commercial activity and early Christian communities.",
+      "The surviving archaeological evidence is limited by continuous modern occupation."
+    ],
+
+    [
+      "Sardis",
+      "Asia Minor",
+      "Archaeological site",
+      38.488,28.040,
+      "Established",
+      "Sart archaeological area",
+      "Revelation 3:1–6",
+      "Former Lydian royal capital and later Roman city.",
+      "Its surviving structures belong to multiple historical periods."
+    ],
+
+    [
+      "Philadelphia",
+      "Asia Minor",
+      "Ancient city",
+      38.350,28.518,
+      "Established",
+      "Alasehir",
+      "Revelation 3:7–13",
+      "An ancient city of western Asia Minor addressed in Revelation.",
+      "Much of its ancient urban fabric remains beneath later occupation."
+    ],
+
+    [
+      "Laodicea",
+      "Asia Minor",
+      "Archaeological site",
+      37.835,29.109,
+      "Established",
+      "Laodicea on the Lycus",
+      "Colossians 4:13–16; Revelation 3:14–22",
+      "A prosperous Roman city in the Lycus Valley associated with early Christian communities.",
+      "Popular interpretations of the lukewarm imagery in Revelation should be tested against archaeological and literary evidence."
+    ],
+
+    [
+      "Colossae",
+      "Asia Minor",
+      "Archaeological site",
+      37.786,29.259,
+      "Established",
+      "Colossae mound",
+      "Colossians 1:2; Colossians 4:12–16",
+      "An ancient settlement in the Lycus Valley associated with the Epistle to the Colossians.",
+      "Detailed archaeological knowledge is comparatively limited."
+    ]
+
+  ].map((r,i) => ({
+
+    id:"GEO-" + String(i+1).padStart(3,"0"),
+
+    name:r[0],
+    region:r[1],
+    type:r[2],
+    lat:r[3],
+    lon:r[4],
+    confidence:r[5],
+    modern:r[6],
+    references:r[7],
+    history:r[8],
+    limitation:r[9]
+
+  }));
+
+  const journeys = [
+
+    {
+      name:"Abraham's Migration",
+      period:"Patriarchal narratives",
+      reference:"Genesis 11:31–12:9",
+      stops:["Ur","Haran","Shechem","Bethel"],
+      description:"The narrative describes movement from Ur through Haran into Canaan.",
+      limitation:"The identification of biblical Ur and the exact routes and chronology remain debated."
+    },
+
+    {
+      name:"Israel's Royal Capitals",
+      period:"Iron Age",
+      reference:"2 Samuel 5; 1 Kings 12; 1 Kings 16",
+      stops:["Hebron","Jerusalem","Shechem","Samaria"],
+      description:"Explore major political centers associated with the monarchy and the divided kingdoms.",
+      limitation:"This sequence represents selected political centers, not a single historical journey."
+    },
+
+    {
+      name:"Micah's Geographical World",
+      period:"Eighth century BCE",
+      reference:"Micah 1",
+      stops:["Samaria","Jerusalem","Gath","Moresheth-Gath","Lachish"],
+      description:"Explore the cities and regions associated with Micah's opening prophetic oracle.",
+      limitation:"The literary progression of Micah 1 is not necessarily a record of the prophet's physical itinerary."
+    },
+
+    {
+      name:"Babylonian Exile",
+      period:"Sixth century BCE",
+      reference:"2 Kings 24–25; Jeremiah 29",
+      stops:["Jerusalem","Babylon"],
+      description:"Study the geographical relationship between Judah and Babylonia during the deportations.",
+      limitation:"Connecting lines do not reconstruct the exact deportation routes."
+    },
+
+    {
+      name:"Jesus' Galilean Ministry",
+      period:"First century CE",
+      reference:"Matthew 4; Mark 1–6; John 2",
+      stops:["Nazareth","Cana","Capernaum","Sea of Galilee"],
+      description:"Explore prominent locations associated with Jesus' Galilean ministry.",
+      limitation:"The sequence is thematic, not a unified chronological itinerary of the four Gospels."
+    },
+
+    {
+      name:"Paul's Damascus Experience",
+      period:"First century CE",
+      reference:"Acts 9:1–30",
+      stops:["Jerusalem","Damascus","Jerusalem","Tarsus"],
+      description:"Trace selected locations in the narrative of Paul's conversion and subsequent movements.",
+      limitation:"The exact location of Paul's encounter on the road is unknown."
+    },
+
+    {
+      name:"Paul's Second Missionary Journey",
+      period:"First century CE",
+      reference:"Acts 15:36–18:22",
+      stops:["Antioch","Philippi","Thessalonica","Berea","Athens","Corinth","Ephesus","Caesarea Maritima"],
+      description:"Explore selected major locations associated with Paul's second missionary journey.",
+      limitation:"This is an abbreviated list. Straight connecting lines do not represent established Roman roads or sea routes."
+    },
+
+    {
+      name:"Seven Churches of Revelation",
+      period:"First century CE",
+      reference:"Revelation 2–3",
+      stops:["Ephesus","Smyrna","Pergamum","Thyatira","Sardis","Philadelphia","Laodicea"],
+      description:"Examine the seven cities addressed in Revelation in their literary order.",
+      limitation:"The sequence reflects the order of the letters and does not prove a particular messenger's route."
+    },
+
+    {
+      name:"Paul's Journey to Rome",
+      period:"First century CE",
+      reference:"Acts 27–28",
+      stops:["Caesarea Maritima","Sidon","Rome"],
+      description:"Explore selected departure, intermediate and destination locations in Paul's voyage.",
+      limitation:"This abbreviated sequence does not reconstruct the voyage, shipwreck or complete maritime itinerary."
+    }
+
+  ];
+
+  const glossary = [
+    [
+      "Tell",
+      "An archaeological mound formed through successive phases of human settlement."
+    ],
+    [
+      "Topography",
+      "The physical configuration of a landscape, including elevation, valleys and slopes."
+    ],
+    [
+      "Toponym",
+      "A geographical place name."
+    ],
+    [
+      "Historical geography",
+      "The investigation of geographical conditions, settlement patterns and spatial relationships in past periods."
+    ],
+    [
+      "Gazetteer",
+      "An organized catalogue of geographical locations and associated information."
+    ],
+    [
+      "Provenance",
+      "The documented origin or archaeological context of an object or geographical claim."
+    ],
+    [
+      "Georeferencing",
+      "Connecting geographical information to a coordinate-based spatial system."
+    ],
+    [
+      "Representative point",
+      "A coordinate used to represent a larger geographical feature rather than its exact boundaries."
+    ],
+    [
+      "Shephelah",
+      "The foothill region between Judah's central highlands and the Mediterranean coastal plain."
+    ],
+    [
+      "Negev",
+      "A southern arid geographical region with boundaries that vary according to historical and geographical usage."
+    ],
+    [
+      "Arabah",
+      "A geographical depression associated with the Jordan Rift system."
+    ],
+    [
+      "Levant",
+      "A historical-geographical designation for the eastern Mediterranean region."
+    ],
+    [
+      "Mesopotamia",
+      "The historical region associated with the Tigris and Euphrates river systems."
+    ],
+    [
+      "Decapolis",
+      "A grouping of cities in the eastern Roman world, associated with Hellenistic and Roman urban culture."
+    ],
+    [
+      "Asia Minor",
+      "The Anatolian peninsula, corresponding broadly to much of modern Türkiye."
+    ],
+    [
+      "Roman province of Asia",
+      "A Roman administrative province occupying much of western Asia Minor, not the modern continent of Asia."
+    ],
+    [
+      "Wadi",
+      "A valley or drainage channel that may carry seasonal water."
+    ],
+    [
+      "Stratigraphy",
+      "The study of successive archaeological deposits and their relative relationships."
+    ],
+    [
+      "Palaeogeography",
+      "The reconstruction of geographical conditions in previous historical or geological periods."
+    ],
+    [
+      "Great-circle distance",
+      "The shortest approximate distance between two coordinates along Earth's spherical surface. It does not represent an actual travel route."
+    ]
+  ];
+
+  const root = document.createElement("div");
+
+  root.className = "dbgeo";
+
+  workspace.replaceChildren(root);
+
+  root.innerHTML = `
+    <style>
+
+      .dbgeo{
+        color:#f1efe7;
+        font-size:15px;
+        line-height:1.65;
+      }
+
+      .dbgeo *{
+        box-sizing:border-box;
+      }
+
+      .dbgeo h2,
+      .dbgeo h3,
+      .dbgeo h4{
+        color:#e0c38a;
+        margin-top:0;
+      }
+
+      .dbgeo .geoHero{
+        padding:30px;
+        border:1px solid #806944;
+        border-radius:18px;
+        background:
+          radial-gradient(
+            ellipse at top right,
+            #96754155,
+            transparent 65%
+          ),
+          linear-gradient(
+            135deg,#28261e,#141512
+          );
+      }
+
+      .dbgeo .geoHero h2{
+        font:clamp(34px,6vw,54px)
+          Georgia,serif;
+        margin:15px 0;
+      }
+
+      .dbgeo .geoEyebrow{
+        color:#c9aa70;
+        font-size:11px;
+        letter-spacing:3px;
+        text-transform:uppercase;
+      }
+
+      .dbgeo .geoMuted{
+        color:#aaa99e;
+      }
+
+      .dbgeo .geoStats,
+      .dbgeo .geoGrid,
+      .dbgeo .geoControls{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(170px,1fr));
+        gap:12px;
+        margin:15px 0;
+      }
+
+      .dbgeo .geoGrid{
+        grid-template-columns:
+          repeat(auto-fit,minmax(260px,1fr));
+      }
+
+      .dbgeo .geoStat,
+      .dbgeo .geoCard{
+        border:1px solid #514633;
+        border-radius:12px;
+        padding:16px;
+        background:#20211d;
+        min-width:0;
+        overflow-wrap:anywhere;
+      }
+
+      .dbgeo .geoStat strong{
+        display:block;
+        color:#e0c38a;
+        font-size:30px;
+      }
+
+      .dbgeo .geoPanel{
+        margin-top:18px;
+        padding:20px;
+        background:#191a17;
+        border:1px solid #34352e;
+        border-radius:14px;
+      }
+
+      .dbgeo .geoActions{
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:9px;
+        margin:14px 0;
+      }
+
+      .dbgeo button,
+      .dbgeo input,
+      .dbgeo select,
+      .dbgeo textarea{
+        font:inherit;
+        color:#f1efe7;
+        background:#27271f;
+        border:1px solid #5b503a;
+        border-radius:8px;
+        padding:10px 13px;
+      }
+
+      .dbgeo button{
+        cursor:pointer;
+      }
+
+      .dbgeo button:hover,
+      .dbgeo button:focus-visible{
+        border-color:#d5b77a;
+        background:#403627;
+      }
+
+      .dbgeo .geoActive{
+        background:#55452d;
+        border-color:#d5b77a;
+      }
+
+      .dbgeo button:disabled{
+        opacity:.4;
+        cursor:default;
+      }
+
+      .dbgeo input,
+      .dbgeo select,
+      .dbgeo textarea{
+        width:100%;
+      }
+
+      .dbgeo textarea{
+        min-height:240px;
+        resize:vertical;
+      }
+
+      .dbgeo a{
+        color:#e0c38a;
+        overflow-wrap:anywhere;
+      }
+
+      .dbgeo .geoTag{
+        display:inline-block;
+        border:1px solid #68583a;
+        background:#30291e;
+        border-radius:20px;
+        padding:4px 10px;
+        font-size:12px;
+        margin:3px;
+        color:#e0c38a;
+      }
+
+      .dbgeo .geoWarning{
+        background:#332b20;
+        border-left:3px solid #c9aa70;
+        border-radius:6px;
+        padding:13px;
+        margin:14px 0;
+      }
+
+      .dbgeo .geoEvidence{
+        background:#242d26;
+        border-left:3px solid #90ad91;
+        border-radius:6px;
+        padding:13px;
+        margin:14px 0;
+      }
+
+      .dbgeo .geoEntry{
+        padding:14px 0;
+        border-bottom:1px solid #34352e;
+      }
+
+      .dbgeo .geoMap{
+        height:480px;
+        width:100%;
+        border:1px solid #68583a;
+        border-radius:12px;
+        background:#202831;
+        overflow:hidden;
+        position:relative;
+        z-index:0;
+      }
+
+      .dbgeo .leaflet-container{
+        color:#222;
+      }
+
+      .dbgeo .leaflet-popup-content{
+        color:#222;
+        font-size:14px;
+      }
+
+      .dbgeo .leaflet-popup-content a{
+        color:#74551e;
+      }
+
+      .dbgeo .leaflet-control-attribution{
+        color:#333;
+        background:#ffffffdd;
+      }
+
+      .dbgeo .leaflet-control-attribution a{
+        color:#315b72;
+      }
+
+      .dbgeo .geoTable{
+        overflow-x:auto;
+      }
+
+      .dbgeo table{
+        width:100%;
+        min-width:550px;
+        border-collapse:collapse;
+      }
+
+      .dbgeo th,
+      .dbgeo td{
+        padding:12px;
+        border-bottom:1px solid #454337;
+        text-align:left;
+        vertical-align:top;
+      }
+
+      .dbgeo th{
+        color:#e0c38a;
+      }
+
+      .dbgeo dt{
+        color:#c9aa70;
+        font-size:12px;
+        text-transform:uppercase;
+        letter-spacing:.7px;
+        margin-top:10px;
+      }
+
+      .dbgeo dd{
+        margin:4px 0 12px;
+      }
+
+      @media(max-width:650px){
+
+        .dbgeo .geoHero{
+          padding:20px 16px;
+        }
+
+        .dbgeo .geoPanel{
+          padding:13px;
+        }
+
+        .dbgeo .geoMap{
+          height:350px;
+        }
+
+        .dbgeo .geoGrid{
+          grid-template-columns:1fr;
+        }
+
+      }
+
+    </style>
+
+    <section class="geoHero">
+
+      <div class="geoEyebrow">
+        DesertBible • Historical Geography
+      </div>
+
+      <h2>Places & Geography</h2>
+
+      <p>
+        Explore the landscapes, cities, kingdoms
+        and geographical settings of Scripture.
+      </p>
+
+      <div class="geoMuted">
+        Ancient places. Historical landscapes.
+        Documented geographical evidence.
+      </div>
+
+      <div class="geoStats">
+
+        <div class="geoStat">
+          <strong id="geoCount"></strong>
+          Research profiles
+        </div>
+
+        <div class="geoStat">
+          <strong id="geoDatasetCount">—</strong>
+          Gazetteer records
+        </div>
+
+        <div class="geoStat">
+          <strong id="geoJourneyCount"></strong>
+          Geographical studies
+        </div>
+
+        <div class="geoStat">
+          <strong>66</strong>
+          Biblical books
+        </div>
+
+      </div>
+
+      <p id="geoStatus"
+         class="geoMuted"
+         role="status">
+        Connecting to geographical dataset…
+      </p>
+
+    </section>
+
+    <section class="geoPanel">
+
+      <h3>Biblical Geography Atlas</h3>
+
+      <div class="geoActions">
+
+        <button data-geo-tab="atlas">
+          Interactive atlas
+        </button>
+
+        <button data-geo-tab="catalogue">
+          Place catalogue
+        </button>
+
+        <button data-geo-tab="scripture">
+          Scripture locations
+        </button>
+
+        <button data-geo-tab="journeys">
+          Journeys & events
+        </button>
+
+        <button data-geo-tab="compare">
+          Compare locations
+        </button>
+
+        <button data-geo-tab="distance">
+          Distance calculator
+        </button>
+
+        <button data-geo-tab="evidence">
+          Geographical evidence
+        </button>
+
+        <button data-geo-tab="glossary">
+          Research glossary
+        </button>
+
+        <button data-geo-tab="resources">
+          Research resources
+        </button>
+
+        <button data-geo-tab="saved">
+          Saved places
+        </button>
+
+        <button data-geo-tab="notes">
+          Research notebook
+        </button>
+
+      </div>
+
+      <div id="geoOutput"></div>
+
+    </section>
+
+    <section class="geoPanel">
+
+      <h3>Research Integrity</h3>
+
+      <p>
+        Modern coordinates, historical place names,
+        archaeological identifications and biblical
+        narratives represent different forms
+        of evidence.
+      </p>
+
+      <p class="geoWarning">
+        Modern maps do not reconstruct ancient
+        political boundaries, coastlines or roads.
+        Uncertain locations must not be treated
+        as conclusively established.
+      </p>
+
+      <p class="geoMuted">
+        Gazetteer data adapted from OpenBible.info
+        Bible Geocoding Data under CC BY 4.0.
+        Map data © OpenStreetMap contributors.
+        Editorial research profiles by DesertBible.
+      </p>
+
+      <div class="geoActions">
+
+        <a href="https://www.openbible.info/geo/"
+           target="_blank"
+           rel="noopener noreferrer">
+          Original geographical dataset
+        </a>
+
+        <a href="https://creativecommons.org/licenses/by/4.0/"
+           target="_blank"
+           rel="noopener noreferrer">
+          Data license
+        </a>
+
+        <a href="https://www.openstreetmap.org/copyright"
+           target="_blank"
+           rel="noopener noreferrer">
+          Map attribution
+        </a>
+
+      </div>
+
+      <button id="geoClose">
+        Close Places & Geography
+      </button>
+
+    </section>
+  `;
+
+  const $ = id =>
+    root.querySelector("#" + id);
+
+  const output = $("geoOutput");
+
+  let dataset = [];
+  let sourceRecords = [];
+  let view = "atlas";
+  let selected = null;
+  let page = 1;
+  let query = "";
+  let region = "";
+  let type = "";
+  let confidence = "";
+  let bookIndex = 32;
+  let chapterFilter = "";
+  let journeyIndex = 2;
+  let comparison = [];
+  let leafletMap = null;
+  let mapLayer = null;
+
+  const pageSize = 12;
+
+  let bookmarks = [];
+  let notes = "";
+
+  const storageKey =
+    "DesertBible.geography.v1";
+
+  try {
+
+    const previous = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+
+    bookmarks = Array.isArray(previous.bookmarks)
+      ? previous.bookmarks : [];
+
+    notes = typeof previous.notes === "string"
+      ? previous.notes : "";
+
+  } catch(error) {
+
+    console.warn(error);
+  }
+
+  function el(tag,text="",className="") {
+
+    const node = document.createElement(tag);
+
+    node.textContent = text;
+
+    if(className) {
+      node.className = className;
+    }
+
+    return node;
+  }
+
+  function btn(text,action) {
+
+    const node = el("button",text);
+
+    node.type = "button";
+
+    node.addEventListener("click",action);
+
+    return node;
+  }
+
+  function link(text,url) {
+
+    const node = el("a",text);
+
+    node.href = url;
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
+
+    return node;
+  }
+
+  function option(value,text) {
+
+    const node = el("option",text);
+
+    node.value = value;
+
+    return node;
+  }
+
+  function row(parent,children) {
+
+    const container = el(
+      "div","","geoActions"
+    );
+
+    container.append(...children);
+
+    parent.appendChild(container);
+
+    return container;
+  }
+
+  function field(parent,label,value) {
+
+    parent.append(
+
+      el("dt",label),
+
+      el("dd",String(value ?? "Not available"))
+
+    );
+  }
+
+  function clean(value) {
+
+    return String(value ?? "")
+      .replace(/<[^>]*>/g,"")
+      .trim();
+  }
+
+  function hasCoordinates(place) {
+
+    return Number.isFinite(place.lat) &&
+      Number.isFinite(place.lon) &&
+      Math.abs(place.lat) <= 90 &&
+      Math.abs(place.lon) <= 180;
+  }
+
+  function save() {
+
+    try {
+
+      localStorage.setItem(
+
+        storageKey,
+
+        JSON.stringify({
+          bookmarks,
+          notes
+        })
+
+      );
+
+      return true;
+
+    } catch(error) {
+
+      return false;
+    }
+  }
+
+  function bookmark(place,button) {
+
+    if(bookmarks.includes(place.id)) {
+
+      bookmarks = bookmarks.filter(
+        id => id !== place.id
+      );
+
+    } else {
+
+      bookmarks.push(place.id);
+    }
+
+    if(!save()) {
+
+      alert(
+        "Storage unavailable. Export your research."
+      );
+    }
+
+    if(button) {
+
+      button.textContent =
+        bookmarks.includes(place.id)
+
+          ? "Remove bookmark"
+
+          : "Bookmark";
+    }
+
+    if(view === "saved") {
+      render();
+    }
+  }
+
+  function download(text,name) {
+
+    const blob = new Blob(
+
+      [text],
+
+      {type:"text/plain;charset=utf-8"}
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = name;
+
+    document.body.appendChild(a);
+
+    a.click();
+    a.remove();
+
+    setTimeout(
+      () => URL.revokeObjectURL(url),1000
+    );
+  }
+
+  async function copy(text) {
+
+    try {
+
+      await navigator.clipboard.writeText(text);
+
+      alert("Research copied.");
+
+    } catch(error) {
+
+      download(
+        text,
+        "DesertBible-geography-research.txt"
+      );
+    }
+  }
+
+  function allPlaces() {
+
+    return [...profiles,...dataset];
+  }
+
+  function getPlace(id) {
+
+    return allPlaces().find(
+      place => place.id === id
+    );
+  }
+
+  function sourceURL(place) {
+
+    return place.sourceURL ||
+
+      "https://www.openbible.info/geo/";
+  }
+
+  function report(place) {
+
+    const lines = [
+
+      "DESERTBIBLE — GEOGRAPHICAL RESEARCH",
+
+      "",
+
+      place.name,
+
+      "Identifier: " + place.id,
+
+      "Region: " + place.region,
+
+      "Type: " + place.type,
+
+      "Modern identification: " + place.modern,
+
+      "Identification status: " +
+        place.confidence,
+
+      "Coordinates: " +
+
+        (
+          hasCoordinates(place)
+
+          ? place.lat + ", " + place.lon
+
+          : "Not assigned"
+        ),
+
+      "",
+
+      "BIBLICAL REFERENCES",
+
+      place.references || "See source catalogue.",
+
+      "",
+
+      "HISTORICAL CONTEXT",
+
+      place.history,
+
+      "",
+
+      "RESEARCH LIMITATIONS",
+
+      place.limitation,
+
+      "",
+
+      "SOURCE",
+
+      sourceURL(place)
+
+    ];
+
+    if(place.candidates?.length) {
+
+      lines.push(
+        "",
+        "PROPOSED IDENTIFICATIONS"
+      );
+
+      place.candidates.forEach(candidate => {
+
+        lines.push(
+
+          candidate.name +
+
+          " | Source score: " +
+
+          (
+            candidate.score === null
+
+            ? "Not available"
+
+            : candidate.score + "/1000"
+          ) +
+
+          " | " +
+
+          candidate.position,
+
+          candidate.sourceURL
+
+        );
+      });
+    }
+
+    lines.push(
+
+      "",
+
+      "Data attribution: OpenBible.info, " +
+      "CC BY 4.0; editorial adaptations.",
+
+      repository,
+
+      "https://creativecommons.org/licenses/by/4.0/"
+
+    );
+
+    return lines.join("\n");
+  }
+
+  async function fetchJSONLines(name) {
+
+    const paths = [
+
+      raw + "data/" + name,
+
+      raw + name
+
+    ];
+
+    let failure;
+
+    for(const url of paths) {
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(
+
+        () => controller.abort(),25000
+
+      );
+
+      try {
+
+        const response = await fetch(
+
+          url,
+
+          {signal:controller.signal}
+
+        );
+
+        if(!response.ok) {
+
+          throw new Error(
+            "HTTP " + response.status
+          );
+        }
+
+        const text = await response.text();
+
+        const records = text
+
+          .trim()
+
+          .split(/\r?\n/)
+
+          .filter(Boolean)
+
+          .map(line => JSON.parse(line));
+
+        if(!records.length) {
+
+          throw new Error(
+            "Empty dataset"
+          );
+        }
+
+        return records;
+
+      } catch(error) {
+
+        failure = error;
+
+      } finally {
+
+        clearTimeout(timeout);
+      }
+    }
+
+    throw failure ||
+      new Error("Dataset unavailable");
+  }
+
+  function coordinates(value) {
+
+    if(typeof value !== "string") {
+
+      return null;
+    }
+
+    const parts = value.split(",");
+
+    if(
+
+      parts.length !== 2 ||
+
+      parts.some(p => !p.trim())
+
+    ) {
+
+      return null;
+    }
+
+    const [lon,lat] = parts.map(Number);
+
+    if(
+
+      !Number.isFinite(lat) ||
+
+      !Number.isFinite(lon) ||
+
+      Math.abs(lat) > 90 ||
+
+      Math.abs(lon) > 180
+
+    ) {
+
+      return null;
+    }
+
+    return {lat,lon};
+  }
+
+  function candidateStatus(score) {
+
+    if(score === null) {
+
+      return "Unassessed";
+    }
+
+    if(score >= 800) {
+
+      return "High source support";
+    }
+
+    if(score >= 500) {
+
+      return "Moderate source support";
+    }
+
+    return "Tentative identification";
+  }
+
+  function normalizeDataset(ancient,modern) {
+
+    const modernIndex = new Map(
+
+      modern.map(record =>
+        [record.id,record]
+      )
+
+    );
+
+    return ancient.filter(record =>
+
+      record.id && record.friendly_id
+
+    ).map(record => {
+
+      const candidates = [];
+
+      const identifications = Array.isArray(
+        record.identifications
+      ) ? record.identifications : [];
+
+      Object.entries(
+
+        record.modern_associations || {}
+
+      ).forEach(([id,association]) => {
+
+        const modernPlace =
+          modernIndex.get(id);
+
+        const resolved = [];
+
+        const positions = Array.isArray(
+          association.identification_ids
+        ) ? association.identification_ids : [];
+
+        positions.forEach(position => {
+
+          if(!Array.isArray(position)) return;
+
+          const identification =
+            identifications[position[0]];
+
+          const resolution =
+            identification?.resolutions?.[position[1]];
+
+          if(resolution) {
+
+            resolved.push(resolution);
+          }
+        });
+
+        const resolution =
+
+          resolved.find(item =>
+            coordinates(item.lonlat)
+          ) || resolved[0];
+
+        const position =
+
+          coordinates(resolution?.lonlat) ||
+
+          coordinates(modernPlace?.lonlat);
+
+        const score =
+
+          typeof association.score === "number"
+
+            ? association.score
+
+            : null;
+
+        candidates.push({
+
+          id,
+
+          name:clean(
+
+            association.name ||
+
+            modernPlace?.friendly_id ||
+
+            id
+
+          ),
+
+          lat:position?.lat ?? null,
+
+          lon:position?.lon ?? null,
+
+          score,
+
+          position:
+
+            resolution?.lonlat_type ||
+
+            modernPlace?.geometry ||
+
+            "Coordinate type unspecified",
+
+          sourceURL:
+
+            "https://www.openbible.info/geo/modern/" +
+
+            encodeURIComponent(id) + "/" +
+
+            encodeURIComponent(
+
+              association.url_slug ||
+
+              modernPlace?.url_slug ||
+
+              id
+
+            )
+
+        });
+      });
+
+      candidates.sort(
+
+        (a,b) =>
+          (b.score ?? -1) -
+          (a.score ?? -1)
+
+      );
+
+      const best = candidates[0];
+
+      const verses = Array.isArray(record.verses)
+
+        ? record.verses : [];
+
+      const references = verses.map(v =>
+
+        clean(v.readable || v.osis)
+
+      ).filter(Boolean);
+
+      const identifiers = Object.keys(
+
+        record.translation_name_counts || {}
+
+      );
+
+      const ancientURL =
+
+        "https://www.openbible.info/geo/ancient/" +
+
+        encodeURIComponent(record.id) + "/" +
+
+        encodeURIComponent(
+
+          record.url_slug ||
+
+          record.friendly_id
+
+        );
+
+      return {
+
+        id:"OB-" + record.id,
+
+        name:clean(record.friendly_id),
+
+        region:"See geographical source",
+
+        type:clean(
+          record.type || "Unclassified"
+        ),
+
+        lat:best?.lat ?? null,
+
+        lon:best?.lon ?? null,
+
+        confidence:
+
+          best
+
+            ? candidateStatus(best.score)
+
+            : "No mapped identification",
+
+        modern:
+
+          best?.name ||
+
+          "Not established in imported data",
+
+        references:references.join("; "),
+
+        verses,
+
+        aliases:identifiers.join("; "),
+
+        history:
+
+          clean(record.comment) ||
+
+          "This record indexes biblical place references and geographical identifications. Consult the linked source for historical discussion.",
+
+        limitation:
+
+          "Imported identification scores summarize the source compiler's assessment. They are not independent archaeological probabilities. Coordinates may represent larger features or uncertain locations.",
+
+        sourceURL:ancientURL,
+
+        candidates,
+
+        imported:true
+
+      };
+    });
+  }
+
+  async function loadDataset() {
+
+    try {
+
+      let cached =
+        window.DesertBibleGeographyData;
+
+      if(!cached) {
+
+        const [ancient,modern] =
+
+          await Promise.all([
+
+            fetchJSONLines("ancient.jsonl"),
+
+            fetchJSONLines("modern.jsonl")
+
+          ]);
+
+        if(
+
+          ancient.length < 500 ||
+
+          modern.length < 500
+
+        ) {
+
+          throw new Error(
+            "Dataset completeness check failed"
+          );
+        }
+
+        cached = normalizeDataset(
+          ancient,modern
+        );
+
+        if(cached.length < 500) {
+
+          throw new Error(
+            "Unexpected geographical data structure"
+          );
+        }
+
+        window.DesertBibleGeographyData =
+
+          cached;
+      }
+
+      dataset = cached;
+
+      if(!root.isConnected) return;
+
+      $("geoDatasetCount").textContent =
+
+        dataset.length.toLocaleString();
+
+      $("geoStatus").textContent =
+
+        "Geographical dataset loaded. " +
+
+        "Editorial profiles and imported records " +
+
+        "are kept separate.";
+
+      if(!selected && view !== "notes") {
+
+        render();
+      }
+
+    } catch(error) {
+
+      if(!root.isConnected) return;
+
+      $("geoDatasetCount").textContent =
+
+        "Offline";
+
+      const status = $("geoStatus");
+
+      status.replaceChildren(
+
+        el(
+
+          "span",
+
+          "The external gazetteer is currently unavailable. Local geographical research profiles remain operational. "
+
+        ),
+
+        btn("Retry dataset",() => {
+
+          status.textContent =
+            "Connecting to geographical dataset…";
+
+          loadDataset();
+        }),
+
+        document.createTextNode(" "),
+
+        link(
+
+          "Open original gazetteer",
+
+          "https://www.openbible.info/geo/"
+
+        )
+
+      );
+
+      console.warn(
+        "Geography dataset:",error
+      );
+    }
+  }
+
+  function loadLeaflet() {
+
+    if(window.L?.map) {
+
+      return Promise.resolve(window.L);
+    }
+
+    if(window.DesertBibleLeafletPromise) {
+
+      return window.DesertBibleLeafletPromise;
+    }
+
+    window.DesertBibleLeafletPromise =
+
+      new Promise((resolve,reject) => {
+
+        const css = document.createElement("link");
+
+        css.rel = "stylesheet";
+
+        css.href =
+
+          "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+
+        css.integrity =
+
+          "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";
+
+        css.crossOrigin = "anonymous";
+
+        document.head.appendChild(css);
+
+        const script =
+
+          document.createElement("script");
+
+        script.src =
+
+          "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+
+        script.integrity =
+
+          "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+
+        script.crossOrigin = "anonymous";
+
+        const timeout = setTimeout(
+
+          () => reject(
+            new Error("Map loading timed out")
+          ),
+
+          15000
+
+        );
+
+        script.onload = () => {
+
+          clearTimeout(timeout);
+
+          if(window.L?.map) {
+
+            resolve(window.L);
+
+          } else {
+
+            reject(new Error(
+              "Map library unavailable"
+            ));
+          }
+        };
+
+        script.onerror = () => {
+
+          clearTimeout(timeout);
+
+          reject(new Error(
+            "Map library failed to load"
+          ));
+        };
+
+        document.head.appendChild(script);
+
+      }).catch(error => {
+
+        window.DesertBibleLeafletPromise = null;
+
+        throw error;
+      });
+
+    return window.DesertBibleLeafletPromise;
+  }
+
+  function destroyMap() {
+
+    if(leafletMap) {
+
+      leafletMap.remove();
+
+      leafletMap = null;
+      mapLayer = null;
+    }
+  }
+
+  const observer = new MutationObserver(() => {
+
+    if(!root.isConnected) {
+
+      destroyMap();
+
+      observer.disconnect();
+    }
+  });
+
+  observer.observe(
+
+    document.body,
+
+    {childList:true,subtree:true}
+
+  );
+
+  function mapColor(place) {
+
+    if(
+
+      place.confidence === "Established" ||
+
+      place.confidence === "High source support"
+
+    ) {
+
+      return "#75aa85";
+    }
+
+    if(
+
+      place.confidence === "Disputed" ||
+
+      place.confidence === "Tentative identification"
+
+    ) {
+
+      return "#d68c6e";
+    }
+
+    return "#d7b46a";
+  }
+
+  async function createMap(
+
+    container,
+
+    places,
+
+    route=false
+
+  ) {
+
+    try {
+
+      const L = await loadLeaflet();
+
+      if(
+
+        !container.isConnected ||
+
+        !root.contains(container)
+
+      ) return;
+
+      destroyMap();
+
+      container.replaceChildren();
+
+      leafletMap = L.map(container,{
+
+        scrollWheelZoom:false,
+
+        worldCopyJump:true
+
+      }).setView([32,35],5);
+
+      const standard = L.tileLayer(
+
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+        {
+
+          maxZoom:19,
+
+          attribution:
+
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+
+        }
+
+      );
+
+      const terrain = L.tileLayer(
+
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+
+        {
+
+          maxZoom:17,
+
+          attribution:
+
+            'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; <a href="https://opentopomap.org/">OpenTopoMap</a> (CC BY-SA)'
+
+        }
+
+      );
+
+      standard.addTo(leafletMap);
+
+      L.control.layers({
+
+        "Modern map":standard,
+
+        "Terrain":terrain
+
+      }).addTo(leafletMap);
+
+      L.control.scale({
+
+        metric:true,
+
+        imperial:true
+
+      }).addTo(leafletMap);
+
+      mapLayer = L.layerGroup()
+
+        .addTo(leafletMap);
+
+      const mapped = places.filter(
+        hasCoordinates
+      );
+
+      mapped.forEach(place => {
+
+        const marker = L.circleMarker(
+
+          [place.lat,place.lon],
+
+          {
+
+            radius:7,
+
+            color:"#30291e",
+
+            weight:2,
+
+            fillColor:mapColor(place),
+
+            fillOpacity:.9
+
+          }
+
+        );
+
+        const popup = el("div");
+
+        popup.append(
+
+          el("strong",place.name),
+
+          el("div",place.modern),
+
+          el("div",place.confidence),
+
+          btn("Investigate place",() => {
+
+            openPlace(place.id);
+          })
+
+        );
+
+        marker.bindPopup(popup);
+
+        marker.addTo(mapLayer);
+      });
+
+      if(route) {
+
+        let segment = [];
+
+        function drawSegment() {
+
+          if(segment.length > 1) {
+
+            L.polyline(segment,{
+
+              color:"#b68a3c",
+
+              weight:3,
+
+              dashArray:"7 8"
+
+            }).addTo(mapLayer);
+          }
+
+          segment = [];
+        }
+
+        places.forEach(place => {
+
+          if(hasCoordinates(place)) {
+
+            segment.push(
+              [place.lat,place.lon]
+            );
+
+          } else {
+
+            drawSegment();
+          }
+        });
+
+        drawSegment();
+      }
+
+      if(mapped.length) {
+
+        const bounds = L.latLngBounds(
+
+          mapped.map(place =>
+
+            [place.lat,place.lon]
+
+          )
+
+        );
+
+        leafletMap.fitBounds(bounds,{
+
+          padding:[30,30],
+
+          maxZoom:8
+
+        });
+      }
+
+      requestAnimationFrame(() => {
+
+        if(
+
+          leafletMap &&
+
+          container.isConnected
+
+        ) {
+
+          leafletMap.invalidateSize();
+        }
+      });
+
+    } catch(error) {
+
+      if(!container.isConnected) return;
+
+      container.replaceChildren(
+
+        el(
+
+          "p",
+
+          "Interactive map unavailable. " +
+
+          "Location descriptions and external maps " +
+
+          "remain accessible.",
+
+          "geoWarning"
+
+        ),
+
+        link(
+
+          "Open external geographical atlas",
+
+          "https://www.openstreetmap.org/"
+
+        )
+
+      );
+
+      console.warn(error);
+    }
+  }
+
+  function mapContainer(parent) {
+
+    const container = el(
+
+      "div",
+
+      "Loading geographical map…",
+
+      "geoMap"
+
+    );
+
+    container.setAttribute(
+
+      "aria-label",
+
+      "Interactive geographical atlas"
+
+    );
+
+    parent.appendChild(container);
+
+    return container;
+  }
+
+  function openPlace(id) {
+
+    selected = id;
+
+    render();
+  }
+
+  function placeCard(place) {
+
+    const card = el(
+      "article","","geoCard"
+    );
+
+    card.append(
+
+      el("small",
+
+        place.imported
+
+          ? "Imported gazetteer record"
+
+          : "DesertBible research profile",
+
+        "geoMuted"
+
+      ),
+
+      el("h3",place.name),
+
+      el("span",place.type,"geoTag"),
+
+      el("span",place.confidence,"geoTag"),
+
+      el("p",place.modern)
+
+    );
+
+    const summary = place.history;
+
+    card.appendChild(
+
+      el(
+
+        "p",
+
+        summary.length > 240
+
+          ? summary.slice(0,237) + "…"
+
+          : summary
+
+      )
+
+    );
+
+    const button = btn(
+
+      bookmarks.includes(place.id)
+
+        ? "Remove bookmark"
+
+        : "Bookmark",
+
+      () => bookmark(place,button)
+
+    );
+
+    row(card,[
+
+      btn(
+
+        "Investigate place",
+
+        () => openPlace(place.id)
+
+      ),
+
+      button
+
+    ]);
+
+    return card;
+  }
+
+  function renderDetail(place) {
+
+    output.appendChild(
+
+      btn("← Return to research",() => {
+
+        selected = null;
+
+        render();
+      })
+
+    );
+
+    const card = el(
+      "article","","geoPanel"
+    );
+
+    card.append(
+
+      el("h2",place.name),
+
+      el("span",place.type,"geoTag"),
+
+      el("span",place.confidence,"geoTag")
+
+    );
+
+    const details = el("dl");
+
+    field(details,"Catalogue identifier",place.id);
+
+    field(details,"Region",place.region);
+
+    field(details,"Modern identification",place.modern);
+
+    field(
+
+      details,
+
+      "Coordinates",
+
+      hasCoordinates(place)
+
+        ? place.lat.toFixed(5) + ", " +
+
+          place.lon.toFixed(5)
+
+        : "No point assigned"
+
+    );
+
+    if(place.aliases) {
+
+      field(
+
+        details,
+
+        "Translation names",
+
+        place.aliases
+
+      );
+    }
+
+    card.append(
+
+      details,
+
+      el("h3","Historical context"),
+
+      el("p",place.history),
+
+      el("h3","Evidence and limitations"),
+
+      el("p",place.limitation,"geoWarning")
+
+    );
+
+    if(hasCoordinates(place)) {
+
+      const container = mapContainer(card);
+
+      createMap(container,[place]);
+
+      row(card,[
+
+        link(
+
+          "Open modern map",
+
+          "https://www.openstreetmap.org/?mlat=" +
+
+          place.lat +
+
+          "&mlon=" +
+
+          place.lon +
+
+          "#map=12/" +
+
+          place.lat +
+
+          "/" +
+
+          place.lon
+
+        ),
+
+        link(
+
+          "View modern satellite imagery",
+
+          "https://earth.google.com/web/@" +
+
+          place.lat +
+
+          "," +
+
+          place.lon +
+
+          ",0a,10000d,35y,0h,0t,0r"
+
+        )
+
+      ]);
+    }
+
+    card.appendChild(
+
+      el("h3","Biblical references")
+
+    );
+
+    const references = place.verses?.length
+
+      ? place.verses.map(v =>
+
+          clean(v.readable || v.osis)
+
+        ).filter(Boolean)
+
+      : place.references
+
+          .split(";")
+
+          .map(s => s.trim())
+
+          .filter(Boolean);
+
+    const list = el("div");
+
+    let displayed = 40;
+
+    function drawReferences() {
+
+      list.replaceChildren();
+
+      references.slice(0,displayed)
+
+        .forEach(reference => {
+
+          list.appendChild(
+
+            link(
+
+              reference,
+
+              "https://www.biblegateway.com/passage/?search=" +
+
+              encodeURIComponent(reference) +
+
+              "&version=KJV"
+
+            )
+
+          );
+
+          list.appendChild(
+            document.createTextNode(" • ")
+          );
+        });
+
+      if(references.length > displayed) {
+
+        list.appendChild(
+
+          btn("Show more references",() => {
+
+            displayed += 40;
+
+            drawReferences();
+          })
+
+        );
+      }
+    }
+
+    drawReferences();
+
+    card.append(
+
+      el(
+
+        "p",
+
+        references.length +
+
+        (
+
+          place.imported
+
+            ? " indexed biblical references"
+
+            : " selected reference groups"
+
+        ),
+
+        "geoMuted"
+
+      ),
+
+      list
+
+    );
+
+    if(place.candidates?.length) {
+
+      card.append(
+
+        el("h3","Proposed geographical identifications"),
+
+        el(
+
+          "p",
+
+          "Scores are supplied by the original dataset. " +
+
+          "Alternative identifications remain visible " +
+
+          "rather than being presented as settled facts."
+
+        )
+
+      );
+
+      place.candidates.forEach(candidate => {
+
+        const box = el(
+          "div","","geoCard"
+        );
+
+        box.style.marginTop = "12px";
+
+        box.append(
+
+          el("h4",candidate.name),
+
+          el(
+
+            "p",
+
+            "Source support score: " +
+
+            (
+
+              candidate.score === null
+
+                ? "Not supplied"
+
+                : candidate.score + " / 1000"
+
+            )
+
+          ),
+
+          el(
+
+            "p",
+
+            "Coordinate classification: " +
+
+            candidate.position
+
+          ),
+
+          el(
+
+            "p",
+
+            hasCoordinates(candidate)
+
+              ? candidate.lat + ", " +
+
+                candidate.lon
+
+              : "No coordinate available",
+
+            "geoMuted"
+
+          ),
+
+          link(
+
+            "Examine identification evidence",
+
+            candidate.sourceURL
+
+          )
+
+        );
+
+        if(hasCoordinates(candidate)) {
+
+          box.appendChild(
+
+            link(
+
+              " — View on map",
+
+              "https://www.openstreetmap.org/?mlat=" +
+
+              candidate.lat +
+
+              "&mlon=" +
+
+              candidate.lon +
+
+              "#map=12/" +
+
+              candidate.lat +
+
+              "/" +
+
+              candidate.lon
+
+            )
+
+          );
+        }
+
+        card.appendChild(box);
+      });
+    }
+
+    card.append(
+
+      el("h3","Source investigation"),
+
+      link(
+
+        "Open geographical source catalogue",
+
+        sourceURL(place)
+
+      ),
+
+      el("p",
+
+        "Consult the original source for individual " +
+
+        "bibliographical references, identification " +
+
+        "arguments and additional geographical evidence.",
+
+        "geoMuted"
+
+      ),
+
+      link(
+
+        "Search Pleiades ancient geography",
+
+        "https://pleiades.stoa.org/"
+
+      ),
+
+      el("p",""),
+
+      link(
+
+        "Search archaeological collection",
+
+        "https://www.britishmuseum.org/collection"
+
+      )
+
+    );
+
+    const button = btn(
+
+      bookmarks.includes(place.id)
+
+        ? "Remove bookmark"
+
+        : "Bookmark",
+
+      () => bookmark(place,button)
+
+    );
+
+    row(card,[
+
+      button,
+
+      btn("Copy research",() =>
+
+        copy(report(place))
+
+      ),
+
+      btn("Download research",() =>
+
+        download(
+
+          report(place),
+
+          place.id + "-geography.txt"
+
+        )
+
+      ),
+
+      btn("Add to comparison",() => {
+
+        if(!comparison.includes(place.id)) {
+
+          if(comparison.length >= 3) {
+
+            alert(
+              "Compare up to three locations."
+            );
+
+            return;
+          }
+
+          comparison.push(place.id);
+        }
+
+        selected = null;
+
+        view = "compare";
+
+        render();
+      }),
+
+      btn("Add to notebook",() => {
+
+        notes +=
+
+          (notes ? "\n\n" : "") +
+
+          report(place);
+
+        save();
+
+        selected = null;
+
+        view = "notes";
+
+        render();
+      })
+
+    ]);
+
+    output.appendChild(card);
+  }
+
+  function filteredPlaces(collection) {
+
+    const term = query.trim().toLowerCase();
+
+    return collection.filter(place => {
+
+      const searchable = [
+
+        place.name,
+
+        place.modern,
+
+        place.region,
+
+        place.type,
+
+        place.references,
+
+        place.aliases,
+
+        place.history
+
+      ].join(" ").toLowerCase();
+
+      return (
+
+        !term || searchable.includes(term)
+
+      ) && (
+
+        !region || place.region === region
+
+      ) && (
+
+        !type || place.type === type
+
+      ) && (
+
+        !confidence ||
+
+        place.confidence === confidence
+
+      );
+
+    });
+  }
+
+  function renderAtlas() {
+
+    output.append(
+
+      el("h3","Interactive Biblical Atlas"),
+
+      el(
+
+        "p",
+
+        "Select a marker to investigate its geographical identification, biblical references and historical significance."
+
+      )
+
+    );
+
+    const collection = el("select");
+
+    collection.setAttribute(
+
+      "aria-label",
+
+      "Atlas data collection"
+
+    );
+
+    collection.append(
+
+      option("profiles","DesertBible research profiles"),
+
+      option("all","All mapped gazetteer records"),
+
+      option("uncertain","Disputed and tentative locations")
+
+    );
+
+    const search = el("input");
+
+    search.placeholder =
+
+      "Search atlas locations…";
+
+    search.setAttribute(
+
+      "aria-label",
+
+      "Search atlas"
+
+    );
+
+    const controls = el(
+      "div","","geoControls"
+    );
+
+    controls.append(collection,search);
+
+    output.appendChild(controls);
+
+    const status = el("p","","geoMuted");
+
+    output.appendChild(status);
+
+    const container = mapContainer(output);
+
+    row(output,[
+
+      el("span","● Established / high support"),
+
+      el("span","● Probable / moderate support"),
+
+      el("span","● Disputed / tentative")
+
+    ]).childNodes.forEach((node,index) => {
+
+      node.style.color =
+
+        ["#75aa85","#d7b46a","#d68c6e"][index];
+    });
+
+    let searchTimer;
+
+    function draw() {
+
+      const term = search.value
+
+        .trim()
+
+        .toLowerCase();
+
+      let places = collection.value === "profiles"
+
+        ? profiles
+
+        : allPlaces();
+
+      if(collection.value === "uncertain") {
+
+        places = places.filter(place =>
+
+          [
+
+            "Disputed",
+
+            "Tentative identification"
+
+          ].includes(place.confidence)
+
+        );
+      }
+
+      places = places.filter(place =>
+
+        [
+
+          place.name,
+
+          place.modern,
+
+          place.aliases,
+
+          place.references
+
+        ].join(" ").toLowerCase().includes(term)
+
+      );
+
+      const mapped = places.filter(
+        hasCoordinates
+      );
+
+      status.textContent =
+
+        mapped.length +
+
+        " mapped records; " +
+
+        (places.length-mapped.length) +
+
+        " without a displayed coordinate.";
+
+      createMap(container,mapped);
+    }
+
+    collection.addEventListener("change",draw);
+
+    search.addEventListener("input",() => {
+
+      clearTimeout(searchTimer);
+
+      searchTimer = setTimeout(draw,350);
+    });
+
+    output.appendChild(
+
+      el(
+
+        "p",
+
+        "Markers identify modern locations or representative points. " +
+
+        "Multiple records can refer to related places, " +
+
+        "and modern map labels are not ancient boundaries.",
+
+        "geoWarning"
+
+      )
+
+    );
+
+    draw();
+  }
+
+  function renderCatalogue() {
+
+    output.append(
+
+      el("h3","Geographical Research Catalogue"),
+
+      el(
+
+        "p",
+
+        "Search ancient names, modern identifications, biblical references and geographical classifications."
+
+      )
+
+    );
+
+    const collection = el("select");
+
+    collection.append(
+
+      option("profiles","Research profiles"),
+
+      option("dataset","Imported biblical gazetteer"),
+
+      option("all","All records")
+
+    );
+
+    collection.setAttribute(
+
+      "aria-label",
+
+      "Catalogue collection"
+
+    );
+
+    const search = el("input");
+
+    search.value = query;
+
+    search.placeholder =
+
+      "Search Jerusalem, Micah, Ephesus…";
+
+    search.setAttribute(
+
+      "aria-label",
+
+      "Search geographical catalogue"
+
+    );
+
+    const regionSelect = el("select");
+
+    const typeSelect = el("select");
+
+    const confidenceSelect = el("select");
+
+    regionSelect.setAttribute(
+      "aria-label","Filter region"
+    );
+
+    typeSelect.setAttribute(
+      "aria-label","Filter place type"
+    );
+
+    confidenceSelect.setAttribute(
+      "aria-label","Filter identification status"
+    );
+
+    const controls = el(
+      "div","","geoControls"
+    );
+
+    controls.append(
+
+      collection,
+
+      search,
+
+      regionSelect,
+
+      typeSelect,
+
+      confidenceSelect
+
+    );
+
+    output.appendChild(controls);
+
+    const results = el("div");
+
+    function currentCollection() {
+
+      if(collection.value === "dataset") {
+
+        return dataset;
+      }
+
+      if(collection.value === "all") {
+
+        return allPlaces();
+      }
+
+      return profiles;
+    }
+
+    function populateFilters() {
+
+      const records = currentCollection();
+
+      [
+
+        [regionSelect,"region","All regions"],
+
+        [typeSelect,"type","All place types"],
+
+        [confidenceSelect,"confidence",
+
+          "All identification statuses"]
+
+      ].forEach(([select,key,title]) => {
+
+        select.replaceChildren(
+
+          option("",title)
+
+        );
+
+        [...new Set(
+
+          records.map(place => place[key])
+
+        )].sort().forEach(value => {
+
+          select.appendChild(
+
+            option(value,value)
+
+          );
+        });
+      });
+
+      regionSelect.value = region;
+
+      typeSelect.value = type;
+
+      confidenceSelect.value = confidence;
+
+      region = regionSelect.value;
+
+      type = typeSelect.value;
+
+      confidence = confidenceSelect.value;
+    }
+
+    function draw() {
+
+      results.replaceChildren();
+
+      const records = filteredPlaces(
+
+        currentCollection()
+
+      ).sort(
+
+        (a,b) => a.name.localeCompare(b.name)
+
+      );
+
+      const pages = Math.max(
+
+        1,
+
+        Math.ceil(records.length/pageSize)
+
+      );
+
+      page = Math.max(
+
+        1,Math.min(page,pages)
+
+      );
+
+      results.appendChild(
+
+        el(
+
+          "p",
+
+          records.length.toLocaleString() +
+
+          " matching records",
+
+          "geoMuted"
+
+        )
+
+      );
+
+      const grid = el(
+        "div","","geoGrid"
+      );
+
+      records.slice(
+
+        (page-1)*pageSize,
+
+        page*pageSize
+
+      ).forEach(place => {
+
+        grid.appendChild(placeCard(place));
+      });
+
+      results.appendChild(grid);
+
+      if(!records.length) {
+
+        results.appendChild(
+
+          el(
+
+            "p",
+
+            "No matching records in this collection. " +
+
+            "Try another search or collection.",
+
+            "geoWarning"
+
+          )
+
+        );
+      }
+
+      const previous = btn("Previous",() => {
+
+        page--;
+
+        draw();
+      });
+
+      const next = btn("Next",() => {
+
+        page++;
+
+        draw();
+      });
+
+      previous.disabled = page <= 1;
+
+      next.disabled = page >= pages;
+
+      row(results,[
+
+        previous,
+
+        el(
+
+          "span",
+
+          "Page " + page + " of " + pages
+
+        ),
+
+        next
+
+      ]);
+    }
+
+    row(output,[
+
+      btn("Reset filters",() => {
+
+        query = "";
+        region = "";
+        type = "";
+        confidence = "";
+        page = 1;
+
+        render();
+      }),
+
+      btn("Export matching research",() => {
+
+        download(
+
+          filteredPlaces(
+
+            currentCollection()
+
+          ).map(report).join(
+
+            "\n\n================\n\n"
+
+          ),
+
+          "DesertBible-geography-catalogue.txt"
+
+        );
+      })
+
+    ]);
+
+    output.appendChild(results);
+
+    collection.addEventListener("change",() => {
+
+      region = "";
+      type = "";
+      confidence = "";
+      page = 1;
+
+      populateFilters();
+
+      draw();
+    });
+
+    search.addEventListener("input",() => {
+
+      query = search.value;
+
+      page = 1;
+
+      draw();
+    });
+
+    regionSelect.addEventListener("change",() => {
+
+      region = regionSelect.value;
+
+      page = 1;
+
+      draw();
+    });
+
+    typeSelect.addEventListener("change",() => {
+
+      type = typeSelect.value;
+
+      page = 1;
+
+      draw();
+    });
+
+    confidenceSelect.addEventListener(
+
+      "change",() => {
+
+        confidence = confidenceSelect.value;
+
+        page = 1;
+
+        draw();
+      }
+
+    );
+
+    populateFilters();
+
+    draw();
+  }
+
+  function renderScripture() {
+
+    output.append(
+
+      el("h3","Scripture Geographical Index"),
+
+      el(
+
+        "p",
+
+        "Select a biblical book and optionally enter a chapter to investigate locations indexed by the geographical dataset."
+
+      )
+
+    );
+
+    const book = el("select");
+
+    books.forEach((name,index) =>
+
+      book.appendChild(
+
+        option(String(index),name)
+
+      )
+
+    );
+
+    book.value = String(bookIndex);
+
+    book.setAttribute(
+
+      "aria-label",
+
+      "Select biblical book"
+
+    );
+
+    const chapter = el("input");
+
+    chapter.type = "number";
+
+    chapter.min = "1";
+
+    chapter.value = chapterFilter;
+
+    chapter.placeholder =
+
+      "Optional chapter number";
+
+    chapter.setAttribute(
+
+      "aria-label",
+
+      "Chapter filter"
+
+    );
+
+    const controls = el(
+      "div","","geoControls"
+    );
+
+    controls.append(book,chapter);
+
+    output.appendChild(controls);
+
+    const results = el("div");
+
+    output.appendChild(results);
+
+    function draw() {
+
+      bookIndex = Number(book.value);
+
+      chapterFilter = chapter.value.trim();
+
+      results.replaceChildren();
+
+      const prefix = String(
+
+        bookIndex+1
+
+      ).padStart(2,"0");
+
+      const chapterPrefix =
+
+        chapterFilter
+
+          ? String(
+
+              Number(chapterFilter)
+
+            ).padStart(3,"0")
+
+          : "";
+
+      const matches = dataset.filter(place =>
+
+        place.verses.some(verse =>
+
+          String(verse.sort || "")
+
+            .startsWith(
+
+              prefix + chapterPrefix
+
+            )
+
+        )
+
+      );
+
+      results.append(
+
+        el(
+
+          "h2",
+
+          books[bookIndex] +
+
+          (
+
+            chapterFilter
+
+              ? " " + chapterFilter
+
+              : ""
+
+          )
+
+        ),
+
+        link(
+
+          "Read selected Scripture",
+
+          "https://www.biblegateway.com/passage/?search=" +
+
+          encodeURIComponent(
+
+            books[bookIndex] +
+
+            " " +
+
+            (chapterFilter || "1")
+
+          ) +
+
+          "&version=KJV"
+
+        ),
+
+        el(
+
+          "p",
+
+          matches.length +
+
+          " imported geographical records",
+
+          "geoMuted"
+
+        )
+
+      );
+
+      if(!dataset.length) {
+
+        results.appendChild(
+
+          el(
+
+            "p",
+
+            "The comprehensive geographical index " +
+
+            "requires the external dataset. Local " +
+
+            "profiles and source links remain available.",
+
+            "geoWarning"
+
+          )
+
+        );
+      }
+
+      const profileMatches = profiles.filter(place => {
+
+        const name = books[bookIndex] === "Psalms"
+
+          ? "Psalm"
+
+          : books[bookIndex];
+
+        return place.references
+
+          .split(";")
+
+          .map(ref => ref.trim())
+
+          .some(ref =>
+
+            ref.startsWith(name+" ") &&
+
+            (
+
+              !chapterFilter ||
+
+              ref.startsWith(
+
+                name+" "+chapterFilter+":"
+
+              ) ||
+
+              ref === name+" "+chapterFilter ||
+
+              ref.startsWith(
+
+                name+" "+chapterFilter+"–"
+
+              )
+
+            )
+
+          );
+      });
+
+      if(profileMatches.length) {
+
+        results.appendChild(
+
+          el("h3","Related research profiles")
+
+        );
+
+        const grid = el(
+          "div","","geoGrid"
+        );
+
+        profileMatches.forEach(place => {
+
+          grid.appendChild(placeCard(place));
+        });
+
+        results.appendChild(grid);
+      }
+
+      if(matches.length) {
+
+        results.appendChild(
+
+          el("h3","Geographical distribution")
+
+        );
+
+        createMap(
+
+          mapContainer(results),
+
+          matches
+
+        );
+      }
+
+      const grid = el(
+        "div","","geoGrid"
+      );
+
+      let count = 24;
+
+      function drawCards() {
+
+        grid.replaceChildren();
+
+        matches.slice(0,count).forEach(place => {
+
+          grid.appendChild(placeCard(place));
+        });
+
+        if(matches.length > count) {
+
+          grid.appendChild(
+
+            btn("Show more places",() => {
+
+              count += 24;
+
+              drawCards();
+            })
+
+          );
+        }
+      }
+
+      drawCards();
+
+      results.appendChild(grid);
+
+      if(!matches.length && dataset.length) {
+
+        results.appendChild(
+
+          el(
+
+            "p",
+
+            "No imported place records match this book or chapter. " +
+
+            "This does not imply that the passage has no geographical context."
+
+          )
+
+        );
+      }
+
+      results.appendChild(
+
+        el(
+
+          "p",
+
+          "Indexing follows the source dataset's canonical " +
+
+          "verse identifiers. Translation-specific numbering " +
+
+          "differences may affect individual references.",
+
+          "geoWarning"
+
+        )
+
+      );
+    }
+
+    book.addEventListener("change",draw);
+
+    chapter.addEventListener("change",draw);
+
+    draw();
+  }
+
+  function renderJourneys() {
+
+    output.append(
+
+      el("h3","Journeys & Historical Geography"),
+
+      el(
+
+        "p",
+
+        "Explore selected geographical sequences associated with biblical narratives and historical events."
+
+      )
+
+    );
+
+    const select = el("select");
+
+    journeys.forEach((journey,index) => {
+
+      select.appendChild(
+
+        option(String(index),journey.name)
+
+      );
+    });
+
+    select.value = String(journeyIndex);
+
+    select.setAttribute(
+
+      "aria-label",
+
+      "Select geographical study"
+
+    );
+
+    output.appendChild(select);
+
+    const result = el(
+      "div","","geoPanel"
+    );
+
+    output.appendChild(result);
+
+    function draw() {
+
+      journeyIndex = Number(select.value);
+
+      const journey = journeys[journeyIndex];
+
+      result.replaceChildren(
+
+        el("h2",journey.name),
+
+        el("span",journey.period,"geoTag"),
+
+        el("p",journey.description),
+
+        link(
+
+          "Read biblical account — " +
+
+          journey.reference,
+
+          "https://www.biblegateway.com/passage/?search=" +
+
+          encodeURIComponent(journey.reference) +
+
+          "&version=KJV"
+
+        ),
+
+        el("p",journey.limitation,"geoWarning")
+
+      );
+
+      const stops = journey.stops.map(name =>
+
+        profiles.find(place =>
+
+          place.name === name
+
+        )
+
+      ).filter(Boolean);
+
+      createMap(
+
+        mapContainer(result),
+
+        stops,
+
+        true
+
+      );
+
+      result.appendChild(
+
+        el(
+
+          "p",
+
+          "Dashed connections are schematic geographical links, not verified historical travel routes.",
+
+          "geoMuted"
+
+        )
+
+      );
+
+      stops.forEach((place,index) => {
+
+        const card = el(
+          "div","","geoEntry"
+        );
+
+        card.append(
+
+          el(
+
+            "span",
+
+            String(index+1).padStart(2,"0"),
+
+            "geoTag"
+
+          ),
+
+          el("h4",place.name),
+
+          el("p",place.history),
+
+          el(
+
+            "p",
+
+            place.confidence,
+
+            "geoMuted"
+
+          ),
+
+          btn(
+
+            "Investigate location",
+
+            () => openPlace(place.id)
+
+          )
+
+        );
+
+        result.appendChild(card);
+      });
+
+      row(result,[
+
+        btn("Download geographical study",() => {
+
+          download(
+
+            [
+
+              journey.name,
+
+              journey.period,
+
+              journey.reference,
+
+              journey.description,
+
+              journey.limitation,
+
+              ...stops.map(report)
+
+            ].join("\n\n"),
+
+            "DesertBible-geographical-study.txt"
+
+          );
+        })
+
+      ]);
+    }
+
+    select.addEventListener("change",draw);
+
+    draw();
+  }
+
+  function placeSelect(value,label) {
+
+    const select = el("select");
+
+    select.setAttribute(
+
+      "aria-label",
+
+      label
+
+    );
+
+    select.appendChild(
+
+      option("","Select location")
+
+    );
+
+    const profileGroup = el("optgroup");
+
+    profileGroup.label = "Research profiles";
+
+    [...profiles].sort(
+
+      (a,b) => a.name.localeCompare(b.name)
+
+    ).forEach(place => {
+
+      profileGroup.appendChild(
+
+        option(place.id,place.name)
+
+      );
+    });
+
+    select.appendChild(profileGroup);
+
+    if(dataset.length) {
+
+      const dataGroup = el("optgroup");
+
+      dataGroup.label = "Imported gazetteer";
+
+      [...dataset].sort(
+
+        (a,b) => a.name.localeCompare(b.name)
+
+      ).forEach(place => {
+
+        dataGroup.appendChild(
+
+          option(
+
+            place.id,
+
+            place.name + " — " + place.modern
+
+          )
+
+        );
+      });
+
+      select.appendChild(dataGroup);
+    }
+
+    select.value = value || "";
+
+    return select;
+  }
+
+  function renderCompare() {
+
+    output.append(
+
+      el("h3","Compare Biblical Locations"),
+
+      el(
+
+        "p",
+
+        "Compare up to three geographical records, including their identification status, evidence and references."
+
+      )
+
+    );
+
+    const controls = el(
+      "div","","geoControls"
+    );
+
+    for(let index=0;index<3;index++) {
+
+      const select = placeSelect(
+
+        comparison[index],
+
+        "Comparison location " + (index+1)
+
+      );
+
+      select.addEventListener("change",() => {
+
+        comparison = [...new Set(
+
+          [...controls.querySelectorAll("select")]
+
+            .map(node => node.value)
+
+            .filter(Boolean)
+
+        )];
+
+        render();
+      });
+
+      controls.appendChild(select);
+    }
+
+    output.appendChild(controls);
+
+    const places = comparison.map(
+
+      getPlace
+
+    ).filter(Boolean);
+
+    if(!places.length) {
+
+      output.appendChild(
+
+        el(
+
+          "p",
+
+          "Select geographical locations to compare their evidence."
+
+        )
+
+      );
+
+      return;
+    }
+
+    const tableContainer = el(
+      "div","","geoTable"
+    );
+
+    const table = el("table");
+
+    const heading = el("tr");
+
+    heading.appendChild(
+
+      el("th","Research field")
+
+    );
+
+    places.forEach(place => {
+
+      heading.appendChild(
+
+        el("th",place.name)
+
+      );
+    });
+
+    const thead = el("thead");
+
+    thead.appendChild(heading);
+
+    table.appendChild(thead);
+
+    const body = el("tbody");
+
+    [
+
+      ["Modern identification","modern"],
+
+      ["Region","region"],
+
+      ["Classification","type"],
+
+      ["Identification status","confidence"],
+
+      ["Historical context","history"],
+
+      ["Evidence limitations","limitation"]
+
+    ].forEach(([label,key]) => {
+
+      const tr = el("tr");
+
+      tr.appendChild(el("th",label));
+
+      places.forEach(place =>
+
+        tr.appendChild(
+
+          el("td",place[key])
+
+        )
+
+      );
+
+      body.appendChild(tr);
+    });
+
+    const sourceRow = el("tr");
+
+    sourceRow.appendChild(
+
+      el("th","Source access")
+
+    );
+
+    places.forEach(place => {
+
+      const cell = el("td");
+
+      cell.append(
+
+        link(
+
+          "Geographical evidence",
+
+          sourceURL(place)
+
+        )
+
+      );
+
+      sourceRow.appendChild(cell);
+    });
+
+    body.appendChild(sourceRow);
+
+    table.appendChild(body);
+
+    tableContainer.appendChild(table);
+
+    output.appendChild(tableContainer);
+
+    if(places.some(hasCoordinates)) {
+
+      createMap(
+
+        mapContainer(output),
+
+        places
+
+      );
+    }
+
+    row(output,[
+
+      btn("Clear comparison",() => {
+
+        comparison = [];
+
+        render();
+      }),
+
+      btn("Export comparison",() => {
+
+        download(
+
+          places.map(report).join(
+
+            "\n\n================\n\n"
+
+          ),
+
+          "DesertBible-location-comparison.txt"
+
+        );
+      })
+
+    ]);
+  }
+
+  function geographicDistance(a,b) {
+
+    const radians = degrees =>
+
+      degrees*Math.PI/180;
+
+    const p1 = radians(a.lat);
+
+    const p2 = radians(b.lat);
+
+    const deltaLat = radians(b.lat-a.lat);
+
+    const deltaLon = radians(b.lon-a.lon);
+
+    const h =
+
+      Math.sin(deltaLat/2)**2 +
+
+      Math.cos(p1)*Math.cos(p2)*
+
+      Math.sin(deltaLon/2)**2;
+
+    const bounded = Math.min(
+
+      1,Math.max(0,h)
+
+    );
+
+    return 6371.0088 *
+
+      2*Math.atan2(
+
+        Math.sqrt(bounded),
+
+        Math.sqrt(1-bounded)
+
+      );
+  }
+
+  function renderDistance() {
+
+    output.append(
+
+      el("h3","Geographical Distance Calculator"),
+
+      el(
+
+        "p",
+
+        "Calculate approximate great-circle distance between two geographical coordinates."
+
+      )
+
+    );
+
+    const first = placeSelect(
+
+      profiles[0].id,
+
+      "First location"
+
+    );
+
+    const second = placeSelect(
+
+      profiles[1].id,
+
+      "Second location"
+
+    );
+
+    const controls = el(
+      "div","","geoControls"
+    );
+
+    controls.append(first,second);
+
+    output.appendChild(controls);
+
+    const result = el(
+      "div","","geoPanel"
+    );
+
+    output.appendChild(result);
+
+    function draw() {
+
+      destroyMap();
+
+      result.replaceChildren();
+
+      const a = getPlace(first.value);
+
+      const b = getPlace(second.value);
+
+      if(
+
+        !a || !b ||
+
+        !hasCoordinates(a) ||
+
+        !hasCoordinates(b)
+
+      ) {
+
+        result.appendChild(
+
+          el(
+
+            "p",
+
+            "Both locations must have geographical coordinates. No distance is calculated for unlocated places.",
+
+            "geoWarning"
+
+          )
+
+        );
+
+        return;
+      }
+
+      const km = geographicDistance(a,b);
+
+      result.append(
+
+        el(
+
+          "h3",
+
+          a.name + " — " + b.name
+
+        ),
+
+        el(
+
+          "h2",
+
+          Math.round(km).toLocaleString() +
+
+          " kilometers"
+
+        ),
+
+        el(
+
+          "h3",
+
+          Math.round(km*0.621371)
+
+            .toLocaleString() +
+
+          " miles"
+
+        ),
+
+        el(
+
+          "p",
+
+          "Calculated between the displayed representative coordinates.",
+
+          "geoMuted"
+
+        )
+
+      );
+
+      createMap(
+
+        mapContainer(result),
+
+        [a,b],
+
+        true
+
+      );
+
+      result.appendChild(
+
+        el(
+
+          "p",
+
+          "This is not road distance, walking distance, " +
+
+          "historical journey length or travel time. " +
+
+          "Terrain, ancient roads, waterways and uncertain " +
+
+          "identifications may substantially change a historical route.",
+
+          "geoWarning"
+
+        )
+
+      );
+    }
+
+    first.addEventListener("change",draw);
+
+    second.addEventListener("change",draw);
+
+    draw();
+  }
+
+  function renderEvidence() {
+
+    output.append(
+
+      el("h3","Geographical Evidence & Verification"),
+
+      el(
+
+        "p",
+
+        "Biblical geography combines textual study, historical sources, archaeology and geographical analysis."
+
+      )
+
+    );
+
+    const methods = [
+
+      [
+        "Ancient textual references",
+
+        "Compare biblical passages, ancient inscriptions and historical literary sources. Determine whether similar names refer to the same location."
+      ],
+
+      [
+        "Place-name continuity",
+
+        "Investigate linguistic relationships between ancient and modern names. Similarity alone cannot establish an identification."
+      ],
+
+      [
+        "Archaeological occupation",
+
+        "Examine whether a site was occupied during the historical period relevant to the proposed identification."
+      ],
+
+      [
+        "Geographical relationships",
+
+        "Compare relative directions, distances, terrain, neighboring settlements and natural features described in ancient sources."
+      ],
+
+      [
+        "Epigraphic evidence",
+
+        "Assess inscriptions, administrative documents and other ancient records. Establish whether an inscription was discovered in its original context."
+      ],
+
+      [
+        "Historical cartography",
+
+        "Distinguish modern map coordinates from reconstructed ancient settlement areas, roads and political territories."
+      ],
+
+      [
+        "Competing identifications",
+
+        "Record alternative proposals, supporting arguments and relevant objections. Unknown locations should remain unknown where evidence is insufficient."
+      ],
+
+      [
+        "Historical event verification",
+
+        "Identification of an ancient city establishes its geographical setting. It does not automatically establish every event associated with that city."
+      ]
+
+    ];
+
+    methods.forEach((method,index) => {
+
+      const card = el(
+        "div","","geoEntry"
+      );
+
+      card.append(
+
+        el(
+
+          "span",
+
+          String(index+1).padStart(2,"0"),
+
+          "geoTag"
+
+        ),
+
+        el("h4",method[0]),
+
+        el("p",method[1])
+
+      );
+
+      output.appendChild(card);
+    });
+
+    const panel = el(
+      "div","","geoPanel"
+    );
+
+    panel.append(
+
+      el("h3","Identification classifications"),
+
+      el(
+
+        "p",
+
+        "Established — editorial classification for widely accepted geographical identification.",
+
+        "geoEvidence"
+
+      ),
+
+      el(
+
+        "p",
+
+        "Probable — a commonly supported identification with relevant remaining uncertainty."
+
+      ),
+
+      el(
+
+        "p",
+
+        "Disputed — multiple proposals or insufficient evidence for a conclusive identification.",
+
+        "geoWarning"
+
+      ),
+
+      el(
+
+        "p",
+
+        "Imported source scores — quantitative assessments supplied by OpenBible.info. DesertBible displays high support at 800–1000, moderate support at 500–799 and tentative identification below 500."
+
+      ),
+
+      el(
+
+        "p",
+
+        "These display thresholds are DesertBible editorial choices, not universal scholarly standards or statistical probabilities.",
+
+        "geoMuted"
+
+      ),
+
+      link(
+
+        "Read geographical dataset methodology",
+
+        repository
+
+      )
+
+    );
+
+    output.appendChild(panel);
+  }
+
+  function renderGlossary() {
+
+    output.append(
+
+      el("h3","Geographical Research Glossary")
+
+    );
+
+    const search = el("input");
+
+    search.placeholder =
+
+      "Search geographical terminology…";
+
+    search.setAttribute(
+
+      "aria-label",
+
+      "Search geographical glossary"
+
+    );
+
+    output.appendChild(search);
+
+    const result = el("div");
+
+    output.appendChild(result);
+
+    function draw() {
+
+      result.replaceChildren();
+
+      const term = search.value
+
+        .toLowerCase()
+
+        .trim();
+
+      glossary.filter(entry =>
+
+        entry.join(" ")
+
+          .toLowerCase()
+
+          .includes(term)
+
+      ).forEach(entry => {
+
+        const card = el(
+          "div","","geoEntry"
+        );
+
+        card.append(
+
+          el("h4",entry[0]),
+
+          el("p",entry[1])
+
+        );
+
+        result.appendChild(card);
+      });
+
+      if(!result.childElementCount) {
+
+        result.appendChild(
+
+          el("p","No matching terms.")
+
+        );
+      }
+    }
+
+    search.addEventListener("input",draw);
+
+    draw();
+  }
+
+  function renderResources() {
+
+    output.append(
+
+      el("h3","Geographical Research Resources"),
+
+      el(
+
+        "p",
+
+        "Investigate ancient geography through academic gazetteers, institutional collections, biblical texts and mapping resources."
+
+      )
+
+    );
+
+    const grid = el(
+      "div","","geoGrid"
+    );
+
+    resources.forEach(resource => {
+
+      const card = el(
+        "article","","geoCard"
+      );
+
+      card.append(
+
+        el("h3",resource[0]),
+
+        el("p",resource[1]),
+
+        link(
+
+          "Open research resource",
+
+          resource[2]
+
+        )
+
+      );
+
+      grid.appendChild(card);
+    });
+
+    output.appendChild(grid);
+
+    output.appendChild(
+
+      el(
+
+        "p",
+
+        "External resources are maintained by their respective providers. Some publications and collections may have access restrictions.",
+
+        "geoMuted"
+
+      )
+
+    );
+  }
+
+  function renderSaved() {
+
+    output.appendChild(
+
+      el("h3","Saved geographical locations")
+
+    );
+
+    const places = bookmarks.map(
+
+      getPlace
+
+    ).filter(Boolean);
+
+    if(!places.length) {
+
+      output.appendChild(
+
+        el(
+
+          "p",
+
+          "Bookmark locations to create your personal geographical research collection."
+
+        )
+
+      );
+    }
+
+    const grid = el(
+      "div","","geoGrid"
+    );
+
+    places.forEach(place => {
+
+      grid.appendChild(placeCard(place));
+    });
+
+    output.appendChild(grid);
+
+    if(places.length) {
+
+      row(output,[
+
+        btn("Export saved places",() => {
+
+          download(
+
+            places.map(report).join(
+
+              "\n\n================\n\n"
+
+            ),
+
+            "DesertBible-saved-geography.txt"
+
+          );
+        })
+
+      ]);
+    }
+
+    if(bookmarks.length > places.length) {
+
+      output.appendChild(
+
+        el(
+
+          "p",
+
+          "Some imported bookmarks require their original geographical dataset to load.",
+
+          "geoMuted"
+
+        )
+
+      );
+    }
+  }
+
+  function renderNotes() {
+
+    output.append(
+
+      el("h3","Geographical Research Notebook"),
+
+      el(
+
+        "p",
+
+        "Record geographical observations, archaeological evidence, coordinates, biblical references and source citations."
+
+      )
+
+    );
+
+    const textarea = el("textarea");
+
+    textarea.value = notes;
+
+    textarea.placeholder =
+
+      "Enter geographical research notes…";
+
+    textarea.setAttribute(
+
+      "aria-label",
+
+      "Geographical research notebook"
+
+    );
+
+    const status = el(
+      "p","","geoMuted"
+    );
+
+    textarea.addEventListener("input",() => {
+
+      notes = textarea.value;
+
+      status.textContent =
+
+        save()
+
+          ? "Research saved locally."
+
+          : "Storage unavailable. Export your notes.";
+    });
+
+    output.appendChild(textarea);
+
+    row(output,[
+
+      btn("Save notebook",() => {
+
+        status.textContent =
+
+          save()
+
+            ? "Notebook saved."
+
+            : "Unable to save locally.";
+      }),
+
+      btn("Copy notebook",() => {
+
+        copy(notes);
+      }),
+
+      btn("Download notebook",() => {
+
+        download(
+
+          notes,
+
+          "DesertBible-geography-notebook.txt"
+
+        );
+      })
+
+    ]);
+
+    output.append(
+
+      status,
+
+      el(
+
+        "p",
+
+        "Bookmarks and notes are stored on this browser. Download research for permanent backup.",
+
+        "geoMuted"
+
+      )
+
+    );
+  }
+
+  function render() {
+
+    destroyMap();
+
+    output.replaceChildren();
+
+    root.querySelectorAll(
+
+      "[data-geo-tab]"
+
+    ).forEach(node => {
+
+      const active =
+
+        view === node.dataset.geoTab;
+
+      node.classList.toggle(
+
+        "geoActive",active
+
+      );
+
+      node.setAttribute(
+
+        "aria-pressed",
+
+        String(active)
+
+      );
+    });
+
+    if(selected) {
+
+      const place = getPlace(selected);
+
+      if(place) {
+
+        renderDetail(place);
+
+        return;
+      }
+    }
+
+    const views = {
+
+      atlas:renderAtlas,
+
+      catalogue:renderCatalogue,
+
+      scripture:renderScripture,
+
+      journeys:renderJourneys,
+
+      compare:renderCompare,
+
+      distance:renderDistance,
+
+      evidence:renderEvidence,
+
+      glossary:renderGlossary,
+
+      resources:renderResources,
+
+      saved:renderSaved,
+
+      notes:renderNotes
+
+    };
+
+    views[view]?.();
+  }
+
+  $("geoCount").textContent =
+
+    profiles.length;
+
+  $("geoJourneyCount").textContent =
+
+    journeys.length;
+
+  root.querySelectorAll(
+
+    "[data-geo-tab]"
+
+  ).forEach(node => {
+
+    node.addEventListener("click",() => {
+
+      selected = null;
+
+      view = node.dataset.geoTab;
+
+      render();
+    });
+  });
+
+  $("geoClose").addEventListener("click",() => {
+
+    destroyMap();
+
+    observer.disconnect();
+
+    workspace.remove();
+  });
+
+  render();
+
+  workspace.scrollIntoView({
+
+    behavior:"smooth",
+
+    block:"start"
+
+  });
+
+  loadDataset();
+}
+
