@@ -87,6 +87,10 @@ if (item[0].trim().toLowerCase() === "scholarly commentary") {
   openTheology(workspace);
   return;
 }
+    if (item[0].trim().toLowerCase() === "manuscripts") {
+  openManuscripts(workspace);
+  return;
+}
   const passage = document.querySelector("#scripture h2").textContent;
 
   workspace.innerHTML = `
