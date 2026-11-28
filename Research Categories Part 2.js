@@ -14164,3 +14164,3784 @@ function openArchaeology(workspace) {
 
 }
 
+function openTheology(workspace) {
+  "use strict";
+
+  const sources = {
+
+    saet: [
+      "St Andrews Encyclopaedia of Theology",
+      "Academic theological research",
+      "https://www.saet.ac.uk/Christianity/ChristianTheology"
+    ],
+
+    nicaea: [
+      "Rebecca Lyman — The Theology of the Council of Nicaea",
+      "Academic historical theology",
+      "https://www.saet.ac.uk/Christianity/TheTheologyoftheCouncilofNicaea"
+    ],
+
+    kinzig: [
+      "Wolfram Kinzig — The Creed of Nicaea",
+      "Peer-reviewed research, 2023",
+      "https://doi.org/10.1111/erev.12782"
+    ],
+
+    catholic: [
+      "Catechism of the Catholic Church",
+      "Roman Catholic doctrinal source",
+      "https://www.vatican.va/content/catechism/en.html"
+    ],
+
+    orthodox: [
+      "Greek Orthodox Archdiocese — Sources of Orthodox Teaching",
+      "Eastern Orthodox doctrinal source",
+      "https://www.goarch.org/-/the-basic-sources-of-the-teachings-of-the-eastern-orthodox-church"
+    ],
+
+    orthodoxCreed: [
+      "Demetrios Bathrellos — Nicene-Constantinopolitan Creed",
+      "Eastern Orthodox theological explanation",
+      "https://www.goarch.org/-/the-nicene-constantinopolitan-creed"
+    ],
+
+    oca: [
+      "Orthodox Church in America — The Orthodox Faith",
+      "Eastern Orthodox theological instruction",
+      "https://www.oca.org/orthodoxy/the-orthodox-faith"
+    ],
+
+    concord: [
+      "Book of Concord",
+      "Lutheran confessional documents",
+      "https://bookofconcord.org/"
+    ],
+
+    westminster: [
+      "Westminster Confession of Faith",
+      "Presbyterian and Reformed confession",
+      "https://www.opc.org/wcf.html"
+    ],
+
+    crc: [
+      "Christian Reformed Church — Ecumenical Creeds and Confessions",
+      "Reformed doctrinal documents",
+      "https://www.crcna.org/welcome/beliefs"
+    ],
+
+    anglican: [
+      "Thirty-Nine Articles of Religion",
+      "Historic Anglican confession",
+      "https://www.anglicancommunion.org/"
+    ],
+
+    baptist: [
+      "Baptist Faith and Message",
+      "Southern Baptist confession",
+      "https://bfm.sbc.net/"
+    ],
+
+    methodist: [
+      "United Methodist Church — What We Believe",
+      "Wesleyan and Methodist teaching",
+      "https://www.umc.org/en/what-we-believe"
+    ],
+
+    pentecostal: [
+      "Assemblies of God — Fundamental Truths",
+      "Classical Trinitarian Pentecostal doctrine",
+      "https://ag.org/Beliefs/Statement-of-Fundamental-Truths"
+    ],
+
+    oriental: [
+      "Coptic Orthodox Diocese of the Southern United States",
+      "Oriental Orthodox teaching",
+      "https://www.suscopts.org/"
+    ],
+
+    fathers: [
+      "Early Church Fathers",
+      "Historical Christian writings",
+      "https://www.newadvent.org/fathers/"
+    ],
+
+    aquinas: [
+      "Thomas Aquinas — Summa Theologiae",
+      "Medieval systematic theology",
+      "https://www.newadvent.org/summa/"
+    ],
+
+    ccel: [
+      "Christian Classics Ethereal Library",
+      "Historical theological literature",
+      "https://www.ccel.org/"
+    ],
+
+    ligonier: [
+      "Ligonier — Creeds and Confessions",
+      "Reformed theological introduction",
+      "https://learn.ligonier.org/guides/creeds-and-confessions"
+    ],
+
+    odyssey: [
+      "Bible Odyssey",
+      "Society of Biblical Literature public scholarship",
+      "https://www.bibleodyssey.org/"
+    ],
+
+    step: [
+      "STEP Bible",
+      "Biblical text and original-language research",
+      "https://www.stepbible.org/"
+    ],
+
+    sep: [
+      "Stanford Encyclopedia of Philosophy",
+      "Academic philosophical research",
+      "https://plato.stanford.edu/"
+    ],
+
+    craig: [
+      "William Lane Craig — Reasonable Faith",
+      "Philosophical theology and apologetics",
+      "https://www.reasonablefaith.org/"
+    ],
+
+    lennox: [
+      "John Lennox",
+      "Science, Christianity and apologetics",
+      "https://www.johnlennox.org/"
+    ],
+
+    huff: [
+      "Wesley Huff",
+      "Biblical manuscripts and apologetics",
+      "https://www.wesleyhuff.com/"
+    ],
+
+    knechtle: [
+      "Cliffe and Stuart Knechtle — Give Me an Answer",
+      "Christian apologetics and public dialogue",
+      "https://www.givemeananswer.org/"
+    ],
+
+    yale: [
+      "Yale Open Courses",
+      "Academic biblical and historical studies",
+      "https://oyc.yale.edu/"
+    ],
+
+    atla: [
+      "Atla",
+      "Theological bibliography and academic research",
+      "https://www.atla.com/"
+    ],
+
+    ixtheo: [
+      "Index Theologicus",
+      "International theological bibliography",
+      "https://ixtheo.de/"
+    ],
+
+    worldcat: [
+      "WorldCat",
+      "Academic books and library discovery",
+      "https://search.worldcat.org/"
+    ]
+
+  };
+
+  /*
+    Doctrine structure:
+
+    Title
+    Theological discipline
+    Description
+    Scripture references
+    Theological significance
+    Interpretive questions
+    Research source keys
+  */
+
+  const doctrines = [
+
+    [
+      "The Existence of God",
+      "Theology Proper",
+      "Christian theology begins with God as the creator and sustainer of all reality, rather than as one being among other created beings.",
+      ["Genesis 1:1","Exodus 3:14","Psalm 19:1-4","Romans 1:19-20","Hebrews 11:6"],
+      "Provides the foundation for creation, revelation, worship and moral accountability.",
+      "The relationship between philosophical arguments, natural revelation, religious experience and faith remains debated.",
+      ["saet","sep","craig","aquinas"]
+    ],
+
+    [
+      "Divine Attributes",
+      "Theology Proper",
+      "Christian theologians describe God through attributes including holiness, goodness, justice, wisdom, knowledge, power and faithfulness.",
+      ["Exodus 34:6-7","Psalm 90:2","Psalm 139:1-18","Isaiah 6:3","1 John 4:8"],
+      "Explores the character of God and how divine perfection relates to creation.",
+      "Debates concern divine simplicity, timelessness, immutability, impassibility and the language used about God.",
+      ["saet","aquinas","westminster","sep"]
+    ],
+
+    [
+      "The Trinity",
+      "Theology Proper",
+      "Historic Nicene Christianity confesses one God in three distinct persons: Father, Son and Holy Spirit. The persons are not three separate gods or merely temporary manifestations.",
+      ["Deuteronomy 6:4","Matthew 28:19","John 1:1-3","John 14:16-17","2 Corinthians 13:14"],
+      "Connects biblical monotheism with the divinity of Christ and the Holy Spirit.",
+      "The formal terminology developed through theological controversy. Models of divine personhood and the procession of the Spirit remain debated.",
+      ["nicaea","kinzig","orthodoxCreed","catholic","concord"]
+    ],
+
+    [
+      "Creation",
+      "Theology Proper",
+      "Scripture presents the world as dependent upon God's creative activity. Classical Christian theology developed the doctrine of creation from nothing.",
+      ["Genesis 1","Genesis 2","Psalm 104","John 1:3","Colossians 1:16","Hebrews 11:3"],
+      "Affirms the distinction between Creator and creation and the goodness of created existence.",
+      "Christians disagree about Genesis chronology, literary genre and the relationship between creation and evolutionary science.",
+      ["saet","catholic","westminster","lennox"]
+    ],
+
+    [
+      "Divine Providence",
+      "Theology Proper",
+      "Providence concerns God's preservation and governance of creation and the unfolding of history.",
+      ["Genesis 50:20","Psalm 103:19","Proverbs 16:9","Matthew 10:29-31","Romans 8:28"],
+      "Examines the relationship between divine sovereignty, human action and historical events.",
+      "Theological traditions differ regarding determinism, divine permission, creaturely freedom and contingency.",
+      ["westminster","catholic","sep","craig"]
+    ],
+
+    [
+      "General Revelation",
+      "Bibliology",
+      "General revelation describes knowledge of God understood to be available through creation, human experience and moral awareness.",
+      ["Psalm 19:1-6","Acts 17:24-28","Romans 1:19-20","Romans 2:14-15"],
+      "Provides a foundation for natural theology and discussions about knowledge of God.",
+      "The extent and saving significance of such knowledge are disputed.",
+      ["saet","aquinas","craig","westminster"]
+    ],
+
+    [
+      "Special Revelation",
+      "Bibliology",
+      "Special revelation concerns God's particular self-disclosure through historical acts, prophetic communication and Jesus Christ.",
+      ["Exodus 3","Deuteronomy 18:15-22","John 1:14-18","Hebrews 1:1-3"],
+      "Distinguishes particular divine disclosure from general knowledge of God.",
+      "Traditions differ over the relationship between Scripture, church tradition and continuing revelation.",
+      ["catholic","orthodox","westminster","saet"]
+    ],
+
+    [
+      "Biblical Inspiration",
+      "Bibliology",
+      "Christian traditions affirm the divine origin or inspiration of Scripture while recognizing its human authorship and historical settings.",
+      ["2 Timothy 3:16-17","2 Peter 1:20-21","Hebrews 1:1-2"],
+      "Concerns the theological basis of biblical authority.",
+      "Inspiration, inerrancy, infallibility and interpretive authority are distinguished differently across traditions.",
+      ["catholic","westminster","orthodox","baptist"]
+    ],
+
+    [
+      "The Biblical Canon",
+      "Bibliology",
+      "The canon identifies writings received as authoritative Scripture within a religious community.",
+      ["Luke 24:44","Romans 15:4","2 Peter 3:15-16"],
+      "Examines the transmission, recognition and authority of biblical books.",
+      "Protestant, Roman Catholic, Eastern Orthodox and other Christian canons differ, particularly regarding Old Testament books.",
+      ["odyssey","catholic","orthodox","huff"]
+    ],
+
+    [
+      "Biblical Interpretation",
+      "Bibliology",
+      "Hermeneutics investigates the principles by which Scripture is interpreted, including linguistic, historical, literary and theological context.",
+      ["Nehemiah 8:8","Luke 24:27","Acts 17:11","2 Timothy 2:15"],
+      "Connects careful textual examination with responsible theological interpretation.",
+      "Historical-critical, canonical, allegorical and theological approaches may produce different readings.",
+      ["step","odyssey","saet","yale"]
+    ],
+
+    [
+      "The Divinity of Christ",
+      "Christology",
+      "Nicene Christianity identifies Jesus Christ as the eternal divine Son who shares the divine nature of the Father.",
+      ["John 1:1-18","John 20:28","Philippians 2:6-11","Colossians 1:15-20","Hebrews 1:1-12"],
+      "Forms a central foundation of historic Christian worship and salvation.",
+      "Individual passages require examination within their literary contexts; Nicene terminology represents a developed doctrinal synthesis.",
+      ["nicaea","kinzig","fathers","orthodoxCreed"]
+    ],
+
+    [
+      "The Humanity of Christ",
+      "Christology",
+      "Christian theology affirms that Jesus possessed genuine human existence, experiencing growth, suffering and death.",
+      ["Luke 2:52","John 1:14","John 11:35","Hebrews 2:14-18","Hebrews 4:15"],
+      "Connects the incarnation with Christ's representative and redemptive role.",
+      "The relationship between divine knowledge and genuine human experience remains a subject of theological inquiry.",
+      ["fathers","catholic","concord","saet"]
+    ],
+
+    [
+      "The Incarnation",
+      "Christology",
+      "The incarnation concerns the eternal Son assuming human nature. The Chalcedonian tradition confesses Christ as one person in two natures.",
+      ["John 1:14","Philippians 2:6-8","Galatians 4:4","Hebrews 2:14"],
+      "Protects the confession of Christ's full divinity and full humanity.",
+      "Oriental Orthodox churches reject the Chalcedonian formulation while affirming Christ's genuine divinity and humanity through Miaphysite terminology.",
+      ["catholic","oriental","oca","fathers"]
+    ],
+
+    [
+      "The Virgin Birth",
+      "Christology",
+      "Matthew and Luke describe Jesus' conception in relation to divine activity and Mary's virginity.",
+      ["Matthew 1:18-25","Luke 1:26-38"],
+      "Functions within Christian theology as an affirmation of God's initiative in the incarnation.",
+      "Historical arguments, the interpretation of Isaiah 7:14 and subsequent Marian doctrines require separate evaluation.",
+      ["catholic","orthodox","odyssey"]
+    ],
+
+    [
+      "The Atoning Death of Christ",
+      "Christology",
+      "The New Testament interprets Jesus' death through sacrifice, reconciliation, redemption, victory and the forgiveness of sins.",
+      ["Isaiah 53","Mark 10:45","Romans 3:21-26","2 Corinthians 5:18-21","1 Peter 2:24"],
+      "Addresses how Christ's death relates to reconciliation between God and humanity.",
+      "Penal substitution, satisfaction, Christus Victor, recapitulation and moral influence emphasize different aspects of atonement.",
+      ["saet","aquinas","westminster","fathers"]
+    ],
+
+    [
+      "The Resurrection of Jesus",
+      "Christology",
+      "The New Testament proclaims that Jesus was raised from the dead following his crucifixion.",
+      ["Matthew 28","Luke 24","John 20","Acts 2:22-36","1 Corinthians 15:3-28"],
+      "The resurrection is foundational to Christian proclamation, hope and eschatology.",
+      "Historical evaluation of testimony must be distinguished from theological judgments concerning divine causation.",
+      ["craig","saet","odyssey","fathers"]
+    ],
+
+    [
+      "Ascension and Exaltation",
+      "Christology",
+      "The New Testament portrays the risen Christ as exalted to divine authority and describes his ascension.",
+      ["Luke 24:50-53","Acts 1:6-11","Ephesians 1:20-23","Hebrews 1:3"],
+      "Connects Christ's resurrection with his reign and continuing priestly ministry.",
+      "Questions concern spatial language, visionary description and theological symbolism.",
+      ["catholic","oca","saet"]
+    ],
+
+    [
+      "The Person of the Holy Spirit",
+      "Pneumatology",
+      "Nicene Christian theology confesses the Holy Spirit as divine and personally distinct from the Father and Son.",
+      ["John 14:16-17","John 16:7-15","Acts 5:3-4","1 Corinthians 12:4-11"],
+      "Connects divine presence with revelation, salvation, worship and the Church.",
+      "Eastern and Western traditions disagree about the Filioque and the proper formulation of the Spirit's eternal procession.",
+      ["orthodoxCreed","catholic","concord"]
+    ],
+
+    [
+      "The Gifts of the Spirit",
+      "Pneumatology",
+      "The New Testament describes diverse spiritual gifts intended to serve the believing community.",
+      ["Romans 12:3-8","1 Corinthians 12","1 Corinthians 14","Ephesians 4:11-16"],
+      "Examines the relationship between spiritual empowerment, ministry and communal order.",
+      "Continuationists and cessationists disagree regarding the continuing operation of certain revelatory and miraculous gifts.",
+      ["pentecostal","westminster","saet"]
+    ],
+
+    [
+      "Baptism in the Holy Spirit",
+      "Pneumatology",
+      "The New Testament uses language of baptism in or with the Holy Spirit in connection with Christ and the believing community.",
+      ["Matthew 3:11","Acts 1:5","Acts 2","Acts 10:44-48","1 Corinthians 12:13"],
+      "Concerns initiation into Christian life and spiritual empowerment.",
+      "Many classical Pentecostals distinguish Spirit baptism from conversion, while other traditions understand it primarily as incorporation into Christ.",
+      ["pentecostal","baptist","oca"]
+    ],
+
+    [
+      "The Fruit of the Spirit",
+      "Pneumatology",
+      "Paul describes moral and spiritual qualities associated with life directed by the Holy Spirit.",
+      ["Galatians 5:16-26","Romans 8:1-14","Ephesians 5:8-10"],
+      "Connects theological belief with ethical transformation.",
+      "Traditions differ over the precise relationship between divine grace, human cooperation and spiritual growth.",
+      ["methodist","catholic","westminster"]
+    ],
+
+    [
+      "Humanity in the Image of God",
+      "Theological Anthropology",
+      "Genesis identifies humanity as created in God's image and likeness.",
+      ["Genesis 1:26-28","Genesis 9:6","Psalm 8","James 3:9"],
+      "Provides a theological foundation for dignity, moral responsibility and human vocation.",
+      "Interpretations emphasize relational, substantive, functional or representative dimensions of the divine image.",
+      ["saet","catholic","oca"]
+    ],
+
+    [
+      "Human Nature and the Soul",
+      "Theological Anthropology",
+      "Christian theology examines human existence as embodied, spiritual and dependent upon God.",
+      ["Genesis 2:7","Matthew 10:28","1 Thessalonians 5:23","1 Corinthians 15:42-49"],
+      "Concerns personal identity, death and resurrection.",
+      "Dualist, physicalist and other accounts differ regarding the relationship between body, soul and spirit.",
+      ["sep","aquinas","saet"]
+    ],
+
+    [
+      "Human Freedom",
+      "Theological Anthropology",
+      "Theological accounts of freedom seek to explain human agency and responsibility in relation to divine sovereignty and grace.",
+      ["Deuteronomy 30:19","Joshua 24:15","Romans 9","Philippians 2:12-13"],
+      "Shapes understandings of moral accountability, sin and salvation.",
+      "Compatibilist, libertarian and other models disagree about what freedom requires.",
+      ["sep","craig","westminster","methodist"]
+    ],
+
+    [
+      "Sin",
+      "Hamartiology",
+      "Biblical literature describes sin through disobedience, injustice, rebellion, corruption and failure to fulfill God's purposes.",
+      ["Genesis 3","Psalm 51","Romans 3:23","Romans 6:23","James 4:17"],
+      "Explains the need for reconciliation, forgiveness and restoration.",
+      "Theological traditions differ about the inheritance of guilt, corruption and the consequences of ancestral sin.",
+      ["catholic","oca","westminster"]
+    ],
+
+    [
+      "Original and Ancestral Sin",
+      "Hamartiology",
+      "Christian traditions relate humanity's fallen condition to the disobedience associated with Adam.",
+      ["Genesis 3","Romans 5:12-21","1 Corinthians 15:21-22"],
+      "Connects human brokenness with the restorative work of Christ.",
+      "Western and Eastern traditions formulate inherited guilt, mortality and corruption differently; substantial diversity also exists within these traditions.",
+      ["catholic","westminster","oca","fathers"]
+    ],
+
+    [
+      "Repentance",
+      "Soteriology",
+      "Repentance involves turning away from sin and toward God, including a transformation of intention and conduct.",
+      ["Ezekiel 18:30-32","Mark 1:15","Acts 2:38","2 Corinthians 7:10"],
+      "Connects conversion with moral and spiritual transformation.",
+      "Traditions differ concerning sacramental penance and the relationship between repentance and faith.",
+      ["catholic","baptist","westminster"]
+    ],
+
+    [
+      "Grace",
+      "Soteriology",
+      "Grace describes God's freely given favor and saving activity toward humanity.",
+      ["John 1:16-17","Romans 5:15-21","Ephesians 2:8-10","Titus 2:11-14"],
+      "Affirms that salvation depends upon divine initiative rather than autonomous human merit.",
+      "Debates concern prevenient grace, irresistible grace, cooperation and sacramental mediation.",
+      ["westminster","methodist","catholic","concord"]
+    ],
+
+    [
+      "Justification",
+      "Soteriology",
+      "Justification concerns humanity being accepted as righteous before God through divine saving activity.",
+      ["Romans 3:21-28","Romans 5:1","Galatians 2:16","James 2:14-26"],
+      "Addresses guilt, righteousness, faith and reconciliation.",
+      "Protestant and Roman Catholic accounts differ in how they relate declaration, transformation, grace, faith and works.",
+      ["concord","westminster","catholic","methodist"]
+    ],
+
+    [
+      "Regeneration",
+      "Soteriology",
+      "Regeneration describes spiritual renewal or new birth associated with God's saving work.",
+      ["John 3:3-8","Titus 3:5","1 Peter 1:23","2 Corinthians 5:17"],
+      "Concerns the beginning of renewed life in Christ.",
+      "Debates concern the relationship between regeneration, faith, conversion and baptism.",
+      ["baptist","catholic","concord","westminster"]
+    ],
+
+    [
+      "Sanctification",
+      "Soteriology",
+      "Sanctification concerns being set apart for God and transformed toward holiness.",
+      ["Romans 6:19-22","1 Corinthians 6:11","1 Thessalonians 4:3","Hebrews 12:14"],
+      "Explores ongoing spiritual and ethical transformation.",
+      "Reformed, Wesleyan, Catholic and Orthodox traditions emphasize different aspects of holiness and participation in divine grace.",
+      ["methodist","westminster","catholic","oca"]
+    ],
+
+    [
+      "Election and Predestination",
+      "Soteriology",
+      "Biblical language concerning election describes God's choosing and purposes for individuals and communities.",
+      ["Deuteronomy 7:6-8","Romans 8:28-30","Romans 9","Ephesians 1:3-14"],
+      "Concerns salvation, divine initiative and God's purposes in history.",
+      "Reformed, Arminian, Molinist and other interpretations differ regarding conditionality, foreknowledge and human freedom.",
+      ["westminster","methodist","craig","sep"]
+    ],
+
+    [
+      "Perseverance and Assurance",
+      "Soteriology",
+      "Christian theology considers how believers continue in faith and how they may understand assurance of salvation.",
+      ["John 10:27-29","Romans 8:31-39","Hebrews 6:4-8","1 John 5:13"],
+      "Connects faith, divine preservation and spiritual responsibility.",
+      "Traditions disagree on whether genuine believers may finally abandon saving faith.",
+      ["westminster","methodist","catholic"]
+    ],
+
+    [
+      "Union with Christ",
+      "Soteriology",
+      "The New Testament depicts believers as participating in Christ's death, resurrection and renewed life.",
+      ["John 15:1-8","Romans 6:1-11","Galatians 2:20","Colossians 3:1-4"],
+      "Provides a framework connecting justification, sanctification and spiritual participation.",
+      "The relationship between mystical participation, legal righteousness and sacramental life varies among traditions.",
+      ["saet","westminster","oca","catholic"]
+    ],
+
+    [
+      "Theosis",
+      "Soteriology",
+      "Theosis is especially prominent in Eastern Christian theology and describes participation in divine life through grace, without becoming identical to God's essence.",
+      ["John 17:20-23","Romans 8:29","2 Corinthians 3:18","2 Peter 1:4"],
+      "Emphasizes salvation as transformation, communion and restoration.",
+      "Eastern and Western traditions differ in terminology and metaphysical explanations of divine participation.",
+      ["oca","orthodox","fathers","saet"]
+    ],
+
+    [
+      "The Nature of the Church",
+      "Ecclesiology",
+      "The New Testament describes the Church through images including Christ's body, God's household and a covenant community.",
+      ["Matthew 16:18","Acts 2:42-47","1 Corinthians 12:12-27","Ephesians 2:19-22"],
+      "Examines Christian identity, communal authority and worship.",
+      "Traditions disagree about visible unity, apostolic succession and institutional authority.",
+      ["catholic","oca","westminster","baptist"]
+    ],
+
+    [
+      "Church Leadership",
+      "Ecclesiology",
+      "The New Testament describes apostles, elders, overseers, deacons and other forms of ministry.",
+      ["Acts 14:23","Acts 20:28","1 Timothy 3","Titus 1:5-9"],
+      "Addresses leadership, accountability and preservation of teaching.",
+      "Episcopal, presbyterian and congregational models organize authority differently.",
+      ["anglican","westminster","baptist","catholic"]
+    ],
+
+    [
+      "Baptism",
+      "Sacramental Theology",
+      "Christian baptism is associated with discipleship, repentance, incorporation and identification with Christ.",
+      ["Matthew 28:19","Acts 2:38","Romans 6:3-4","Colossians 2:12"],
+      "Functions as a central Christian initiation practice.",
+      "Traditions disagree regarding infant baptism, immersion, sacramental efficacy and the relationship between baptism and regeneration.",
+      ["catholic","oca","concord","baptist","westminster"]
+    ],
+
+    [
+      "The Lord's Supper",
+      "Sacramental Theology",
+      "The Eucharist or Lord's Supper commemorates and participates in Christian remembrance of Jesus' death.",
+      ["Matthew 26:26-29","Luke 22:19-20","1 Corinthians 10:16-17","1 Corinthians 11:23-29"],
+      "Expresses Christian communion, thanksgiving and remembrance.",
+      "Catholic transubstantiation, Orthodox sacramental mystery, Lutheran sacramental union, Reformed spiritual presence and memorialist views differ.",
+      ["catholic","oca","concord","westminster","baptist"]
+    ],
+
+    [
+      "Prayer and Worship",
+      "Practical Theology",
+      "Biblical prayer and worship express dependence upon God through praise, petition, confession and thanksgiving.",
+      ["Psalm 95","Matthew 6:5-13","John 4:23-24","Philippians 4:6"],
+      "Connects doctrine with lived religious practice.",
+      "Traditions vary in liturgical forms, spontaneous prayer, intercession and devotional practices.",
+      ["oca","catholic","methodist","baptist"]
+    ],
+
+    [
+      "Christian Mission",
+      "Practical Theology",
+      "Christian mission concerns proclamation, discipleship, service and witness to the gospel.",
+      ["Matthew 28:18-20","Acts 1:8","Romans 10:14-15","2 Corinthians 5:18-20"],
+      "Examines how Christian communities understand their responsibilities toward the world.",
+      "Debates concern contextualization, social responsibility, evangelism and interreligious relationships.",
+      ["saet","baptist","methodist"]
+    ],
+
+    [
+      "Christian Ethics",
+      "Moral Theology",
+      "Christian ethics investigates faithful human action in relation to God's character, commandments and the teachings of Christ.",
+      ["Micah 6:8","Matthew 5","Matthew 22:37-40","Romans 12"],
+      "Connects theological convictions with justice, love, virtue and moral responsibility.",
+      "Ethical approaches differ over natural law, divine commands, virtue ethics and contextual reasoning.",
+      ["aquinas","sep","catholic","saet"]
+    ],
+
+    [
+      "Justice and Mercy",
+      "Moral Theology",
+      "Biblical literature frequently connects covenant faithfulness with justice, compassion and protection of vulnerable people.",
+      ["Isaiah 1:17","Amos 5:24","Micah 6:8","Matthew 23:23","James 2:1-9"],
+      "Examines the ethical responsibilities of individuals and communities.",
+      "Applying ancient prophetic and legal texts to modern political and economic structures requires historical and interpretive care.",
+      ["odyssey","saet","catholic"]
+    ],
+
+    [
+      "Covenant Theology",
+      "Biblical Theology",
+      "Biblical covenants structure relationships between God and creation, Israel, David's dynasty and the renewed community described in prophetic and Christian texts.",
+      ["Genesis 9","Genesis 15","Exodus 19","2 Samuel 7","Jeremiah 31:31-34","Luke 22:20"],
+      "Provides a framework for examining continuity and development across Scripture.",
+      "Reformed covenant theology, dispensationalism and other frameworks differ concerning Israel, the Church and redemptive history.",
+      ["westminster","saet","odyssey"]
+    ],
+
+    [
+      "The Kingdom of God",
+      "Biblical Theology",
+      "The kingdom describes God's reign and is central to Jesus' proclamation.",
+      ["Daniel 7:13-14","Matthew 6:10","Mark 1:14-15","Luke 17:20-21","Revelation 11:15"],
+      "Connects divine sovereignty, salvation, justice and future hope.",
+      "Debates concern present and future fulfillment and the relationship between the kingdom and political institutions.",
+      ["saet","odyssey","fathers"]
+    ],
+
+    [
+      "Israel and the Church",
+      "Biblical Theology",
+      "Christian theology examines the relationship between Israel's covenant traditions and the communities formed around Jesus Christ.",
+      ["Genesis 12:1-3","Romans 9","Romans 10","Romans 11","Ephesians 2:11-22"],
+      "Concerns covenant continuity, election and the interpretation of prophetic promises.",
+      "Different models emphasize continuity, distinction or fulfillment. These debates must not be used to justify antisemitism.",
+      ["saet","odyssey","westminster","catholic"]
+    ],
+
+    [
+      "The Second Coming of Christ",
+      "Eschatology",
+      "The New Testament anticipates the future appearing of Christ in connection with judgment and salvation.",
+      ["Matthew 24:30-36","Acts 1:11","1 Thessalonians 4:13-18","Revelation 22:20"],
+      "Provides a central foundation for Christian future hope.",
+      "Traditions differ concerning the sequence, symbolism and timing of end-time events.",
+      ["catholic","oca","pentecostal","westminster"]
+    ],
+
+    [
+      "The Resurrection of the Dead",
+      "Eschatology",
+      "Christian eschatology affirms resurrection rather than treating salvation solely as the survival of an immaterial soul.",
+      ["Daniel 12:2","John 5:28-29","1 Corinthians 15","Philippians 3:20-21"],
+      "Connects embodied human existence with ultimate restoration.",
+      "The nature of resurrection bodies and the intermediate state remain subjects of theological investigation.",
+      ["saet","catholic","oca","concord"]
+    ],
+
+    [
+      "Final Judgment",
+      "Eschatology",
+      "Biblical texts portray a future divine judgment involving accountability, justice and the disclosure of human deeds.",
+      ["Ecclesiastes 12:14","Matthew 25:31-46","Romans 2:6-16","Revelation 20:11-15"],
+      "Expresses the ultimate seriousness of moral action and divine justice.",
+      "Traditions differ about the relationship between grace, faith, works and final judgment.",
+      ["catholic","westminster","concord","oca"]
+    ],
+
+    [
+      "Hell and Final Destiny",
+      "Eschatology",
+      "Christian interpretations of final punishment draw upon biblical language of judgment, destruction, exclusion and fire.",
+      ["Matthew 10:28","Matthew 25:46","Mark 9:43-48","Revelation 20:10-15"],
+      "Concerns divine justice, mercy and the consequences of rejecting God.",
+      "Eternal conscious punishment, conditional immortality and universal reconciliation represent competing theological interpretations.",
+      ["saet","sep","catholic","westminster"]
+    ],
+
+    [
+      "The Millennium",
+      "Eschatology",
+      "Revelation 20 describes a thousand-year reign associated with Christ and the overcoming of evil.",
+      ["Revelation 20:1-10","Daniel 7:27","1 Corinthians 15:24-28"],
+      "Functions within theological accounts of the consummation of history.",
+      "Premillennial, amillennial and postmillennial interpretations differ over chronology and symbolism.",
+      ["saet","westminster","pentecostal"]
+    ],
+
+    [
+      "New Creation",
+      "Eschatology",
+      "Biblical visions of final restoration describe renewed creation, divine presence and the overcoming of death and suffering.",
+      ["Isaiah 65:17-25","Romans 8:18-25","2 Peter 3:13","Revelation 21","Revelation 22"],
+      "Expresses Christian hope as the renewal of creation and communion with God.",
+      "Debates concern the relationship between the present cosmos and the promised renewed creation.",
+      ["saet","oca","catholic"]
+    ],
+
+    [
+      "Angels",
+      "Angelology",
+      "Biblical literature describes heavenly beings serving God and carrying out divine purposes.",
+      ["Psalm 103:20","Isaiah 6","Luke 1:26-38","Hebrews 1:14"],
+      "Concerns the relationship between visible creation and the heavenly realm.",
+      "Later angelic hierarchies and classifications extend beyond the explicit detail provided by individual biblical passages.",
+      ["aquinas","catholic","fathers"]
+    ],
+
+    [
+      "Satan and Spiritual Evil",
+      "Demonology",
+      "Biblical texts describe adversarial spiritual activity through figures and imagery associated with temptation and opposition to God.",
+      ["Job 1","Zechariah 3:1-2","Matthew 4:1-11","Ephesians 6:10-18","Revelation 12"],
+      "Examines spiritual conflict, temptation and the reality of evil.",
+      "The development of biblical concepts of Satan and the interpretation of individual passages require literary and historical attention.",
+      ["odyssey","catholic","saet"]
+    ],
+
+    [
+      "The Problem of Evil",
+      "Philosophical Theology",
+      "The problem of evil examines how suffering and wrongdoing relate to belief in a powerful, knowledgeable and perfectly good God.",
+      ["Job","Psalm 73","Habakkuk 1","Romans 8:18-28"],
+      "Addresses a major philosophical and existential challenge to theistic belief.",
+      "Free-will defenses, soul-making approaches, skeptical theism and other responses address different aspects of the problem and remain contested.",
+      ["sep","craig","lennox","saet"]
+    ],
+
+    [
+      "Faith and Reason",
+      "Philosophical Theology",
+      "Christian thinkers investigate how rational inquiry, testimony, religious experience and revelation relate to faith.",
+      ["Isaiah 1:18","Acts 17:16-34","Romans 1:20","1 Peter 3:15"],
+      "Connects theology with philosophy, apologetics and intellectual responsibility.",
+      "Evidentialist, foundationalist, reformed epistemological and other approaches differ regarding rational justification.",
+      ["sep","aquinas","craig","lennox"]
+    ],
+
+    [
+      "Miracles",
+      "Philosophical Theology",
+      "Biblical miracle narratives portray extraordinary events associated with divine activity and revelation.",
+      ["Exodus 14","1 Kings 18","John 11","Acts 3:1-10"],
+      "Concerns divine action, testimony and the relationship between nature and God.",
+      "Historical assessment of reported events must be distinguished from philosophical and theological explanations of causation.",
+      ["sep","craig","lennox","saet"]
+    ]
+
+  ].map((r,i) => ({
+
+    id:"TH-" + String(i+1).padStart(3,"0"),
+    title:r[0],
+    discipline:r[1],
+    description:r[2],
+    references:r[3],
+    significance:r[4],
+    debate:r[5],
+    sources:r[6]
+
+  }));
+
+  const traditions = [
+
+    [
+      "Roman Catholic",
+      "Scripture and Sacred Tradition are interpreted within the teaching authority of the Church.",
+      "Affirms the Trinity, sacramental life, apostolic succession and salvation through divine grace.",
+      "Recognizes seven sacraments and the distinctive authority of the Bishop of Rome.",
+      ["catholic","aquinas"]
+    ],
+
+    [
+      "Eastern Orthodox",
+      "Scripture is received within Holy Tradition, liturgical life and the Church's conciliar inheritance.",
+      "Emphasizes the Trinity, incarnation, resurrection, sacramental life and theosis.",
+      "Rejects universal papal jurisdiction as defined by Roman Catholicism and generally rejects the unilateral addition of the Filioque.",
+      ["orthodox","oca","orthodoxCreed"]
+    ],
+
+    [
+      "Oriental Orthodox",
+      "Receives Scripture within ancient ecclesiastical, liturgical and patristic traditions.",
+      "Affirms Christ's full divinity and humanity through Miaphysite Christological formulations.",
+      "Accepts the first three ecumenical councils but does not receive Chalcedon as an ecumenical council.",
+      ["oriental","fathers"]
+    ],
+
+    [
+      "Lutheran",
+      "Receives Scripture as the final doctrinal authority, interpreted through historic Lutheran confessions.",
+      "Emphasizes justification by grace through faith and the distinction between law and gospel.",
+      "Affirms Christ's true presence in the Lord's Supper and generally practices infant baptism.",
+      ["concord"]
+    ],
+
+    [
+      "Reformed and Presbyterian",
+      "Receives Scripture as the supreme authority, with confessions serving as subordinate theological standards.",
+      "Emphasizes divine sovereignty, covenant theology and justification by faith.",
+      "Classical Presbyterian confessions affirm infant baptism, election and spiritual participation in the Lord's Supper.",
+      ["westminster","crc"]
+    ],
+
+    [
+      "Anglican",
+      "Historically emphasizes scriptural authority alongside inherited catholic tradition and theological reasoning.",
+      "Affirms historic creeds, liturgical worship and the centrality of Christ.",
+      "Contains evangelical, Anglo-Catholic and other theological streams with differing sacramental emphases.",
+      ["anglican","saet"]
+    ],
+
+    [
+      "Baptist",
+      "Generally emphasizes biblical authority, voluntary profession of faith and the gathered local church.",
+      "Affirms believer's baptism and normally practices immersion.",
+      "Baptists differ concerning election, spiritual gifts, church governance and other theological questions.",
+      ["baptist"]
+    ],
+
+    [
+      "Wesleyan and Methodist",
+      "Receives Scripture as the primary authority while drawing upon tradition, reason and experience.",
+      "Emphasizes prevenient grace, justification, sanctification and Christian holiness.",
+      "Classical Wesleyan theology affirms the possibility of resisting grace and stresses spiritual transformation.",
+      ["methodist"]
+    ],
+
+    [
+      "Trinitarian Pentecostal",
+      "Emphasizes biblical authority and the continuing activity of the Holy Spirit.",
+      "Affirms conversion, spiritual empowerment, healing and continuing spiritual gifts.",
+      "Many classical Pentecostal bodies distinguish Spirit baptism from conversion. Pentecostal groups differ in doctrinal details.",
+      ["pentecostal"]
+    ]
+
+  ];
+
+  const debates = [
+
+    {
+      title:"Divine sovereignty and human freedom",
+      refs:["Romans 9","Ephesians 1:3-14","Deuteronomy 30:19","1 Timothy 2:4"],
+      views:[
+        ["Classical Reformed",
+         "God's sovereign election is not conditioned upon foreseen human faith.",
+         "westminster"],
+        ["Wesleyan-Arminian",
+         "Divine grace enables a genuinely responsive faith and can be resisted.",
+         "methodist"],
+        ["Molinism",
+         "God's knowledge of counterfactual creaturely choices is used to explain providence and libertarian freedom.",
+         "craig"]
+      ],
+      question:"How do divine foreknowledge, grace, election and genuine human agency relate?"
+    },
+
+    {
+      title:"The meaning of justification",
+      refs:["Romans 3:21-28","Galatians 2:16","James 2:14-26"],
+      views:[
+        ["Lutheran and Reformed",
+         "Justification is distinguished from sanctification and received through faith apart from meritorious works.",
+         "concord"],
+        ["Roman Catholic",
+         "Justification includes forgiveness and interior renewal through grace, with faith active through love.",
+         "catholic"],
+        ["Eastern Orthodox",
+         "Salvation is commonly presented through healing, transformation and participation in divine life.",
+         "oca"]
+      ],
+      question:"How should righteousness, faith, grace and transformed conduct be understood together?"
+    },
+
+    {
+      title:"Baptism and Christian initiation",
+      refs:["Acts 2:38","Romans 6:3-4","Colossians 2:12","Acts 8:36-38"],
+      views:[
+        ["Catholic and Orthodox",
+         "Baptism is a sacramental means of initiation and regeneration, ordinarily including infants.",
+         "catholic"],
+        ["Reformed",
+         "Baptism is a covenant sign and seal, administered to believers and their children.",
+         "westminster"],
+        ["Baptist",
+         "Baptism follows personal profession of faith and signifies union with Christ.",
+         "baptist"]
+      ],
+      question:"Who should receive baptism, and how does the rite relate to divine grace?"
+    },
+
+    {
+      title:"Christ's presence in the Eucharist",
+      refs:["Matthew 26:26-29","John 6","1 Corinthians 10:16","1 Corinthians 11:23-29"],
+      views:[
+        ["Roman Catholic",
+         "The substance of bread and wine becomes Christ's body and blood while their sensible appearances remain.",
+         "catholic"],
+        ["Eastern Orthodox",
+         "Affirms the real participation in Christ's body and blood within the Eucharistic mystery.",
+         "oca"],
+        ["Lutheran",
+         "Affirms Christ's true body and blood in sacramental union with bread and wine.",
+         "concord"],
+        ["Reformed",
+         "Classical Reformed theology emphasizes real spiritual participation through faith.",
+         "westminster"],
+        ["Memorialist",
+         "Emphasizes remembrance, proclamation and symbolic participation.",
+         "baptist"]
+      ],
+      question:"What kind of presence or participation is intended by Christ's words of institution?"
+    },
+
+    {
+      title:"Scripture and ecclesiastical authority",
+      refs:["2 Timothy 3:16-17","2 Thessalonians 2:15","Matthew 16:18-19","Acts 15"],
+      views:[
+        ["Protestant sola Scriptura",
+         "Scripture is the final infallible doctrinal authority, without necessarily rejecting creeds or historical tradition.",
+         "westminster"],
+        ["Roman Catholic",
+         "Scripture and Tradition form one sacred deposit interpreted authentically by the Magisterium.",
+         "catholic"],
+        ["Eastern Orthodox",
+         "Scripture is understood within the living Holy Tradition of the Church.",
+         "orthodox"]
+      ],
+      question:"How should biblical authority relate to historical tradition and church teaching?"
+    },
+
+    {
+      title:"The continuation of spiritual gifts",
+      refs:["Acts 2:17-18","1 Corinthians 12","1 Corinthians 13:8-12","1 Corinthians 14"],
+      views:[
+        ["Cessationism",
+         "Certain extraordinary revelatory or sign gifts belonged especially to the foundational apostolic era.",
+         "westminster"],
+        ["Continuationism",
+         "Spiritual gifts described in the New Testament remain available according to God's purposes.",
+         "pentecostal"]
+      ],
+      question:"Does the New Testament restrict particular gifts to the apostolic period?"
+    },
+
+    {
+      title:"The procession of the Holy Spirit",
+      refs:["John 14:26","John 15:26","John 16:13-15"],
+      views:[
+        ["Eastern Orthodox",
+         "Preserves the creedal confession of the Spirit proceeding from the Father.",
+         "orthodoxCreed"],
+        ["Roman Catholic",
+         "Confesses eternal procession from the Father and the Son as one principle.",
+         "catholic"]
+      ],
+      question:"How should eternal procession be distinguished from the Spirit's historical mission?"
+    },
+
+    {
+      title:"The millennium and Christ's return",
+      refs:["Daniel 7","Matthew 24","1 Thessalonians 4:13-18","Revelation 20"],
+      views:[
+        ["Premillennialism",
+         "Christ returns before the millennial reign.",
+         "pentecostal"],
+        ["Amillennialism",
+         "Interprets the millennium primarily through the present reign of Christ rather than a separate future earthly thousand-year kingdom.",
+         "saet"],
+        ["Postmillennialism",
+         "Anticipates a period of extensive gospel success before Christ's return.",
+         "saet"]
+      ],
+      question:"Should Revelation's millennial imagery be understood chronologically, symbolically or through a combination of both?"
+    },
+
+    {
+      title:"The nature of final punishment",
+      refs:["Matthew 10:28","Matthew 25:46","2 Thessalonians 1:9","Revelation 20"],
+      views:[
+        ["Eternal conscious punishment",
+         "Understands final punishment as continuing conscious exclusion or suffering.",
+         "westminster"],
+        ["Conditional immortality",
+         "Understands immortality as a divine gift and ultimate punishment as final destruction.",
+         "saet"],
+        ["Universal reconciliation",
+         "Holds or hopes that divine judgment ultimately leads to the reconciliation of all persons.",
+         "saet"]
+      ],
+      question:"How should biblical language of eternity, destruction, judgment and reconciliation be coordinated?"
+    }
+
+  ];
+
+  const history = [
+
+    [
+      "325 CE",
+      "First Council of Nicaea",
+      "Rejected Arius's account of the Son as a created being and confessed the Son's shared divine essence with the Father.",
+      ["nicaea","kinzig"]
+    ],
+
+    [
+      "381 CE",
+      "First Council of Constantinople",
+      "Advanced the reception of Nicene theology and the confession of the Holy Spirit's divinity.",
+      ["orthodoxCreed","kinzig"]
+    ],
+
+    [
+      "431 CE",
+      "Council of Ephesus",
+      "Affirmed the unity of Christ's person and defended the title Theotokos for Mary within Christological controversy.",
+      ["fathers","catholic"]
+    ],
+
+    [
+      "451 CE",
+      "Council of Chalcedon",
+      "Confessed Christ as one person acknowledged in two natures. Its reception contributed to enduring ecclesiastical divisions.",
+      ["fathers","oriental"]
+    ],
+
+    [
+      "553 CE",
+      "Second Council of Constantinople",
+      "Addressed continuing Christological controversies and condemned the Three Chapters.",
+      ["fathers","oca"]
+    ],
+
+    [
+      "680–681 CE",
+      "Third Council of Constantinople",
+      "Affirmed two natural wills and operations in Christ, divine and human.",
+      ["fathers","oca"]
+    ],
+
+    [
+      "787 CE",
+      "Second Council of Nicaea",
+      "Defended the veneration of sacred images while distinguishing veneration from worship owed to God.",
+      ["fathers","oca"]
+    ],
+
+    [
+      "1054 CE",
+      "Conventional date of the East-West Schism",
+      "Reciprocal excommunications became a symbolic milestone within a much longer process of separation.",
+      ["orthodox","saet"]
+    ],
+
+    [
+      "1517 CE",
+      "Protestant Reformation",
+      "Luther's Ninety-Five Theses became a major milestone in controversies involving indulgences and ecclesiastical authority.",
+      ["concord","ccel"]
+    ],
+
+    [
+      "1530 CE",
+      "Augsburg Confession",
+      "An important statement of Lutheran doctrine presented to the imperial Diet of Augsburg.",
+      ["concord"]
+    ],
+
+    [
+      "1545–1563 CE",
+      "Council of Trent",
+      "Formulated Roman Catholic responses to Reformation controversies, including justification, Scripture and sacraments.",
+      ["catholic"]
+    ],
+
+    [
+      "1563 CE",
+      "Heidelberg Catechism",
+      "A formative Reformed instructional document organized around Christian comfort, redemption and gratitude.",
+      ["crc"]
+    ],
+
+    [
+      "1580 CE",
+      "Book of Concord",
+      "Collected major Lutheran confessional documents.",
+      ["concord"]
+    ],
+
+    [
+      "1618–1619 CE",
+      "Synod of Dort",
+      "Addressed disputes concerning election, grace, atonement and perseverance.",
+      ["crc"]
+    ],
+
+    [
+      "1646 CE",
+      "Westminster Confession",
+      "Established an influential systematic confession within Presbyterian and Reformed Christianity.",
+      ["westminster"]
+    ],
+
+    [
+      "1738 CE",
+      "John Wesley's Aldersgate Experience",
+      "A formative event in Wesley's religious life associated with assurance and the development of Methodism.",
+      ["methodist"]
+    ],
+
+    [
+      "1870 CE",
+      "First Vatican Council",
+      "Defined papal primacy and papal infallibility under specified conditions.",
+      ["catholic"]
+    ],
+
+    [
+      "1906 CE",
+      "Azusa Street Revival",
+      "An influential event in the international development of modern Pentecostal Christianity.",
+      ["pentecostal"]
+    ],
+
+    [
+      "1962–1965 CE",
+      "Second Vatican Council",
+      "Addressed Catholic ecclesiology, liturgy, revelation and relationships with the modern world.",
+      ["catholic"]
+    ]
+
+  ];
+
+  const thinkers = [
+
+    [
+      "Irenaeus of Lyons",
+      "c. 130–c. 202",
+      "Against Heresies",
+      "Recapitulation, creation, incarnation and apostolic tradition.",
+      "fathers"
+    ],
+
+    [
+      "Tertullian",
+      "c. 155–after 220",
+      "Against Praxeas",
+      "Latin theological terminology and early Trinitarian formulation.",
+      "fathers"
+    ],
+
+    [
+      "Origen",
+      "c. 185–c. 253",
+      "On First Principles",
+      "Biblical interpretation, spiritual formation and early systematic theology.",
+      "fathers"
+    ],
+
+    [
+      "Athanasius of Alexandria",
+      "c. 296–373",
+      "On the Incarnation",
+      "Nicene theology, incarnation and salvation.",
+      "fathers"
+    ],
+
+    [
+      "Basil of Caesarea",
+      "c. 330–379",
+      "On the Holy Spirit",
+      "Pneumatology and Trinitarian theology.",
+      "fathers"
+    ],
+
+    [
+      "Gregory of Nazianzus",
+      "c. 329–c. 390",
+      "Theological Orations",
+      "Trinitarian theology and Christology.",
+      "fathers"
+    ],
+
+    [
+      "Gregory of Nyssa",
+      "c. 335–c. 395",
+      "The Great Catechism",
+      "Divine infinity, spiritual transformation and anthropology.",
+      "fathers"
+    ],
+
+    [
+      "Augustine of Hippo",
+      "354–430",
+      "On the Trinity; Confessions; City of God",
+      "Grace, sin, divine knowledge, ecclesiology and history.",
+      "fathers"
+    ],
+
+    [
+      "Cyril of Alexandria",
+      "c. 376–444",
+      "Christological writings",
+      "The unity of Christ and incarnation.",
+      "fathers"
+    ],
+
+    [
+      "Maximus the Confessor",
+      "c. 580–662",
+      "Ambigua",
+      "Christology, human freedom and divine participation.",
+      "oca"
+    ],
+
+    [
+      "Anselm of Canterbury",
+      "1033–1109",
+      "Proslogion; Cur Deus Homo",
+      "Philosophical theology and satisfaction accounts of atonement.",
+      "ccel"
+    ],
+
+    [
+      "Thomas Aquinas",
+      "1225–1274",
+      "Summa Theologiae",
+      "Natural theology, metaphysics, ethics and systematic doctrine.",
+      "aquinas"
+    ],
+
+    [
+      "Martin Luther",
+      "1483–1546",
+      "Small and Large Catechisms",
+      "Justification, law and gospel, Scripture and sacramental theology.",
+      "concord"
+    ],
+
+    [
+      "John Calvin",
+      "1509–1564",
+      "Institutes of the Christian Religion",
+      "Providence, election, ecclesiology and systematic theology.",
+      "ccel"
+    ],
+
+    [
+      "Jacobus Arminius",
+      "1560–1609",
+      "Declaration of Sentiments",
+      "Grace, election, foreknowledge and human response.",
+      "ccel"
+    ],
+
+    [
+      "John Wesley",
+      "1703–1791",
+      "Sermons and theological writings",
+      "Prevenient grace, sanctification and Christian holiness.",
+      "ccel"
+    ],
+
+    [
+      "William Lane Craig",
+      "Contemporary",
+      "Reasonable Faith",
+      "Philosophical theology, divine attributes, resurrection arguments and Molinism.",
+      "craig"
+    ],
+
+    [
+      "John Lennox",
+      "Contemporary",
+      "God's Undertaker; Can Science Explain Everything?",
+      "Relationships between science, philosophy and Christian belief.",
+      "lennox"
+    ],
+
+    [
+      "Wesley Huff",
+      "Contemporary",
+      "Biblical manuscript and apologetics resources",
+      "Textual transmission, historical apologetics and manuscript research.",
+      "huff"
+    ],
+
+    [
+      "Cliffe Knechtle",
+      "Contemporary",
+      "Give Me an Answer",
+      "Christian apologetics, moral questions and public religious dialogue.",
+      "knechtle"
+    ],
+
+    [
+      "Stuart Knechtle",
+      "Contemporary",
+      "Give Me an Answer",
+      "Christian apologetics, evangelism and public theological discussion.",
+      "knechtle"
+    ],
+
+    [
+      "Rebecca Lyman",
+      "Contemporary",
+      "The Theology of the Council of Nicaea",
+      "Early Christian theology and the historical development of Nicene doctrine.",
+      "nicaea"
+    ],
+
+    [
+      "Wolfram Kinzig",
+      "Contemporary",
+      "The Creed of Nicaea: Old Questions, New Answers",
+      "Historical research into early Christian creeds and doctrinal development.",
+      "kinzig"
+    ]
+
+  ];
+
+  const disciplines = [...new Set(
+    doctrines.map(d => d.discipline)
+  )].sort();
+
+  const root = document.createElement("div");
+
+  root.className = "dbth";
+
+  workspace.replaceChildren(root);
+
+  root.innerHTML = `
+    <style>
+
+      .dbth{
+        color:#f1efe7;
+        line-height:1.65;
+        font-size:15px;
+      }
+
+      .dbth *{
+        box-sizing:border-box;
+      }
+
+      .dbth h2,.dbth h3,.dbth h4{
+        color:#e0c38a;
+        margin-top:0;
+      }
+
+      .dbth .thHero{
+        padding:32px;
+        border:1px solid #75603d;
+        border-radius:18px;
+        background:
+          radial-gradient(
+            ellipse at top right,
+            #ae88474d,
+            transparent 65%
+          ),
+          linear-gradient(
+            135deg,#27251e,#151613
+          );
+      }
+
+      .dbth .thHero h2{
+        font-size:clamp(34px,6vw,50px);
+        line-height:1.15;
+        margin:14px 0;
+      }
+
+      .dbth .thEyebrow{
+        color:#c9aa70;
+        font-size:11px;
+        letter-spacing:3px;
+      }
+
+      .dbth .thMuted{
+        color:#aaa99e;
+      }
+
+      .dbth .thGrid{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(250px,1fr));
+        gap:15px;
+      }
+
+      .dbth .thStats{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(110px,1fr));
+        gap:12px;
+        margin-top:22px;
+      }
+
+      .dbth .thStat{
+        background:#29271f;
+        border:1px solid #514633;
+        border-radius:11px;
+        padding:14px;
+      }
+
+      .dbth .thStat strong{
+        display:block;
+        color:#e0c38a;
+        font-size:30px;
+      }
+
+      .dbth .thPanel{
+        background:#191a17;
+        border:1px solid #34352e;
+        border-radius:14px;
+        padding:20px;
+        margin-top:18px;
+      }
+
+      .dbth .thCard{
+        padding:18px;
+        border:1px solid #464338;
+        border-radius:12px;
+        background:#20211d;
+        min-width:0;
+      }
+
+      .dbth .thCard:hover{
+        border-color:#907b51;
+      }
+
+      .dbth .thTabs,
+      .dbth .thActions{
+        display:flex;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:9px;
+        margin:14px 0;
+      }
+
+      .dbth button,
+      .dbth input,
+      .dbth select,
+      .dbth textarea{
+        font:inherit;
+        color:#f1efe7;
+        background:#27271f;
+        border:1px solid #514b3c;
+        border-radius:8px;
+        padding:10px 12px;
+      }
+
+      .dbth button{
+        cursor:pointer;
+      }
+
+      .dbth button:hover,
+      .dbth button:focus-visible{
+        border-color:#c9aa70;
+        background:#403627;
+      }
+
+      .dbth button.thActive{
+        background:#57462c;
+        border-color:#d1b579;
+      }
+
+      .dbth button:disabled{
+        opacity:.4;
+        cursor:default;
+      }
+
+      .dbth input,
+      .dbth select,
+      .dbth textarea{
+        width:100%;
+      }
+
+      .dbth textarea{
+        min-height:210px;
+        resize:vertical;
+      }
+
+      .dbth a{
+        color:#e0c38a;
+        overflow-wrap:anywhere;
+      }
+
+      .dbth .thTag{
+        display:inline-block;
+        padding:5px 10px;
+        border:1px solid #635538;
+        border-radius:20px;
+        color:#ddc18a;
+        font-size:12px;
+        margin:4px 4px 4px 0;
+      }
+
+      .dbth .thControls{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(160px,1fr));
+        gap:12px;
+        margin:15px 0;
+      }
+
+      .dbth .thInterpret{
+        border-left:3px solid #c9aa70;
+        padding:13px;
+        border-radius:5px;
+        background:#302b22;
+        margin:14px 0;
+      }
+
+      .dbth .thMeaning{
+        border-left:3px solid #8da388;
+        padding:13px;
+        border-radius:5px;
+        background:#272e24;
+        margin:14px 0;
+      }
+
+      .dbth .thIcon{
+        font-size:26px;
+        color:#d1b579;
+        padding:8px 0;
+      }
+
+      .dbth .thEntry{
+        padding:14px 0;
+        border-bottom:1px solid #34352e;
+      }
+
+      .dbth .thTimeline{
+        border-left:2px solid #806d47;
+        margin-left:10px;
+        padding-left:22px;
+      }
+
+      .dbth .thEvent{
+        position:relative;
+        border:1px solid #454337;
+        border-radius:10px;
+        background:#20211d;
+        padding:17px;
+        margin:17px 0;
+      }
+
+      .dbth .thEvent:before{
+        content:"";
+        position:absolute;
+        left:-29px;
+        top:24px;
+        width:11px;
+        height:11px;
+        border:2px solid #191a17;
+        border-radius:50%;
+        background:#c9aa70;
+      }
+
+      .dbth .thTable{
+        overflow-x:auto;
+      }
+
+      .dbth table{
+        border-collapse:collapse;
+        width:100%;
+        min-width:500px;
+      }
+
+      .dbth td,.dbth th{
+        border-bottom:1px solid #454337;
+        padding:12px;
+        text-align:left;
+        vertical-align:top;
+      }
+
+      @media(max-width:650px){
+
+        .dbth .thHero{
+          padding:23px 15px;
+        }
+
+        .dbth .thPanel{
+          padding:14px;
+        }
+
+        .dbth .thGrid{
+          grid-template-columns:1fr;
+        }
+
+      }
+
+    </style>
+
+    <section class="thHero">
+
+      <div class="thEyebrow">
+        DESERTBIBLE • DOCTRINE AND FAITH
+      </div>
+
+      <h2>Theology</h2>
+
+      <p>
+        Explore the nature of God, the person
+        of Christ, salvation, revelation,
+        Christian doctrine and the historical
+        development of theological thought.
+      </p>
+
+      <p class="thMuted">
+        Scripture. Interpretation.
+        Historical development. Scholarly inquiry.
+      </p>
+
+      <div class="thStats">
+
+        <div class="thStat">
+          <strong id="thDoctrineCount"></strong>
+          Doctrinal studies
+        </div>
+
+        <div class="thStat">
+          <strong id="thDisciplineCount"></strong>
+          Disciplines
+        </div>
+
+        <div class="thStat">
+          <strong id="thTraditionCount"></strong>
+          Christian traditions
+        </div>
+
+        <div class="thStat">
+          <strong id="thThinkerCount"></strong>
+          Theological contributors
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="thPanel">
+
+      <h3>Theological Research Workspace</h3>
+
+      <div class="thTabs">
+
+        <button data-th-tab="doctrines">
+          Doctrine explorer
+        </button>
+
+        <button data-th-tab="disciplines">
+          Theological disciplines
+        </button>
+
+        <button data-th-tab="scripture">
+          Scripture connections
+        </button>
+
+        <button data-th-tab="traditions">
+          Christian traditions
+        </button>
+
+        <button data-th-tab="debates">
+          Compare interpretations
+        </button>
+
+        <button data-th-tab="history">
+          Historical theology
+        </button>
+
+        <button data-th-tab="thinkers">
+          Theologians and apologists
+        </button>
+
+        <button data-th-tab="library">
+          Research library
+        </button>
+
+        <button data-th-tab="saved">
+          Saved studies
+        </button>
+
+        <button data-th-tab="notes">
+          Research notebook
+        </button>
+
+      </div>
+
+      <div id="thOutput"></div>
+
+    </section>
+
+    <section class="thPanel">
+
+      <h3>Theological Research Standards</h3>
+
+      <div class="thGrid">
+
+        <article class="thCard">
+          <h4>01 — Scripture</h4>
+          Examine biblical wording, genre,
+          historical context and original languages.
+        </article>
+
+        <article class="thCard">
+          <h4>02 — Interpretation</h4>
+          Distinguish explicit biblical statements
+          from theological conclusions.
+        </article>
+
+        <article class="thCard">
+          <h4>03 — Historical Development</h4>
+          Identify when doctrinal terminology
+          and confessional formulations developed.
+        </article>
+
+        <article class="thCard">
+          <h4>04 — Intellectual Integrity</h4>
+          Represent competing interpretations
+          accurately and identify uncertainty.
+        </article>
+
+      </div>
+
+      <p class="thInterpret">
+        Theological summaries are educational
+        editorial syntheses, not quotations or
+        authoritative rulings from the linked
+        scholars and institutions.
+      </p>
+
+      <button id="thClose">
+        Close Theology
+      </button>
+
+    </section>
+  `;
+
+  const $ = id =>
+    root.querySelector("#" + id);
+
+  const output = $("thOutput");
+
+  const storageKey =
+    "DesertBible.theology.v1";
+
+  let view = "doctrines";
+  let selected = null;
+  let searchTerm = "";
+  let disciplineFilter = "";
+  let page = 1;
+  const pageSize = 9;
+
+  let saved = [];
+  let notes = "";
+
+  let scriptureReference = "Micah 1";
+
+  let requestCounter = 0;
+
+  try {
+
+    const previous = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+
+    saved = Array.isArray(previous.saved)
+      ? previous.saved.filter(id =>
+          doctrines.some(d => d.id === id)
+        )
+      : [];
+
+    notes = typeof previous.notes === "string"
+      ? previous.notes : "";
+
+  } catch(error) {
+
+    console.warn(
+      "Theology storage unavailable",error
+    );
+  }
+
+  function make(tag,text="",className="") {
+
+    const el = document.createElement(tag);
+
+    el.textContent = text;
+
+    if(className) {
+      el.className = className;
+    }
+
+    return el;
+  }
+
+  function button(text,callback) {
+
+    const el = make("button",text);
+
+    el.type = "button";
+
+    el.addEventListener("click",callback);
+
+    return el;
+  }
+
+  function link(text,url) {
+
+    const el = make("a",text);
+
+    el.href = url;
+    el.target = "_blank";
+    el.rel = "noopener noreferrer";
+
+    return el;
+  }
+
+  function actions(parent,items) {
+
+    const row = make(
+      "div","","thActions"
+    );
+
+    row.append(...items);
+
+    parent.appendChild(row);
+
+    return row;
+  }
+
+  function sourceLinks(parent,keys) {
+
+    keys.forEach(key => {
+
+      const source = sources[key];
+
+      if(!source) return;
+
+      const row = make(
+        "div","","thEntry"
+      );
+
+      row.append(
+        link(source[0],source[2]),
+        make("div",source[1],"thMuted")
+      );
+
+      parent.appendChild(row);
+    });
+  }
+
+  function saveStorage() {
+
+    try {
+
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({saved,notes})
+      );
+
+      return true;
+
+    } catch(error) {
+
+      return false;
+    }
+  }
+
+  function toggleSaved(id,element) {
+
+    if(saved.includes(id)) {
+
+      saved = saved.filter(x => x !== id);
+
+    } else {
+
+      saved.push(id);
+    }
+
+    if(!saveStorage()) {
+
+      alert(
+        "Browser storage is unavailable. " +
+        "Export your research before leaving."
+      );
+    }
+
+    if(element) {
+
+      element.textContent = saved.includes(id)
+        ? "Remove bookmark"
+        : "Bookmark study";
+    }
+
+    if(view === "saved") {
+      render();
+    }
+  }
+
+  function download(text,name) {
+
+    const blob = new Blob(
+      [text],
+      {type:"text/plain;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = name;
+
+    document.body.appendChild(a);
+
+    a.click();
+    a.remove();
+
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
+  }
+
+  async function copyText(text) {
+
+    try {
+
+      await navigator.clipboard.writeText(text);
+
+      alert("Research copied.");
+
+    } catch(error) {
+
+      download(
+        text,
+        "DesertBible-theology-research.txt"
+      );
+    }
+  }
+
+  function report(doctrine) {
+
+    return [
+
+      "DESERTBIBLE THEOLOGICAL RESEARCH",
+
+      "",
+
+      doctrine.id + " — " + doctrine.title,
+
+      "Discipline: " + doctrine.discipline,
+
+      "",
+
+      "DOCTRINAL SUMMARY",
+
+      doctrine.description,
+
+      "",
+
+      "SCRIPTURE REFERENCES",
+
+      doctrine.references.join("; "),
+
+      "",
+
+      "THEOLOGICAL SIGNIFICANCE",
+
+      doctrine.significance,
+
+      "",
+
+      "INTERPRETIVE QUESTIONS",
+
+      doctrine.debate,
+
+      "",
+
+      "FURTHER RESEARCH",
+
+      ...doctrine.sources.map(key =>
+        sources[key].join(" — ")
+      ),
+
+      "",
+
+      "Accessed: " +
+        new Date().toISOString().slice(0,10),
+
+      "Editorial educational summary. Consult and cite original sources for academic research."
+
+    ].join("\n");
+  }
+
+  function scriptureLink(reference) {
+
+    return link(
+      reference,
+      "https://www.stepbible.org/?q=" +
+      encodeURIComponent(
+        "reference=" + reference
+      )
+    );
+  }
+
+  function openDoctrine(id) {
+
+    selected = id;
+
+    render();
+  }
+
+  function doctrineCard(doctrine) {
+
+    const card = make(
+      "article","","thCard"
+    );
+
+    card.append(
+
+      make("div","✧","thIcon"),
+
+      make("small",doctrine.id,"thMuted"),
+
+      make("h3",doctrine.title),
+
+      make(
+        "span",
+        doctrine.discipline,
+        "thTag"
+      ),
+
+      make("p",doctrine.description),
+
+      make(
+        "p",
+        doctrine.references.slice(0,3)
+          .join(" • "),
+        "thMuted"
+      )
+    );
+
+    const saveButton = button(
+      saved.includes(doctrine.id)
+        ? "Remove bookmark"
+        : "Bookmark study",
+      () => toggleSaved(
+        doctrine.id,saveButton
+      )
+    );
+
+    actions(card,[
+
+      button(
+        "Investigate doctrine",
+        () => openDoctrine(doctrine.id)
+      ),
+
+      saveButton
+
+    ]);
+
+    return card;
+  }
+
+  function renderDoctrineDetail(doctrine) {
+
+    output.appendChild(
+      button(
+        "← Return to studies",
+        () => {
+          selected = null;
+          render();
+        }
+      )
+    );
+
+    const card = make(
+      "article","","thPanel"
+    );
+
+    card.append(
+
+      make("small",doctrine.id,"thMuted"),
+
+      make("h2",doctrine.title),
+
+      make(
+        "span",
+        doctrine.discipline,
+        "thTag"
+      ),
+
+      make("h3","Doctrinal overview"),
+
+      make("p",doctrine.description),
+
+      make("h3","Theological significance"),
+
+      make(
+        "p",
+        doctrine.significance,
+        "thMeaning"
+      ),
+
+      make("h3","Scriptural foundations")
+    );
+
+    const scripturePreview = make(
+      "div","","thPanel"
+    );
+
+    scripturePreview.append(
+      make("h4","Scripture reader"),
+      make(
+        "p",
+        "Choose a reference below to read the World English Bible passage."
+      )
+    );
+
+    doctrine.references.forEach(reference => {
+
+      const row = make(
+        "div","","thActions"
+      );
+
+      row.append(
+
+        button(reference,() => {
+
+          loadPassage(
+            reference,
+            scripturePreview
+          );
+        }),
+
+        scriptureLink(reference)
+      );
+
+      card.appendChild(row);
+    });
+
+    card.appendChild(scripturePreview);
+
+    card.append(
+
+      make(
+        "h3",
+        "Interpretive differences and questions"
+      ),
+
+      make(
+        "p",
+        doctrine.debate,
+        "thInterpret"
+      ),
+
+      make("h3","Further research and sources")
+    );
+
+    sourceLinks(
+      card,
+      doctrine.sources
+    );
+
+    card.appendChild(
+      make(
+        "p",
+        "These references identify relevant doctrinal and academic resources. They do not imply that every linked author endorses the entire editorial summary.",
+        "thMuted"
+      )
+    );
+
+    const saveButton = button(
+      saved.includes(doctrine.id)
+        ? "Remove bookmark"
+        : "Bookmark study",
+      () => toggleSaved(
+        doctrine.id,saveButton
+      )
+    );
+
+    actions(card,[
+
+      saveButton,
+
+      button("Copy research",() => {
+
+        copyText(report(doctrine));
+      }),
+
+      button("Download study",() => {
+
+        download(
+          report(doctrine),
+          doctrine.id + "-theology.txt"
+        );
+      }),
+
+      button("Add to notebook",() => {
+
+        notes +=
+          (notes ? "\n\n" : "") +
+          report(doctrine);
+
+        saveStorage();
+
+        selected = null;
+        view = "notes";
+
+        render();
+      })
+
+    ]);
+
+    output.appendChild(card);
+
+    card.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  }
+
+  async function loadPassage(reference,target) {
+
+    const request = ++requestCounter;
+
+    target.replaceChildren(
+
+      make("h4",reference),
+
+      make("p","Retrieving Scripture…")
+    );
+
+    try {
+
+      const response = await fetch(
+
+        "https://bible-api.com/" +
+
+        encodeURIComponent(reference) +
+
+        "?translation=web"
+      );
+
+      if(!response.ok) {
+
+        throw new Error(
+          "HTTP " + response.status
+        );
+      }
+
+      const data = await response.json();
+
+      if(request !== requestCounter) {
+        return;
+      }
+
+      if(!Array.isArray(data.verses)) {
+
+        throw new Error(
+          "Passage unavailable"
+        );
+      }
+
+      target.replaceChildren(
+
+        make(
+          "h4",
+          data.reference || reference
+        ),
+
+        make(
+          "small",
+          "World English Bible",
+          "thMuted"
+        )
+      );
+
+      data.verses.forEach(verse => {
+
+        const row = make(
+          "div","","thEntry"
+        );
+
+        row.append(
+
+          make(
+            "strong",
+            verse.chapter + ":" +
+            verse.verse + " "
+          ),
+
+          document.createTextNode(
+            verse.text
+          )
+        );
+
+        target.appendChild(row);
+      });
+
+    } catch(error) {
+
+      if(request !== requestCounter) {
+        return;
+      }
+
+      target.replaceChildren(
+
+        make(
+          "p",
+          "Unable to retrieve this passage. Check the reference or use the external Bible reader."
+        )
+      );
+    }
+
+    target.appendChild(
+      scriptureLink(reference)
+    );
+  }
+
+  function renderDoctrines() {
+
+    output.append(
+
+      make("h3","Doctrine Explorer"),
+
+      make(
+        "p",
+        "Investigate Christian doctrines by topic, discipline, Scripture reference or theological question."
+      )
+    );
+
+    const controls = make(
+      "div","","thControls"
+    );
+
+    const search = make("input");
+
+    search.value = searchTerm;
+
+    search.placeholder =
+      "Search Trinity, grace, Christ, covenant...";
+
+    search.setAttribute(
+      "aria-label",
+      "Search theological doctrines"
+    );
+
+    const select = make("select");
+
+    select.setAttribute(
+      "aria-label",
+      "Filter theological disciplines"
+    );
+
+    const all = make(
+      "option","All theological disciplines"
+    );
+
+    all.value = "";
+
+    select.appendChild(all);
+
+    disciplines.forEach(discipline => {
+
+      const option = make(
+        "option",discipline
+      );
+
+      option.value = discipline;
+
+      select.appendChild(option);
+    });
+
+    select.value = disciplineFilter;
+
+    controls.append(search,select);
+
+    output.appendChild(controls);
+
+    const results = make("div");
+
+    actions(output,[
+
+      button("Reset filters",() => {
+
+        searchTerm = "";
+        disciplineFilter = "";
+        page = 1;
+
+        render();
+      }),
+
+      button("Export matching studies",() => {
+
+        download(
+          filtered().map(report)
+            .join("\n\n================\n\n"),
+          "DesertBible-theology-studies.txt"
+        );
+      })
+
+    ]);
+
+    output.appendChild(results);
+
+    function filtered() {
+
+      const query =
+        searchTerm.trim().toLowerCase();
+
+      return doctrines.filter(doctrine => {
+
+        const text = [
+
+          doctrine.title,
+          doctrine.discipline,
+          doctrine.description,
+          doctrine.significance,
+          doctrine.debate,
+          doctrine.references.join(" ")
+
+        ].join(" ").toLowerCase();
+
+        return (
+
+          !query || text.includes(query)
+
+        ) && (
+
+          !disciplineFilter ||
+
+          doctrine.discipline ===
+            disciplineFilter
+
+        );
+      });
+    }
+
+    function draw() {
+
+      results.replaceChildren();
+
+      const list = filtered();
+
+      const totalPages = Math.max(
+        1,
+        Math.ceil(list.length/pageSize)
+      );
+
+      page = Math.min(page,totalPages);
+
+      results.appendChild(
+
+        make(
+          "p",
+          list.length +
+          " matching theological studies",
+          "thMuted"
+        )
+      );
+
+      const grid = make(
+        "div","","thGrid"
+      );
+
+      list.slice(
+
+        (page-1)*pageSize,
+        page*pageSize
+
+      ).forEach(doctrine => {
+
+        grid.appendChild(
+          doctrineCard(doctrine)
+        );
+      });
+
+      results.appendChild(grid);
+
+      if(!list.length) {
+
+        results.appendChild(
+
+          make(
+            "p",
+            "No matching studies. Try broader search terms."
+          )
+        );
+      }
+
+      const previous = button(
+        "Previous",() => {
+          page--;
+          draw();
+        }
+      );
+
+      previous.disabled = page <= 1;
+
+      const next = button(
+        "Next",() => {
+          page++;
+          draw();
+        }
+      );
+
+      next.disabled = page >= totalPages;
+
+      actions(results,[
+
+        previous,
+
+        make(
+          "span",
+          "Page " + page +
+          " of " + totalPages
+        ),
+
+        next
+
+      ]);
+    }
+
+    search.addEventListener(
+      "input",() => {
+
+        searchTerm = search.value;
+
+        page = 1;
+
+        draw();
+      }
+    );
+
+    select.addEventListener(
+      "change",() => {
+
+        disciplineFilter = select.value;
+
+        page = 1;
+
+        draw();
+      }
+    );
+
+    draw();
+  }
+
+  const disciplineDescriptions = {
+
+    "Theology Proper":
+      "The nature, existence, attributes and works of God.",
+
+    "Bibliology":
+      "Revelation, Scripture, inspiration, canon and interpretation.",
+
+    "Christology":
+      "The person, identity, incarnation and work of Jesus Christ.",
+
+    "Pneumatology":
+      "The person and activity of the Holy Spirit.",
+
+    "Theological Anthropology":
+      "Human nature, dignity, freedom and relationship to God.",
+
+    "Hamartiology":
+      "Sin, moral corruption and humanity's fallen condition.",
+
+    "Soteriology":
+      "Grace, redemption, justification, sanctification and salvation.",
+
+    "Ecclesiology":
+      "The nature, authority, leadership and mission of the Church.",
+
+    "Sacramental Theology":
+      "Baptism, Eucharist and the theological meaning of sacred rites.",
+
+    "Practical Theology":
+      "The relationship between theological understanding and lived Christian practice.",
+
+    "Moral Theology":
+      "Moral responsibility, virtue, justice and Christian ethics.",
+
+    "Biblical Theology":
+      "The development and relationship of theological themes within biblical literature.",
+
+    "Eschatology":
+      "Death, resurrection, judgment, Christ's return and ultimate restoration.",
+
+    "Angelology":
+      "The nature and role of angels within Christian theology.",
+
+    "Demonology":
+      "Biblical and theological accounts of spiritual evil.",
+
+    "Philosophical Theology":
+      "Reason, metaphysics, divine action and philosophical analysis of theological claims."
+
+  };
+
+  function renderDisciplines() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Theological Disciplines"
+      ),
+
+      make(
+        "p",
+        "Explore the major fields of Christian theological inquiry."
+      )
+    );
+
+    const grid = make(
+      "div","","thGrid"
+    );
+
+    disciplines.forEach(discipline => {
+
+      const count = doctrines.filter(
+
+        doctrine =>
+          doctrine.discipline === discipline
+
+      ).length;
+
+      const card = make(
+        "article","","thCard"
+      );
+
+      card.append(
+
+        make("div","◇","thIcon"),
+
+        make("h3",discipline),
+
+        make(
+          "p",
+          disciplineDescriptions[discipline]
+        ),
+
+        make(
+          "span",
+          count + " studies",
+          "thTag"
+        ),
+
+        button("Explore discipline",() => {
+
+          disciplineFilter = discipline;
+          searchTerm = "";
+          page = 1;
+          view = "doctrines";
+
+          render();
+        })
+      );
+
+      grid.appendChild(card);
+    });
+
+    output.appendChild(grid);
+
+    const methods = make(
+      "section","","thPanel"
+    );
+
+    methods.append(
+
+      make("h3","Additional methods of theology"),
+
+      make(
+        "p",
+        "Systematic theology organizes doctrines into a coherent account of Christian belief."
+      ),
+
+      make(
+        "p",
+        "Historical theology investigates the development of doctrine, controversies, institutions and traditions."
+      ),
+
+      make(
+        "p",
+        "Exegetical theology develops theological conclusions through close examination of biblical texts."
+      ),
+
+      make(
+        "p",
+        "Comparative theology investigates theological similarities and differences through careful engagement with distinct traditions."
+      ),
+
+      make(
+        "p",
+        "Apologetics examines arguments offered in defense of Christian beliefs and responses to objections."
+      )
+    );
+
+    output.appendChild(methods);
+  }
+
+  const books = [
+
+    ["Genesis",50],["Exodus",40],
+    ["Leviticus",27],["Numbers",36],
+    ["Deuteronomy",34],["Joshua",24],
+    ["Judges",21],["Ruth",4],
+    ["1 Samuel",31],["2 Samuel",24],
+    ["1 Kings",22],["2 Kings",25],
+    ["1 Chronicles",29],["2 Chronicles",36],
+    ["Ezra",10],["Nehemiah",13],
+    ["Esther",10],["Job",42],
+    ["Psalms",150],["Proverbs",31],
+    ["Ecclesiastes",12],["Song of Solomon",8],
+    ["Isaiah",66],["Jeremiah",52],
+    ["Lamentations",5],["Ezekiel",48],
+    ["Daniel",12],["Hosea",14],
+    ["Joel",3],["Amos",9],
+    ["Obadiah",1],["Jonah",4],
+    ["Micah",7],["Nahum",3],
+    ["Habakkuk",3],["Zephaniah",3],
+    ["Haggai",2],["Zechariah",14],
+    ["Malachi",4],["Matthew",28],
+    ["Mark",16],["Luke",24],
+    ["John",21],["Acts",28],
+    ["Romans",16],["1 Corinthians",16],
+    ["2 Corinthians",13],["Galatians",6],
+    ["Ephesians",6],["Philippians",4],
+    ["Colossians",4],["1 Thessalonians",5],
+    ["2 Thessalonians",3],["1 Timothy",6],
+    ["2 Timothy",4],["Titus",3],
+    ["Philemon",1],["Hebrews",13],
+    ["James",5],["1 Peter",5],
+    ["2 Peter",3],["1 John",5],
+    ["2 John",1],["3 John",1],
+    ["Jude",1],["Revelation",22]
+
+  ];
+
+  function matchesReference(reference,book,chapter) {
+
+    const normalized =
+      reference.toLowerCase();
+
+    const name = book.toLowerCase();
+
+    if(normalized === name) {
+
+      return true;
+    }
+
+    if(!normalized.startsWith(name + " ")) {
+
+      return false;
+    }
+
+    const remaining =
+      normalized.slice(name.length).trim();
+
+    const match = remaining.match(/^(\d+)/);
+
+    return match &&
+      Number(match[1]) === Number(chapter);
+  }
+
+  function renderScripture() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Scripture and Theological Connections"
+      ),
+
+      make(
+        "p",
+        "Select a biblical chapter to identify doctrines associated with its indexed references."
+      )
+    );
+
+    const controls = make(
+      "div","","thControls"
+    );
+
+    const bookSelect = make("select");
+
+    const chapterSelect = make("select");
+
+    bookSelect.setAttribute(
+      "aria-label","Biblical book"
+    );
+
+    chapterSelect.setAttribute(
+      "aria-label","Biblical chapter"
+    );
+
+    books.forEach((book,index) => {
+
+      const option = make(
+        "option",book[0]
+      );
+
+      option.value = String(index);
+
+      bookSelect.appendChild(option);
+    });
+
+    let initialBook = books.findIndex(book =>
+
+      scriptureReference.startsWith(
+        book[0] + " "
+      )
+    );
+
+    if(initialBook < 0) {
+      initialBook = 32;
+    }
+
+    bookSelect.value =
+      String(initialBook);
+
+    controls.append(
+      bookSelect,chapterSelect
+    );
+
+    output.appendChild(controls);
+
+    const preview = make(
+      "div","","thPanel"
+    );
+
+    const results = make(
+      "div","","thPanel"
+    );
+
+    actions(output,[
+
+      button("Load Scripture",() => {
+
+        loadPassage(
+          scriptureReference,
+          preview
+        );
+      })
+
+    ]);
+
+    output.append(
+      preview,results
+    );
+
+    function updateChapters(chapter=1) {
+
+      chapterSelect.replaceChildren();
+
+      const count = books[
+        Number(bookSelect.value)
+      ][1];
+
+      for(let i=1;i<=count;i++) {
+
+        const option = make(
+          "option","Chapter " + i
+        );
+
+        option.value = String(i);
+
+        chapterSelect.appendChild(option);
+      }
+
+      chapterSelect.value =
+        String(
+          Math.min(
+            Math.max(chapter,1),
+            count
+          )
+        );
+    }
+
+    function draw() {
+
+      requestCounter++;
+
+      const book = books[
+        Number(bookSelect.value)
+      ][0];
+
+      const chapter =
+        Number(chapterSelect.value);
+
+      scriptureReference =
+        book + " " + chapter;
+
+      preview.replaceChildren(
+
+        make("h4",scriptureReference),
+
+        make(
+          "p",
+          "Select Load Scripture to read this chapter."
+        ),
+
+        scriptureLink(scriptureReference)
+      );
+
+      results.replaceChildren(
+
+        make(
+          "h3",
+          "Related theological studies"
+        )
+      );
+
+      const matches = doctrines.filter(doctrine =>
+
+        doctrine.references.some(reference =>
+
+          matchesReference(
+            reference,book,chapter
+          )
+        )
+      );
+
+      results.appendChild(
+
+        make(
+          "p",
+          matches.length + " indexed studies",
+          "thMuted"
+        )
+      );
+
+      const grid = make(
+        "div","","thGrid"
+      );
+
+      matches.forEach(doctrine => {
+
+        grid.appendChild(
+          doctrineCard(doctrine)
+        );
+      });
+
+      results.appendChild(grid);
+
+      if(!matches.length) {
+
+        results.appendChild(
+
+          make(
+            "p",
+            "No specific doctrine references are indexed to this chapter in the current catalogue. Explore related topics in the Doctrine Explorer.",
+            "thInterpret"
+          )
+        );
+      }
+
+      results.appendChild(
+
+        make(
+          "p",
+          "These associations are editorial study references, not automatic verse-by-verse theological conclusions.",
+          "thMuted"
+        )
+      );
+    }
+
+    bookSelect.addEventListener(
+      "change",() => {
+
+        updateChapters(1);
+
+        draw();
+      }
+    );
+
+    chapterSelect.addEventListener(
+      "change",draw
+    );
+
+    const chapterMatch =
+      scriptureReference.match(/(\d+)$/);
+
+    updateChapters(
+      chapterMatch
+        ? Number(chapterMatch[1])
+        : 1
+    );
+
+    draw();
+  }
+
+  function renderTraditions() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Christian Theological Traditions"
+      ),
+
+      make(
+        "p",
+        "Compare representative doctrinal approaches without assuming every individual member of a tradition holds identical positions."
+      )
+    );
+
+    const grid = make(
+      "div","","thGrid"
+    );
+
+    traditions.forEach(tradition => {
+
+      const card = make(
+        "article","","thCard"
+      );
+
+      card.append(
+
+        make("div","✦","thIcon"),
+
+        make("h3",tradition[0]),
+
+        make("h4","Scripture and authority"),
+
+        make("p",tradition[1]),
+
+        make("h4","Theological emphases"),
+
+        make("p",tradition[2]),
+
+        make("h4","Distinctive approaches"),
+
+        make("p",tradition[3])
+      );
+
+      sourceLinks(card,tradition[4]);
+
+      grid.appendChild(card);
+    });
+
+    output.appendChild(grid);
+
+    output.appendChild(
+
+      make(
+        "p",
+        "This catalogue focuses on selected historic and contemporary Trinitarian Christian traditions. It is not an exhaustive directory of denominations.",
+        "thInterpret"
+      )
+    );
+  }
+
+  function renderDebates() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Compare Theological Interpretations"
+      ),
+
+      make(
+        "p",
+        "Examine competing theological formulations, their biblical reference points and representative sources."
+      )
+    );
+
+    const select = make("select");
+
+    select.setAttribute(
+      "aria-label",
+      "Select theological debate"
+    );
+
+    debates.forEach((debate,index) => {
+
+      const option = make(
+        "option",debate.title
+      );
+
+      option.value = String(index);
+
+      select.appendChild(option);
+    });
+
+    output.appendChild(select);
+
+    const result = make(
+      "div","","thPanel"
+    );
+
+    output.appendChild(result);
+
+    function draw() {
+
+      const debate = debates[
+        Number(select.value)
+      ];
+
+      result.replaceChildren(
+
+        make("h3",debate.title),
+
+        make(
+          "p",
+          debate.question,
+          "thInterpret"
+        ),
+
+        make("h4","Relevant Scripture")
+      );
+
+      debate.refs.forEach(reference => {
+
+        result.appendChild(
+
+          make("span"," ","thMuted")
+        );
+
+        result.appendChild(
+          scriptureLink(reference)
+        );
+
+        result.appendChild(
+          make("span","  •  ")
+        );
+      });
+
+      const grid = make(
+        "div","","thGrid"
+      );
+
+      grid.style.marginTop = "20px";
+
+      debate.views.forEach(viewpoint => {
+
+        const card = make(
+          "article","","thCard"
+        );
+
+        card.append(
+
+          make("h4",viewpoint[0]),
+
+          make("p",viewpoint[1])
+        );
+
+        sourceLinks(
+          card,[viewpoint[2]]
+        );
+
+        grid.appendChild(card);
+      });
+
+      result.appendChild(grid);
+
+      result.appendChild(
+
+        make(
+          "p",
+          "These are concise representative descriptions. Consult complete confessional documents and specialist studies before drawing conclusions.",
+          "thMuted"
+        )
+      );
+
+      actions(result,[
+
+        button(
+          "Save comparison to notebook",
+          () => {
+
+            notes +=
+
+              "\n\n" +
+
+              debate.title + "\n" +
+
+              debate.question + "\n" +
+
+              debate.refs.join("; ") +
+
+              "\n\n" +
+
+              debate.views.map(v =>
+
+                v[0] + "\n" + v[1] +
+
+                "\n" + sources[v[2]][2]
+
+              ).join("\n\n");
+
+            saveStorage();
+
+            view = "notes";
+
+            render();
+          }
+        )
+      ]);
+    }
+
+    select.addEventListener(
+      "change",draw
+    );
+
+    draw();
+  }
+
+  function renderHistory() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Historical Theology Timeline"
+      ),
+
+      make(
+        "p",
+        "Follow important councils, confessions and developments in Christian theological history."
+      )
+    );
+
+    const timeline = make(
+      "div","","thTimeline"
+    );
+
+    history.forEach(event => {
+
+      const card = make(
+        "article","","thEvent"
+      );
+
+      card.append(
+
+        make(
+          "span",event[0],"thTag"
+        ),
+
+        make("h3",event[1]),
+
+        make("p",event[2])
+      );
+
+      sourceLinks(card,event[3]);
+
+      timeline.appendChild(card);
+    });
+
+    output.appendChild(timeline);
+
+    output.appendChild(
+
+      make(
+        "p",
+        "The timeline highlights selected major developments. Dates of councils and confessions do not necessarily indicate the earliest existence of the beliefs they articulate.",
+        "thInterpret"
+      )
+    );
+  }
+
+  function renderThinkers() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Theologians, Scholars and Apologists"
+      ),
+
+      make(
+        "p",
+        "Discover influential contributors to Christian thought, historical scholarship and the defense of Christian belief."
+      ),
+
+      make(
+        "p",
+        "Theological scholars, philosophers and public apologists are included according to their particular contributions. Their academic qualifications and methods are not interchangeable.",
+        "thMuted"
+      )
+    );
+
+    const search = make("input");
+
+    search.placeholder =
+      "Search Augustine, Craig, Lennox, Huff...";
+
+    search.setAttribute(
+      "aria-label",
+      "Search contributors"
+    );
+
+    output.appendChild(search);
+
+    const grid = make(
+      "div","","thGrid"
+    );
+
+    grid.style.marginTop = "16px";
+
+    output.appendChild(grid);
+
+    function draw() {
+
+      grid.replaceChildren();
+
+      const query =
+        search.value.trim().toLowerCase();
+
+      thinkers.filter(thinker =>
+
+        thinker.join(" ")
+          .toLowerCase().includes(query)
+
+      ).forEach(thinker => {
+
+        const card = make(
+          "article","","thCard"
+        );
+
+        card.append(
+
+          make("div","§","thIcon"),
+
+          make("h3",thinker[0]),
+
+          make(
+            "span",
+            thinker[1],
+            "thTag"
+          ),
+
+          make("h4","Selected works or resources"),
+
+          make("p",thinker[2]),
+
+          make("h4","Areas of contribution"),
+
+          make("p",thinker[3])
+        );
+
+        sourceLinks(
+          card,[thinker[4]]
+        );
+
+        grid.appendChild(card);
+      });
+
+      if(!grid.childElementCount) {
+
+        grid.appendChild(
+
+          make(
+            "p",
+            "No matching contributors."
+          )
+        );
+      }
+    }
+
+    search.addEventListener(
+      "input",draw
+    );
+
+    draw();
+  }
+
+  function renderLibrary() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Theological Research Library"
+      ),
+
+      make(
+        "p",
+        "Access primary confessional documents, historical texts, academic research and apologetics resources."
+      )
+    );
+
+    const search = make("input");
+
+    search.placeholder =
+      "Search creed, university, doctrine, philosophy...";
+
+    output.appendChild(search);
+
+    const results = make("div");
+
+    output.appendChild(results);
+
+    function draw() {
+
+      results.replaceChildren();
+
+      const query =
+        search.value.trim().toLowerCase();
+
+      Object.values(sources).filter(source =>
+
+        source.join(" ")
+          .toLowerCase().includes(query)
+
+      ).forEach(source => {
+
+        const row = make(
+          "div","","thEntry"
+        );
+
+        row.append(
+
+          make("h4",source[0]),
+
+          make("p",source[1],"thMuted"),
+
+          link(
+            "Open research resource",
+            source[2]
+          )
+        );
+
+        results.appendChild(row);
+      });
+
+      if(!results.childElementCount) {
+
+        results.appendChild(
+
+          make("p","No matching resources.")
+        );
+      }
+    }
+
+    search.addEventListener("input",draw);
+
+    draw();
+
+    const reading = make(
+      "section","","thPanel"
+    );
+
+    reading.append(
+
+      make(
+        "h3",
+        "Recommended Theological Bibliography"
+      )
+    );
+
+    [
+
+      "Alister E. McGrath — Christian Theology: An Introduction.",
+
+      "J. N. D. Kelly — Early Christian Doctrines.",
+
+      "Jaroslav Pelikan — The Christian Tradition: A History of the Development of Doctrine.",
+
+      "Michael Horton — The Christian Faith: A Systematic Theology for Pilgrims on the Way.",
+
+      "Gerald Bray — God Is Love: A Biblical and Systematic Theology.",
+
+      "John Meyendorff — Byzantine Theology: Historical Trends and Doctrinal Themes.",
+
+      "Kallistos Ware — The Orthodox Way.",
+
+      "Thomas Aquinas — Summa Theologiae.",
+
+      "Karl Barth — Church Dogmatics.",
+
+      "Gustavo Gutiérrez — A Theology of Liberation.",
+
+      "James D. G. Dunn — The Theology of Paul the Apostle.",
+
+      "N. T. Wright — Paul and the Faithfulness of God.",
+
+      "William Lane Craig — Reasonable Faith: Christian Truth and Apologetics.",
+
+      "John Lennox — God's Undertaker: Has Science Buried God?"
+
+    ].forEach(title => {
+
+      reading.appendChild(
+
+        make("p",title,"thEntry")
+      );
+    });
+
+    reading.append(
+
+      link(
+        "Search academic books on WorldCat",
+        "https://search.worldcat.org/"
+      ),
+
+      make(
+        "p",
+        "Bibliographic recommendations represent different theological approaches. Some works require library access or purchase.",
+        "thMuted"
+      )
+    );
+
+    output.appendChild(reading);
+  }
+
+  function renderSaved() {
+
+    output.append(
+
+      make(
+        "h3",
+        "Saved Theological Studies"
+      )
+    );
+
+    const list = doctrines.filter(doctrine =>
+
+      saved.includes(doctrine.id)
+
+    );
+
+    if(!list.length) {
+
+      output.appendChild(
+
+        make(
+          "p",
+          "Bookmark doctrines to create your personal theological research collection."
+        )
+      );
+
+      return;
+    }
+
+    const grid = make(
+      "div","","thGrid"
+    );
+
+    list.forEach(doctrine => {
+
+      grid.appendChild(
+        doctrineCard(doctrine)
+      );
+    });
+
+    output.appendChild(grid);
+
+    actions(output,[
+
+      button(
+        "Download saved studies",
+        () => {
+
+          download(
+
+            list.map(report).join(
+              "\n\n================\n\n"
+            ),
+
+            "DesertBible-theology-collection.txt"
+          );
+        }
+      )
+
+    ]);
+  }
+
+  function renderNotes() {
+
+    output.append(
+
+      make("h3","Theological Research Notebook"),
+
+      make(
+        "p",
+        "Record theological observations, biblical arguments, scholarly disagreements and source references."
+      )
+    );
+
+    const area = make("textarea");
+
+    area.value = notes;
+
+    area.placeholder =
+      "Write your theological research notes...";
+
+    area.addEventListener(
+      "input",() => {
+
+        notes = area.value;
+      }
+    );
+
+    output.appendChild(area);
+
+    const status = make(
+      "p","","thMuted"
+    );
+
+    actions(output,[
+
+      button("Save notebook",() => {
+
+        status.textContent =
+          saveStorage()
+
+          ? "Notebook saved in this browser."
+
+          : "Storage unavailable. Download your notes.";
+      }),
+
+      button("Copy notebook",() => {
+
+        copyText(notes);
+      }),
+
+      button("Download notebook",() => {
+
+        download(
+          notes,
+          "DesertBible-theology-notebook.txt"
+        );
+      })
+
+    ]);
+
+    output.append(
+
+      status,
+
+      make(
+        "p",
+        "Bookmarks and notes are stored locally on this browser and device.",
+        "thMuted"
+      )
+    );
+  }
+
+  function render() {
+
+    requestCounter++;
+
+    output.replaceChildren();
+
+    root.querySelectorAll(
+      "[data-th-tab]"
+    ).forEach(node => {
+
+      const active =
+        node.dataset.thTab === view;
+
+      node.classList.toggle(
+        "thActive",active
+      );
+
+      node.setAttribute(
+        "aria-pressed",
+        String(active)
+      );
+    });
+
+    if(selected) {
+
+      const doctrine = doctrines.find(
+
+        item => item.id === selected
+
+      );
+
+      if(doctrine) {
+
+        renderDoctrineDetail(doctrine);
+
+        return;
+      }
+    }
+
+    const views = {
+
+      doctrines:renderDoctrines,
+
+      disciplines:renderDisciplines,
+
+      scripture:renderScripture,
+
+      traditions:renderTraditions,
+
+      debates:renderDebates,
+
+      history:renderHistory,
+
+      thinkers:renderThinkers,
+
+      library:renderLibrary,
+
+      saved:renderSaved,
+
+      notes:renderNotes
+
+    };
+
+    if(views[view]) {
+
+      views[view]();
+    }
+  }
+
+  $("thDoctrineCount").textContent =
+    doctrines.length;
+
+  $("thDisciplineCount").textContent =
+    disciplines.length;
+
+  $("thTraditionCount").textContent =
+    traditions.length;
+
+  $("thThinkerCount").textContent =
+    thinkers.length;
+
+  root.querySelectorAll(
+    "[data-th-tab]"
+  ).forEach(node => {
+
+    node.addEventListener(
+      "click",() => {
+
+        selected = null;
+
+        view = node.dataset.thTab;
+
+        render();
+      }
+    );
+  });
+
+  $("thClose").addEventListener(
+    "click",() => {
+
+      requestCounter++;
+
+      workspace.remove();
+    }
+  );
+
+  render();
+
+  workspace.scrollIntoView({
+
+    behavior:"smooth",
+
+    block:"start"
+
+  });
+
+}
+
