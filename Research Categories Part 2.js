@@ -17945,3 +17945,4087 @@ function openTheology(workspace) {
 
 }
 
+function openManuscripts(workspace) {
+  "use strict";
+
+  const archives = {
+    dss: [
+      "Leon Levy Dead Sea Scrolls Digital Library",
+      "Dead Sea Scrolls photographs and fragment catalogue",
+      "https://www.deadseascrolls.org.il/"
+    ],
+    imj: [
+      "Israel Museum — Digital Dead Sea Scrolls",
+      "Digitized scrolls and historical descriptions",
+      "https://dss.collections.imj.org.il/"
+    ],
+    csntm: [
+      "Center for the Study of New Testament Manuscripts",
+      "Greek New Testament manuscript images and catalogue",
+      "https://manuscripts.csntm.org/"
+    ],
+    intf: [
+      "New Testament Virtual Manuscript Room",
+      "Manuscript identifiers, indexing and transcription resources",
+      "https://ntvmr.uni-muenster.de/"
+    ],
+    sinaiticus: [
+      "Codex Sinaiticus Project",
+      "Digital manuscript, transcription and translation",
+      "https://www.codexsinaiticus.org/"
+    ],
+    vatican: [
+      "Vatican Apostolic Library",
+      "Digitized historical manuscripts",
+      "https://digi.vatlib.it/"
+    ],
+    vaticanus: [
+      "Codex Vaticanus — Digital Facsimile",
+      "Vatican Library, Vat. gr. 1209",
+      "https://digi.vatlib.it/view/MSS_Vat.gr.1209"
+    ],
+    aleppo: [
+      "Aleppo Codex Project",
+      "Hebrew manuscript history and research",
+      "https://www.aleppocodex.org/"
+    ],
+    chester: [
+      "Chester Beatty",
+      "Ancient biblical papyri and manuscript collections",
+      "https://chesterbeatty.ie/"
+    ],
+    bl: [
+      "British Library",
+      "Historical manuscript collections",
+      "https://www.bl.uk/"
+    ],
+    manchester: [
+      "University of Manchester Digital Collections",
+      "John Rylands manuscript collections",
+      "https://www.digitalcollections.manchester.ac.uk/"
+    ],
+    michigan: [
+      "University of Michigan Papyrology Collection",
+      "Ancient papyri and research resources",
+      "https://www.lib.umich.edu/collections/collecting-areas/special-collections-and-archives/papyrology"
+    ],
+    papyri: [
+      "Papyri.info",
+      "Papyrological catalogue and textual research",
+      "https://papyri.info/"
+    ],
+    bodmer: [
+      "Fondation Martin Bodmer",
+      "Historical manuscripts and papyri",
+      "https://fondationbodmer.ch/"
+    ],
+    cambridge: [
+      "Cambridge Digital Library",
+      "Digitized manuscript collections",
+      "https://cudl.lib.cam.ac.uk/"
+    ],
+    oxford: [
+      "Digital Bodleian",
+      "Oxford manuscript collections",
+      "https://digital.bodleian.ox.ac.uk/"
+    ],
+    gallica: [
+      "Bibliothèque nationale de France — Gallica",
+      "Digitized manuscripts and historical publications",
+      "https://gallica.bnf.fr/"
+    ],
+    duke: [
+      "Duke University — Dating New Testament Manuscripts",
+      "Historical introduction to manuscript dating",
+      "https://library.duke.edu/papyrus/texts/manuscripts.html"
+    ],
+    step: [
+      "STEP Bible",
+      "Scripture and original-language research",
+      "https://www.stepbible.org/"
+    ],
+    sbl: [
+      "Society of Biblical Literature",
+      "Academic biblical studies",
+      "https://www.sbl-site.org/"
+    ],
+    ixtheo: [
+      "Index Theologicus",
+      "Academic bibliography",
+      "https://ixtheo.de/"
+    ],
+    worldcat: [
+      "WorldCat",
+      "Manuscript publications and academic books",
+      "https://search.worldcat.org/"
+    ]
+  };
+
+  const groups = [
+    "Hebrew Bible",
+    "Dead Sea Scrolls",
+    "Septuagint",
+    "Greek NT Papyri",
+    "Greek Majuscules",
+    "Greek Minuscules",
+    "Ancient Versions",
+    "Lectionaries"
+  ];
+
+  /*
+    Catalogue fields:
+    Name, identifier, classification, date,
+    chronological sort year, language, material,
+    contents, repository, significance,
+    research limitations, archive keys.
+
+    Dates represent approximate manuscript
+    production periods, not composition dates.
+  */
+
+  const manuscripts = [
+
+    [
+      "Great Isaiah Scroll",
+      "1QIsaᵃ",
+      1,"c. 125–100 BCE",-110,
+      "Hebrew","Leather",
+      "Isaiah 1–66",
+      "Israel Museum, Shrine of the Book",
+      "Preserves essentially the entire book of Isaiah and provides a Hebrew textual witness from the Second Temple period.",
+      "Contains spelling differences, corrections and substantive variants. It is not identical in every detail to the medieval Masoretic Text.",
+      ["imj","dss"]
+    ],
+
+    [
+      "Second Isaiah Scroll",
+      "1QIsaᵇ",
+      1,"Late Second Temple period",-50,
+      "Hebrew","Leather",
+      "Portions of Isaiah",
+      "Israel Museum",
+      "Provides another ancient Hebrew witness to Isaiah, generally closer to the later Masoretic textual tradition than 1QIsaᵃ.",
+      "Incomplete preservation limits continuous comparison.",
+      ["dss","imj"]
+    ],
+
+    [
+      "Habakkuk Commentary",
+      "1QpHab",
+      1,"c. 50 BCE",-50,
+      "Hebrew","Leather",
+      "Habakkuk 1–2 with commentary",
+      "Israel Museum, Shrine of the Book",
+      "Preserves biblical quotations together with interpretations reflecting a Second Temple Jewish community.",
+      "A pesher commentary, not a continuous biblical copy. Its interpretation must be distinguished from the quoted biblical text.",
+      ["imj","dss"]
+    ],
+
+    [
+      "Great Psalms Scroll",
+      "11Q5 / 11QPsᵃ",
+      1,"First century CE",30,
+      "Hebrew","Leather",
+      "Psalms and additional compositions",
+      "Israel Antiquities Authority collections",
+      "Preserves a distinctive arrangement of psalms alongside other compositions.",
+      "Scholars debate whether its arrangement represents a scriptural collection, liturgical anthology or another type of compilation.",
+      ["dss"]
+    ],
+
+    [
+      "Samuel Manuscript",
+      "4Q51 / 4QSamᵃ",
+      1,"Late first century BCE",-25,
+      "Hebrew","Leather",
+      "Portions of 1 and 2 Samuel",
+      "Israel Antiquities Authority collections",
+      "Provides important evidence for ancient textual forms of Samuel, including readings relevant to comparison with the Septuagint.",
+      "Fragmentary preservation requires reconstruction and careful evaluation of individual readings.",
+      ["dss"]
+    ],
+
+    [
+      "Paleo-Hebrew Leviticus Scroll",
+      "11Q1 / 11QpaleoLevᵃ",
+      1,"Late Second Temple period",-50,
+      "Hebrew","Leather",
+      "Portions of Leviticus",
+      "Israel Antiquities Authority collections",
+      "Preserves Leviticus in the ancient Paleo-Hebrew script.",
+      "The use of an older script does not establish that the manuscript itself originated in the First Temple period.",
+      ["dss"]
+    ],
+
+    [
+      "Exodus Manuscript",
+      "4Q22 / 4QpaleoExodᵐ",
+      1,"Late Second Temple period",-100,
+      "Hebrew","Leather",
+      "Portions of Exodus",
+      "Israel Antiquities Authority collections",
+      "Preserves readings associated with a harmonizing textual tradition relevant to Samaritan Pentateuch research.",
+      "Similarities to Samaritan readings do not prove that its copyist belonged to a Samaritan community.",
+      ["dss"]
+    ],
+
+    [
+      "Minor Prophets Manuscript",
+      "4Q76 / 4QXIIᵃ",
+      1,"Second Temple period",-100,
+      "Hebrew","Leather",
+      "Portions of the Twelve Prophets",
+      "Israel Antiquities Authority collections",
+      "Provides evidence for the transmission of the Minor Prophets as a collected literary corpus.",
+      "Only surviving fragments can serve as direct evidence for specific passages.",
+      ["dss"]
+    ],
+
+    [
+      "Greek Minor Prophets Scroll",
+      "8ḤevXIIgr",
+      2,"c. first century BCE–first century CE",0,
+      "Greek","Leather",
+      "Portions of the Twelve Prophets, including Micah",
+      "Israel Antiquities Authority collections",
+      "Important evidence for an ancient Greek revision toward a Hebrew textual form.",
+      "The manuscript does not preserve every verse of the Twelve Prophets. Its revision history requires specialist analysis.",
+      ["dss"]
+    ],
+
+    [
+      "Papyrus Fouad 266",
+      "Rahlfs 847, 848 and 942",
+      2,"Hellenistic period",-100,
+      "Greek and Hebrew","Papyrus",
+      "Fragments of Genesis and Deuteronomy",
+      "Cairo papyrus collections",
+      "Some fragments preserve the divine name in Hebrew characters within Greek biblical text.",
+      "The collection comprises distinct manuscripts. Its treatment of the divine name must not be generalized to every ancient Greek biblical copy.",
+      ["papyri","worldcat"]
+    ],
+
+    [
+      "Rylands Greek Deuteronomy Papyrus",
+      "P. Ryl. III 458 / Rahlfs 957",
+      2,"Second century BCE",-150,
+      "Greek","Papyrus",
+      "Portions of Deuteronomy 23–28",
+      "John Rylands Research Institute and Library",
+      "An early surviving witness to Greek translations of the Pentateuch.",
+      "Fragmentary; it cannot establish the wording of the entire original Greek translation.",
+      ["manchester","papyri"]
+    ],
+
+    [
+      "Aleppo Codex",
+      "A",
+      0,"c. 930 CE",930,
+      "Hebrew","Parchment",
+      "Hebrew Bible; substantial portions now missing",
+      "Israel Museum, Shrine of the Book",
+      "A major Tiberian Masoretic manuscript associated with the vocalization tradition of Aaron ben Moses ben Asher.",
+      "Much of the Torah and other portions are missing today. Modern reconstructions are not surviving manuscript pages.",
+      ["aleppo","imj"]
+    ],
+
+    [
+      "Leningrad Codex",
+      "B19A / L",
+      0,"1008–1009 CE",1009,
+      "Hebrew","Parchment",
+      "Complete Hebrew Bible",
+      "National Library of Russia",
+      "The principal manuscript basis of Biblia Hebraica Stuttgartensia and Biblia Hebraica Quinta.",
+      "Its medieval date is not the date of composition of the biblical books.",
+      ["worldcat","step"]
+    ],
+
+    [
+      "Codex Sassoon 1053",
+      "Sassoon 1053",
+      0,"Late ninth–tenth century CE",925,
+      "Hebrew","Parchment",
+      "Nearly complete Hebrew Bible",
+      "ANU Museum of the Jewish People",
+      "An exceptionally early surviving extensive Hebrew Bible codex with Masoretic features.",
+      "Not entirely complete. Its date is estimated and should not be reduced to an exact production year.",
+      ["worldcat"]
+    ],
+
+    [
+      "Damascus Pentateuch",
+      "Damascus Crown",
+      0,"Tenth century CE",950,
+      "Hebrew","Parchment",
+      "Pentateuch",
+      "National Library of Israel",
+      "A medieval Hebrew manuscript important for studying Masoretic textual and scribal traditions.",
+      "Distinguish this manuscript from other codices commonly described as Damascus Crowns.",
+      ["worldcat"]
+    ],
+
+    [
+      "Rylands John Fragment",
+      "GA P52 / P. Ryl. III 457",
+      3,"Second–third century CE; debated",175,
+      "Greek","Papyrus",
+      "John 18:31–33, 37–38",
+      "John Rylands Research Institute and Library",
+      "An early surviving fragment of John's Gospel, written on both sides of a papyrus leaf.",
+      "Palaeographic dating is approximate. It cannot establish an exact composition date for John's Gospel or demonstrate its complete wording.",
+      ["manchester","intf","csntm"]
+    ],
+
+    [
+      "Chester Beatty Biblical Papyrus I",
+      "GA P45",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "Matthew, Mark, Luke, John and Acts",
+      "Chester Beatty and Austrian National Library",
+      "Provides early testimony to a collection containing the four Gospels and Acts.",
+      "Surviving leaves contain gaps and damage. The manuscript is not a complete copy of all five books.",
+      ["chester","csntm","intf"]
+    ],
+
+    [
+      "Chester Beatty Biblical Papyrus II",
+      "GA P46",
+      3,"Late second–early third century CE",200,
+      "Greek","Papyrus",
+      "Romans, Hebrews, 1–2 Corinthians, Ephesians, Galatians, Philippians, Colossians and 1 Thessalonians",
+      "Chester Beatty and University of Michigan",
+      "An early surviving collection of Pauline letters, including Hebrews.",
+      "Missing leaves limit conclusions about the original extent of the collection. Inclusion of Hebrews does not establish Pauline authorship.",
+      ["chester","michigan","csntm","intf"]
+    ],
+
+    [
+      "Chester Beatty Biblical Papyrus III",
+      "GA P47",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "Revelation 9:10–17:2 with gaps",
+      "Chester Beatty",
+      "An early witness to the text of Revelation, including the reading 666 at Revelation 13:18.",
+      "Only part of Revelation survives. It cannot be cited for passages outside its preserved contents.",
+      ["chester","csntm","intf"]
+    ],
+
+    [
+      "Papyrus Bodmer II",
+      "GA P66",
+      3,"Around 200 CE; dating debated",200,
+      "Greek","Papyrus",
+      "Substantial portions of John",
+      "Fondation Martin Bodmer and other collections",
+      "Preserves extensive early testimony to John's Gospel and evidence of scribal corrections.",
+      "Its dating is debated. The corrections require distinction between original copying and subsequent interventions.",
+      ["bodmer","csntm","intf"]
+    ],
+
+    [
+      "Papyrus Bodmer XIV–XV",
+      "GA P75",
+      3,"Late second–fourth century CE; debated",250,
+      "Greek","Papyrus",
+      "Substantial portions of Luke and John",
+      "Vatican Apostolic Library",
+      "An important witness whose surviving text often agrees with Codex Vaticanus.",
+      "Textual agreement does not establish direct copying from one manuscript to the other. Proposed dates differ.",
+      ["vatican","intf","csntm","duke"]
+    ],
+
+    [
+      "Bodmer Miscellaneous Codex",
+      "GA P72",
+      3,"Third–fourth century CE",300,
+      "Greek","Papyrus",
+      "1 Peter, 2 Peter and Jude",
+      "Vatican Library and Fondation Martin Bodmer",
+      "Provides early evidence for the Catholic Epistles alongside other Christian writings.",
+      "The codex contains biblical and nonbiblical compositions, which must be distinguished.",
+      ["vatican","bodmer","csntm","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 208 + 1781",
+      "GA P5",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "Portions of John 1, 16 and 20",
+      "British Library",
+      "Provides fragmentary early testimony to John's Gospel.",
+      "Its limited surviving text prevents conclusions about unpreserved chapters.",
+      ["bl","papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 657",
+      "GA P13",
+      3,"Third–fourth century CE",300,
+      "Greek","Papyrus",
+      "Portions of Hebrews 2–5 and 10–12",
+      "British Library and Laurentian Library collections",
+      "An important early textual witness to Hebrews.",
+      "Fragmentary and unsuitable for claims about the entire epistle.",
+      ["papyri","intf","csntm"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 1008",
+      "GA P15",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "1 Corinthians 7:18–8:4",
+      "Egyptian Museum collections",
+      "Provides early fragmentary evidence for 1 Corinthians.",
+      "Consult the manuscript transcription before citing individual letters or reconstructed words.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 1229",
+      "GA P23",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "James 1:10–12, 15–18",
+      "University of Illinois",
+      "An early surviving witness to the Epistle of James.",
+      "Only a small portion of the first chapter survives.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 1596",
+      "GA P28",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "John 6:8–12, 17–22",
+      "Pacific School of Religion collection",
+      "Preserves portions of the feeding narrative and its surrounding context.",
+      "Fragmentary evidence should not be extended beyond the preserved text.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 1597",
+      "GA P29",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "Acts 26:7–8, 20",
+      "Oxford papyrus collections",
+      "An early fragmentary witness to Acts.",
+      "Very limited surviving material.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 1780",
+      "GA P39",
+      3,"Third century CE",250,
+      "Greek","Papyrus",
+      "John 8:14–22",
+      "Consult the INTF catalogue for collection details",
+      "Preserves early testimony to part of John's Gospel.",
+      "Does not preserve the immediately preceding disputed passage at John 7:53–8:11.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Magdalen and Barcelona Matthew Fragments",
+      "GA P64 / former P67",
+      3,"Usually dated c. 200 CE or third century; debated",200,
+      "Greek","Papyrus",
+      "Portions of Matthew 3, 5 and 26",
+      "Magdalen College, Oxford and Montserrat collections",
+      "Small fragments belonging to an early Matthew manuscript.",
+      "Proposals for first-century dating are disputed and should not be presented as established.",
+      ["csntm","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 3523",
+      "GA P90",
+      3,"Second century CE",175,
+      "Greek","Papyrus",
+      "John 18:36–19:7",
+      "Oxford papyrus collections",
+      "An early witness to the passion narrative in John.",
+      "The fragment preserves only a limited textual section and its date is approximate.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 4499",
+      "GA P115",
+      3,"Third–fourth century CE",300,
+      "Greek","Papyrus",
+      "Portions of Revelation",
+      "Oxford papyrus collections",
+      "Preserves the reading 616 at Revelation 13:18, documenting an ancient numerical variant.",
+      "The existence of an alternative reading does not resolve the historical identity of the beast.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Papyrus Oxyrhynchus 5345",
+      "GA P137",
+      3,"Late second–early third century CE",200,
+      "Greek","Papyrus",
+      "Mark 1:7–9, 16–18",
+      "Egypt Exploration Society collection",
+      "A significant early surviving fragment of Mark's Gospel.",
+      "Earlier public claims of first-century dating should not be confused with its published scholarly dating.",
+      ["papyri","intf"]
+    ],
+
+    [
+      "Codex Sinaiticus",
+      "GA 01 / א",
+      4,"Fourth century CE",350,
+      "Greek","Parchment",
+      "Substantial Greek Old Testament, complete New Testament, Barnabas and part of Shepherd of Hermas",
+      "British Library, Leipzig University, National Library of Russia and St Catherine's Monastery",
+      "A major surviving Christian biblical codex with extensive evidence of scribal correction and transmission.",
+      "The Old Testament is incomplete. Corrections represent different stages of manuscript history.",
+      ["sinaiticus","intf","bl"]
+    ],
+
+    [
+      "Codex Vaticanus",
+      "GA 03 / B",
+      4,"Fourth century CE",350,
+      "Greek","Parchment",
+      "Much of the Greek Old Testament and New Testament",
+      "Vatican Apostolic Library, Vat. gr. 1209",
+      "A principal witness to the Septuagint and early Greek New Testament transmission.",
+      "The surviving original New Testament text ends at Hebrews 9:14. Later supplementary material must be distinguished.",
+      ["vaticanus","intf"]
+    ],
+
+    [
+      "Codex Alexandrinus",
+      "GA 02 / A",
+      4,"Fifth century CE",450,
+      "Greek","Parchment",
+      "Greek Old Testament, extensive New Testament and Clementine writings",
+      "British Library, Royal MS 1 D V–VIII",
+      "A substantial biblical codex important for the study of both Testaments.",
+      "Contains significant textual gaps, including much of Matthew.",
+      ["bl","intf","csntm"]
+    ],
+
+    [
+      "Codex Ephraemi Rescriptus",
+      "GA 04 / C",
+      4,"Fifth century CE",450,
+      "Greek","Parchment palimpsest",
+      "Fragments of the Greek Old and New Testaments",
+      "Bibliothèque nationale de France, Grec 9",
+      "A biblical manuscript whose parchment was reused for later writings.",
+      "The erased biblical undertext is difficult to recover and readings may require specialized imaging.",
+      ["gallica","intf"]
+    ],
+
+    [
+      "Codex Bezae Cantabrigiensis",
+      "GA 05 / D",
+      4,"Fifth century CE",450,
+      "Greek and Latin","Parchment",
+      "Gospels and Acts with gaps",
+      "Cambridge University Library, Nn.2.41",
+      "A bilingual manuscript containing distinctive readings, particularly in Luke and Acts.",
+      "Its unusual readings require individual evaluation rather than wholesale acceptance or rejection.",
+      ["cambridge","intf","csntm"]
+    ],
+
+    [
+      "Codex Claromontanus",
+      "GA 06 / D",
+      4,"Sixth century CE",550,
+      "Greek and Latin","Parchment",
+      "Pauline Epistles",
+      "Bibliothèque nationale de France, Grec 107",
+      "A major bilingual witness to the transmission of Pauline literature.",
+      "The Greek and Latin columns may preserve differing textual traditions.",
+      ["gallica","intf"]
+    ],
+
+    [
+      "Codex Washingtonianus",
+      "GA 032 / W",
+      4,"Late fourth–fifth century CE",425,
+      "Greek","Parchment",
+      "Four Gospels",
+      "Smithsonian Institution, Freer collection",
+      "Contains distinctive Gospel readings, including the Freer Logion in Mark's longer ending.",
+      "Its textual characteristics vary across different sections of the Gospels.",
+      ["intf","csntm"]
+    ],
+
+    [
+      "Codex Regius",
+      "GA 019 / L",
+      4,"Eighth century CE",750,
+      "Greek","Parchment",
+      "Four Gospels with gaps",
+      "Bibliothèque nationale de France, Grec 62",
+      "A significant Gospel witness containing both the shorter and longer endings of Mark.",
+      "Its preservation of multiple endings illustrates transmission history rather than proving their original authorship.",
+      ["gallica","intf"]
+    ],
+
+    [
+      "Codex Koridethi",
+      "GA 038 / Θ",
+      4,"Ninth century CE",850,
+      "Greek","Parchment",
+      "Four Gospels",
+      "Georgian National Centre of Manuscripts",
+      "Important for research into distinctive Gospel textual relationships.",
+      "Traditional text-type labels do not adequately describe every reading or section.",
+      ["intf","csntm"]
+    ],
+
+    [
+      "Codex Sangallensis",
+      "GA 037 / Δ",
+      4,"Ninth century CE",850,
+      "Greek and Latin","Parchment",
+      "Four Gospels",
+      "Abbey Library of St Gall, Cod. Sang. 48",
+      "Contains Greek Gospel text with an interlinear Latin rendering.",
+      "Interlinear translation and textual copying are separate processes that require distinction.",
+      ["intf","csntm"]
+    ],
+
+    [
+      "Codex 33",
+      "GA 33",
+      5,"Ninth century CE",850,
+      "Greek","Parchment",
+      "New Testament excluding Revelation",
+      "Bibliothèque nationale de France, Grec 14",
+      "An important minuscule preserving numerous readings associated with earlier textual witnesses.",
+      "A late manuscript can preserve early readings. Age alone does not determine textual quality.",
+      ["gallica","intf"]
+    ],
+
+    [
+      "Codex 1739",
+      "GA 1739",
+      5,"Tenth century CE",950,
+      "Greek","Parchment",
+      "Acts, Catholic Epistles and Pauline Epistles",
+      "Great Lavra Monastery, Mount Athos",
+      "Important for studying earlier textual traditions transmitted through medieval copies.",
+      "Marginal notes and main-text readings must be evaluated separately.",
+      ["intf","csntm"]
+    ],
+
+    [
+      "Codex 81",
+      "GA 81",
+      5,"1044 CE",1044,
+      "Greek","Parchment",
+      "Acts and Epistles",
+      "British Library, Add MS 20003",
+      "A dated minuscule relevant to the study of New Testament textual transmission.",
+      "A dated manuscript records copying history, not necessarily the age of its individual readings.",
+      ["bl","intf"]
+    ],
+
+    [
+      "Codex 1",
+      "GA 1",
+      5,"Twelfth century CE",1150,
+      "Greek","Parchment",
+      "New Testament excluding Revelation",
+      "University Library Basel",
+      "Associated with the manuscript group conventionally called Family 1 and relevant to early printed Greek editions.",
+      "Family relationships do not imply identical readings throughout the manuscript.",
+      ["intf","csntm"]
+    ],
+
+    [
+      "Codex 13",
+      "GA 13",
+      5,"Thirteenth century CE",1250,
+      "Greek","Parchment",
+      "Four Gospels",
+      "Bibliothèque nationale de France, Grec 50",
+      "Associated with Family 13, noted for distinctive Gospel textual arrangements.",
+      "The family is a group of related witnesses, not a single manuscript.",
+      ["gallica","intf"]
+    ],
+
+    [
+      "Codex Amiatinus",
+      "Amiatinus",
+      6,"Early eighth century CE",710,
+      "Latin","Parchment",
+      "Latin Vulgate Bible",
+      "Biblioteca Medicea Laurenziana",
+      "The oldest surviving complete manuscript of the Latin Vulgate Bible.",
+      "A Latin translation witness must not be treated as a direct copy of the original Hebrew or Greek wording.",
+      ["worldcat"]
+    ],
+
+    [
+      "Codex Vercellensis",
+      "Vetus Latina 3 / a",
+      6,"Fourth century CE",350,
+      "Latin","Parchment",
+      "Four Gospels with gaps",
+      "Vercelli Cathedral Library",
+      "An early Old Latin Gospel manuscript predating the widespread dominance of the Vulgate.",
+      "Latin vocabulary and grammar may obscure distinctions in the underlying Greek text.",
+      ["worldcat"]
+    ],
+
+    [
+      "Codex Bobiensis",
+      "Vetus Latina 1 / k",
+      6,"Fourth–fifth century CE",400,
+      "Latin","Parchment",
+      "Portions of Matthew and Mark",
+      "Biblioteca Nazionale Universitaria, Turin",
+      "An important Old Latin manuscript preserving the shorter ending of Mark.",
+      "It is fragmentary and represents a particular Latin transmission tradition.",
+      ["worldcat"]
+    ],
+
+    [
+      "Sinaitic Syriac Palimpsest",
+      "syrˢ",
+      6,"Late fourth–fifth century CE",425,
+      "Syriac","Parchment palimpsest",
+      "Old Syriac Gospels",
+      "St Catherine's Monastery",
+      "Preserves an early Syriac Gospel translation beneath a later text.",
+      "Recovering erased readings requires specialist analysis, and translation evidence is indirect.",
+      ["worldcat","ixtheo"]
+    ],
+
+    [
+      "Curetonian Syriac Gospels",
+      "syrᶜ",
+      6,"Fifth century CE",450,
+      "Syriac","Parchment",
+      "Fragmentary Old Syriac Gospels",
+      "British Library",
+      "A major witness to the Old Syriac Gospel translation tradition.",
+      "Its surviving contents are incomplete and differ from the later standard Peshitta tradition.",
+      ["bl","worldcat"]
+    ],
+
+    [
+      "Rabbula Gospels",
+      "Laur. Plut. 1.56",
+      6,"586 CE",586,
+      "Syriac","Parchment",
+      "Four Gospels in Syriac",
+      "Biblioteca Medicea Laurenziana",
+      "A dated Syriac Gospel manuscript renowned for its illustrations and historical importance.",
+      "Questions regarding the relationship of some illustrations to the original copying history require specialist study.",
+      ["worldcat","ixtheo"]
+    ],
+
+    [
+      "Garima Gospels",
+      "Garima Gospel manuscripts",
+      6,"Late antiquity; individual dates debated",500,
+      "Geʽez","Parchment",
+      "Four Gospels",
+      "Abba Garima Monastery, Ethiopia",
+      "Among the earliest surviving illuminated Ethiopian Gospel manuscripts.",
+      "Radiocarbon dates concern sampled materials; individual manuscripts and production phases must be distinguished.",
+      ["worldcat","ixtheo"]
+    ],
+
+    [
+      "Glazier Codex",
+      "G.67",
+      6,"Fourth–fifth century CE",425,
+      "Coptic","Parchment",
+      "Acts 1–15 with gaps",
+      "Morgan Library and Museum",
+      "An early Coptic witness to Acts, important for studying ancient Egyptian Christianity and translation history.",
+      "Its Coptic readings provide indirect evidence for the underlying Greek textual tradition.",
+      ["worldcat"]
+    ],
+
+    [
+      "Codex Argenteus",
+      "Silver Bible",
+      6,"Sixth century CE",550,
+      "Gothic","Purple-dyed parchment",
+      "Portions of the four Gospels",
+      "Uppsala University Library",
+      "A principal surviving witness to the Gothic biblical translation traditionally associated with Ulfilas.",
+      "The sixth-century manuscript is later than the translation itself and is not a complete Gothic Bible.",
+      ["worldcat"]
+    ],
+
+    [
+      "Greek Gospel Lectionary",
+      "GA ℓ 1",
+      7,"Tenth century CE",950,
+      "Greek","Parchment",
+      "Selected Gospel readings",
+      "Consult the INTF catalogue by identifier",
+      "Illustrates biblical transmission through scheduled readings used in Christian worship.",
+      "Lectionaries arrange selected passages liturgically rather than preserving continuous Gospel text.",
+      ["intf","csntm"]
+    ]
+
+  ].map((r,i) => ({
+    id:"MS-" + String(i+1).padStart(3,"0"),
+    name:r[0],
+    identifier:r[1],
+    group:groups[r[2]],
+    date:r[3],
+    year:r[4],
+    language:r[5],
+    material:r[6],
+    contents:r[7],
+    repository:r[8],
+    significance:r[9],
+    limitation:r[10],
+    archives:r[11]
+  }));
+
+  const variants = [
+
+    {
+      reference:"Genesis 4:8",
+      title:"Cain's invitation to Abel",
+      readingA:"The Masoretic Text introduces Cain speaking but does not preserve the words of an invitation before describing the attack.",
+      readingB:"The Samaritan Pentateuch and several ancient versions preserve an invitation to go into the field.",
+      evidence:"Masoretic Hebrew tradition, Samaritan Pentateuch, Septuagint and other ancient versions.",
+      assessment:"The longer reading may preserve words lost in one transmission tradition, but the history of the reading requires comparison of Hebrew and translated witnesses.",
+      sources:["step","dss","worldcat"]
+    },
+
+    {
+      reference:"Deuteronomy 32:8",
+      title:"Sons of Israel or divine beings",
+      readingA:"The Masoretic Text reads sons of Israel.",
+      readingB:"Dead Sea Scroll and Greek evidence supports readings referring to divine beings, expressed differently among witnesses.",
+      evidence:"Masoretic Text, Qumran Deuteronomy fragments and Septuagint.",
+      assessment:"An important variant for investigating the Hebrew textual history of the Song of Moses. Translation wording must be distinguished from the reconstructed Hebrew source.",
+      sources:["dss","step","worldcat"]
+    },
+
+    {
+      reference:"1 Samuel 10:27–11:1",
+      title:"The account of Nahash",
+      readingA:"The Masoretic tradition proceeds without the extended introductory episode found in another ancient witness.",
+      readingB:"4QSamᵃ preserves additional material concerning Nahash and the oppression of Israelites.",
+      evidence:"4Q51, Masoretic Text and related historical evidence in Josephus.",
+      assessment:"The longer text may preserve early narrative material. Its relationship to the composition and transmission of Samuel remains a scholarly question.",
+      sources:["dss","worldcat"]
+    },
+
+    {
+      reference:"Psalm 22:16",
+      title:"The hands and feet reading",
+      readingA:"The Masoretic consonantal and vocalized tradition contains a reading commonly rendered like a lion, involving hands and feet.",
+      readingB:"The Greek Septuagint contains a verb commonly rendered dug or pierced. A Hebrew fragment from Nahal Hever is relevant to the debate.",
+      evidence:"Masoretic Text, Septuagint and the fragment commonly designated 5/6ḤevPs.",
+      assessment:"The Hebrew spelling, grammar, manuscript preservation and ancient Greek translation require separate examination. The textual question must not be resolved solely through theological preference.",
+      sources:["dss","step","worldcat"]
+    },
+
+    {
+      reference:"Isaiah 53:11",
+      title:"Seeing light",
+      readingA:"The Masoretic Text does not include the noun light in the relevant clause.",
+      readingB:"The Great Isaiah Scroll and other ancient evidence include a reading referring to seeing light.",
+      evidence:"1QIsaᵃ, Masoretic Text and Septuagint.",
+      assessment:"A significant substantive variant illustrating diversity among ancient witnesses to Isaiah.",
+      sources:["imj","dss","step"]
+    },
+
+    {
+      reference:"Jeremiah",
+      title:"Shorter and longer textual editions",
+      readingA:"The Masoretic edition is longer and orders some material differently.",
+      readingB:"The Greek Jeremiah is substantially shorter and arranges certain sections differently.",
+      evidence:"Masoretic Text, Septuagint and fragmentary Hebrew Jeremiah manuscripts from Qumran.",
+      assessment:"Evidence suggests that different Hebrew literary editions contributed to the textual history. Differences cannot all be explained as ordinary translation choices.",
+      sources:["dss","step","worldcat"]
+    },
+
+    {
+      reference:"Mark 1:1",
+      title:"Son of God",
+      readingA:"Many manuscripts include the designation Son of God.",
+      readingB:"Some witnesses, including the original hand of Codex Sinaiticus, lack the designation.",
+      evidence:"Codex Sinaiticus and other Greek manuscript witnesses.",
+      assessment:"Scholars evaluate both accidental omission and intentional expansion as possible explanations. The variant should be examined using a critical apparatus.",
+      sources:["sinaiticus","intf","csntm"]
+    },
+
+    {
+      reference:"Mark 16:9–20",
+      title:"The endings of Mark",
+      readingA:"Codices Sinaiticus and Vaticanus end Mark's surviving text at 16:8.",
+      readingB:"Many other manuscripts transmit verses 9–20. Some witnesses preserve an additional shorter ending.",
+      evidence:"GA 01, 03, 02, 019 and other Greek and ancient-version witnesses.",
+      assessment:"Most modern critical editions distinguish the longer ending from the preceding text. Whether an original ending was lost or Mark intentionally ended at 16:8 remains debated.",
+      sources:["sinaiticus","vaticanus","intf","csntm"]
+    },
+
+    {
+      reference:"Luke 22:43–44",
+      title:"The angel and sweat like blood",
+      readingA:"Some witnesses omit the verses describing the angel and Jesus' intense anguish.",
+      readingB:"Other witnesses include these verses, sometimes with distinctive placement or markings.",
+      evidence:"Greek manuscripts and early Christian citations; P75 and Vaticanus omit the passage.",
+      assessment:"The variant has a complex transmission history. Both external testimony and possible scribal motivations require evaluation.",
+      sources:["intf","csntm","vaticanus"]
+    },
+
+    {
+      reference:"Luke 23:34",
+      title:"Father, forgive them",
+      readingA:"Many manuscripts include Jesus' prayer for forgiveness.",
+      readingB:"Several significant early witnesses omit the prayer.",
+      evidence:"P75, Codex Vaticanus and other manuscript witnesses.",
+      assessment:"The originality of the prayer at this location in Luke remains disputed. Historical authenticity and original literary placement are separate questions.",
+      sources:["intf","csntm","vaticanus"]
+    },
+
+    {
+      reference:"John 1:18",
+      title:"Only-begotten God or Son",
+      readingA:"Early Greek witnesses preserve forms of the reading μονογενὴς θεός.",
+      readingB:"Other witnesses preserve forms of the reading ὁ μονογενὴς υἱός.",
+      evidence:"P66, P75 and the wider Greek manuscript tradition.",
+      assessment:"The variants involve different nouns and grammatical forms. The meaning of μονογενής should also be evaluated independently of the textual decision.",
+      sources:["intf","csntm","step"]
+    },
+
+    {
+      reference:"John 7:53–8:11",
+      title:"The woman accused of adultery",
+      readingA:"Early witnesses such as P66, P75, Sinaiticus and Vaticanus do not contain this passage at its familiar location.",
+      readingB:"Later witnesses include the narrative, sometimes at different positions within John or Luke.",
+      evidence:"Greek manuscript transmission, ancient versions and historical citations.",
+      assessment:"The evidence strongly challenges its originality at this location in John. That question is distinct from whether the narrative preserves an earlier historical tradition.",
+      sources:["intf","csntm","sinaiticus","vaticanus"]
+    },
+
+    {
+      reference:"Acts 8:37",
+      title:"The Ethiopian's confession",
+      readingA:"Many early Greek witnesses lack the verse containing the confession of faith.",
+      readingB:"Some manuscripts and early Christian evidence preserve a confession associated with the narrative.",
+      evidence:"Greek and Latin witnesses and patristic citations.",
+      assessment:"Most modern critical editions do not include this verse in the main text. The confession nevertheless has an early history in Christian transmission.",
+      sources:["intf","csntm","step"]
+    },
+
+    {
+      reference:"Romans 5:1",
+      title:"We have peace or let us have peace",
+      readingA:"ἔχομεν — we have.",
+      readingB:"ἔχωμεν — let us have.",
+      evidence:"Competing Greek manuscript readings involving indicative and subjunctive verbal forms.",
+      assessment:"The readings differ by one vowel. Both grammar and manuscript relationships matter when evaluating the variant.",
+      sources:["intf","csntm","step"]
+    },
+
+    {
+      reference:"1 Timothy 3:16",
+      title:"God or who was manifested",
+      readingA:"ὃς — who.",
+      readingB:"θεός — God.",
+      evidence:"Greek manuscript traditions also include a neuter relative-pronoun reading.",
+      assessment:"The visual similarity of abbreviated sacred names and relative-pronoun forms is relevant to possible scribal changes. The variant requires examination of manuscript hands and corrections.",
+      sources:["intf","csntm","step"]
+    },
+
+    {
+      reference:"1 John 5:7–8",
+      title:"The Comma Johanneum",
+      readingA:"The early Greek tradition contains the testimony of the Spirit, water and blood.",
+      readingB:"A later expanded form includes heavenly witnesses identified as the Father, Word and Holy Spirit.",
+      evidence:"Greek manuscript transmission, Latin textual history and early printed editions.",
+      assessment:"The expanded Trinitarian wording has very weak early Greek manuscript support and is excluded from the main text of modern critical editions.",
+      sources:["intf","csntm","worldcat"]
+    },
+
+    {
+      reference:"Revelation 13:18",
+      title:"666 or 616",
+      readingA:"666 — preserved in witnesses including P47.",
+      readingB:"616 — preserved in witnesses including P115 and Codex Ephraemi Rescriptus.",
+      evidence:"Greek papyri, majuscule manuscripts and early Christian discussion.",
+      assessment:"Both numerical readings have ancient testimony. Determining the earlier reading and identifying its historical referent are distinct research questions.",
+      sources:["intf","csntm","papyri"]
+    },
+
+    {
+      reference:"Revelation 22:19",
+      title:"Tree of life or book of life",
+      readingA:"The principal Greek manuscript tradition reads tree of life.",
+      readingB:"The Textus Receptus tradition underlying the King James Version reads book of life.",
+      evidence:"Greek manuscript tradition, Latin transmission and early printed Greek editions.",
+      assessment:"The variant illustrates how the history of printed editions can differ from the surviving Greek manuscript tradition.",
+      sources:["intf","csntm","worldcat"]
+    }
+
+  ];
+
+  const glossary = [
+    [
+      "Autograph",
+      "The original written form of a document. In biblical studies, no surviving manuscript has been demonstrably identified as the original autograph of a biblical book."
+    ],
+    [
+      "Manuscript",
+      "A handwritten textual witness, distinct from a modern printed edition."
+    ],
+    [
+      "Papyrus",
+      "Writing material manufactured from the papyrus plant."
+    ],
+    [
+      "Parchment",
+      "Writing material produced from prepared animal skin."
+    ],
+    [
+      "Codex",
+      "A book composed of leaves bound or gathered together."
+    ],
+    [
+      "Scroll",
+      "A continuous writing surface designed to be rolled."
+    ],
+    [
+      "Recto and verso",
+      "Terms identifying opposite surfaces of a manuscript leaf or writing material."
+    ],
+    [
+      "Folio",
+      "A manuscript leaf possessing two sides, rather than a single numbered page."
+    ],
+    [
+      "Majuscule",
+      "A script convention using letterforms generally corresponding to ancient capital-style writing."
+    ],
+    [
+      "Minuscule",
+      "A smaller script tradition that became dominant in medieval Greek book production."
+    ],
+    [
+      "Lectionary",
+      "A manuscript arranging selected biblical passages for liturgical reading."
+    ],
+    [
+      "Palimpsest",
+      "A writing surface reused after an earlier text was erased or otherwise removed."
+    ],
+    [
+      "Palaeography",
+      "The study of historical handwriting, including its classification and approximate dating."
+    ],
+    [
+      "Codicology",
+      "The study of the physical structure, production and history of manuscript books."
+    ],
+    [
+      "Radiocarbon dating",
+      "A scientific method estimating the age of organic material. It dates sampled material, not directly the moment words were written."
+    ],
+    [
+      "Terminus post quem",
+      "The earliest possible date after which an event or object could have originated."
+    ],
+    [
+      "Terminus ante quem",
+      "The latest possible boundary before which an event or object must have originated."
+    ],
+    [
+      "Textual variant",
+      "A difference in wording, spelling, arrangement or other textual features among witnesses."
+    ],
+    [
+      "Textual criticism",
+      "The disciplined evaluation of textual witnesses and their relationships to reconstruct earlier recoverable forms of a text."
+    ],
+    [
+      "Critical apparatus",
+      "An organized record of selected variant readings and their supporting textual witnesses."
+    ],
+    [
+      "Siglum",
+      "A letter, number or symbol identifying a manuscript or another textual witness."
+    ],
+    [
+      "Gregory-Aland number",
+      "A standard identifier used in cataloguing Greek New Testament manuscripts."
+    ],
+    [
+      "Nomina sacra",
+      "Conventional abbreviated forms of certain sacred names and terms in Christian manuscripts."
+    ],
+    [
+      "Masoretic Text",
+      "The Hebrew textual tradition transmitted with vocalization, accents and associated Masoretic annotation."
+    ],
+    [
+      "Septuagint",
+      "A conventional designation for ancient Greek translations of Jewish Scriptures and their diverse transmission."
+    ],
+    [
+      "Samaritan Pentateuch",
+      "The Pentateuchal textual tradition preserved by the Samaritan community."
+    ],
+    [
+      "Vulgate",
+      "An influential Latin biblical tradition incorporating Jerome's translations and revisions alongside other Latin biblical material."
+    ],
+    [
+      "Peshitta",
+      "A major Syriac biblical translation tradition."
+    ],
+    [
+      "External evidence",
+      "Evidence derived from manuscripts, ancient translations, citations, dates and textual relationships."
+    ],
+    [
+      "Internal evidence",
+      "Evidence concerning authorial language, literary context and the likelihood of particular scribal changes."
+    ],
+    [
+      "Harmonization",
+      "A textual change making one passage agree more closely with another passage."
+    ],
+    [
+      "Dittography",
+      "Accidental duplication of letters, words or other textual material."
+    ],
+    [
+      "Haplography",
+      "Accidental omission caused by copying once material that should appear more than once."
+    ],
+    [
+      "Homoeoteleuton",
+      "A copying omission associated with similar endings of nearby words or phrases."
+    ],
+    [
+      "Conflation",
+      "A reading that combines elements found separately in other textual forms."
+    ],
+    [
+      "Patristic citation",
+      "A biblical quotation or allusion preserved in an early Christian author's writings."
+    ],
+    [
+      "Initial text",
+      "A reconstructed textual form standing at the beginning of a recoverable transmission history, not automatically identical with an original autograph."
+    ],
+    [
+      "CBGM",
+      "Coherence-Based Genealogical Method: a scholarly method investigating relationships between textual readings and witnesses."
+    ]
+  ];
+
+  const historicalPeriods = [
+    [
+      "Third–first centuries BCE",
+      "Second Temple textual transmission",
+      "Hebrew manuscripts and ancient Greek translations document diverse textual forms before the medieval Masoretic codices."
+    ],
+    [
+      "First century CE",
+      "Early Christian literary production",
+      "The writings later collected in the New Testament originated within early Christian communities. Surviving copies are generally later."
+    ],
+    [
+      "Second–third centuries CE",
+      "Early Christian papyri",
+      "Fragmentary manuscripts and larger codices preserve early Gospel, Pauline and other New Testament texts."
+    ],
+    [
+      "Fourth–fifth centuries CE",
+      "Major biblical codices",
+      "Large parchment codices such as Sinaiticus, Vaticanus and Alexandrinus preserve extensive biblical collections."
+    ],
+    [
+      "Fourth–eighth centuries CE",
+      "Ancient translation traditions",
+      "Latin, Syriac, Coptic, Armenian, Georgian, Gothic and Ethiopic traditions contribute evidence for biblical transmission."
+    ],
+    [
+      "Ninth–eleventh centuries CE",
+      "Medieval scribal traditions",
+      "Greek minuscule copying and major Tiberian Masoretic manuscripts preserve extensive biblical textual evidence."
+    ],
+    [
+      "1450s CE",
+      "Gutenberg Bible",
+      "Movable-type printing transformed the reproduction of biblical texts in Western Europe."
+    ],
+    [
+      "1516 CE",
+      "Erasmus' Greek New Testament",
+      "An influential early published Greek New Testament edition appeared alongside a Latin text."
+    ],
+    [
+      "1881 CE",
+      "Westcott and Hort",
+      "Publication of their Greek New Testament represented a major development in modern textual criticism."
+    ],
+    [
+      "1947 onward",
+      "Dead Sea Scroll discoveries",
+      "Discoveries near the Dead Sea transformed the study of ancient Jewish literature and Hebrew biblical transmission."
+    ],
+    [
+      "Twenty-first century",
+      "Digital manuscript research",
+      "High-resolution imaging, digital catalogues, multispectral photography and computational methods expand access to historical witnesses."
+    ]
+  ];
+
+  const bibliography = [
+    [
+      "Emanuel Tov",
+      "Textual Criticism of the Hebrew Bible",
+      "Hebrew textual criticism, Qumran manuscripts and ancient textual traditions."
+    ],
+    [
+      "Ernst Würthwein and Alexander Achilles Fischer",
+      "The Text of the Old Testament",
+      "Introduction to Hebrew manuscripts and textual transmission."
+    ],
+    [
+      "Bruce M. Metzger and Bart D. Ehrman",
+      "The Text of the New Testament: Its Transmission, Corruption, and Restoration",
+      "New Testament manuscript history and textual criticism."
+    ],
+    [
+      "Bruce M. Metzger",
+      "A Textual Commentary on the Greek New Testament",
+      "Discussion of selected New Testament textual decisions."
+    ],
+    [
+      "David C. Parker",
+      "An Introduction to the New Testament Manuscripts and Their Texts",
+      "Manuscript studies and New Testament transmission."
+    ],
+    [
+      "Brent Nongbri",
+      "God's Library: The Archaeology of the Earliest Christian Manuscripts",
+      "Dating, archaeological contexts and material evidence."
+    ],
+    [
+      "Larry W. Hurtado",
+      "The Earliest Christian Artifacts",
+      "Early Christian manuscript practices and material culture."
+    ],
+    [
+      "Peter J. Gurry and Tommy Wasserman",
+      "A New Approach to Textual Criticism",
+      "Introduction to the Coherence-Based Genealogical Method."
+    ],
+    [
+      "Sidnie White Crawford",
+      "Scribes and Scrolls at Qumran",
+      "Scribal activity and manuscript production."
+    ],
+    [
+      "Karen H. Jobes and Moisés Silva",
+      "Invitation to the Septuagint",
+      "Greek Old Testament transmission and interpretation."
+    ]
+  ];
+
+  const books = [
+    "Genesis","Exodus","Leviticus","Numbers",
+    "Deuteronomy","Joshua","Judges","Ruth",
+    "1 Samuel","2 Samuel","1 Kings","2 Kings",
+    "1 Chronicles","2 Chronicles","Ezra",
+    "Nehemiah","Esther","Job","Psalms",
+    "Proverbs","Ecclesiastes","Song of Solomon",
+    "Isaiah","Jeremiah","Lamentations","Ezekiel",
+    "Daniel","Hosea","Joel","Amos","Obadiah",
+    "Jonah","Micah","Nahum","Habakkuk",
+    "Zephaniah","Haggai","Zechariah","Malachi",
+    "Matthew","Mark","Luke","John","Acts",
+    "Romans","1 Corinthians","2 Corinthians",
+    "Galatians","Ephesians","Philippians",
+    "Colossians","1 Thessalonians","2 Thessalonians",
+    "1 Timothy","2 Timothy","Titus","Philemon",
+    "Hebrews","James","1 Peter","2 Peter",
+    "1 John","2 John","3 John","Jude","Revelation"
+  ];
+
+  const root = document.createElement("div");
+  root.className = "dbms";
+  workspace.replaceChildren(root);
+
+  root.innerHTML = `
+    <style>
+
+      .dbms{
+        color:#f1efe7;
+        font-size:15px;
+        line-height:1.65;
+      }
+
+      .dbms *{
+        box-sizing:border-box;
+      }
+
+      .dbms h2,.dbms h3,.dbms h4{
+        color:#e0c38a;
+        margin-top:0;
+      }
+
+      .dbms .msHero{
+        border:1px solid #806944;
+        border-radius:18px;
+        padding:32px;
+        background:
+          radial-gradient(
+            ellipse at top right,
+            #aa85434d,
+            transparent 65%
+          ),
+          linear-gradient(
+            135deg,#29261e,#141512
+          );
+      }
+
+      .dbms .msHero h2{
+        font-family:Georgia,serif;
+        font-size:clamp(36px,6vw,54px);
+        line-height:1.1;
+        margin:16px 0;
+      }
+
+      .dbms .msEyebrow{
+        text-transform:uppercase;
+        letter-spacing:3px;
+        color:#c9aa70;
+        font-size:11px;
+      }
+
+      .dbms .msMuted{
+        color:#aaa99e;
+      }
+
+      .dbms .msStats{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(115px,1fr));
+        gap:12px;
+        margin-top:22px;
+      }
+
+      .dbms .msStat{
+        padding:14px;
+        border:1px solid #584b36;
+        border-radius:10px;
+        background:#2b281f;
+      }
+
+      .dbms .msStat strong{
+        display:block;
+        font-size:30px;
+        color:#e0c38a;
+      }
+
+      .dbms .msPanel{
+        padding:20px;
+        margin-top:18px;
+        border:1px solid #34352e;
+        border-radius:14px;
+        background:#191a17;
+      }
+
+      .dbms .msGrid{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(270px,1fr));
+        gap:15px;
+      }
+
+      .dbms .msCard{
+        border:1px solid #484438;
+        border-radius:12px;
+        padding:18px;
+        background:#20211d;
+        min-width:0;
+        overflow-wrap:anywhere;
+      }
+
+      .dbms .msCard:hover{
+        border-color:#a78d5d;
+      }
+
+      .dbms .msSymbol{
+        font-family:Georgia,serif;
+        font-size:35px;
+        color:#c9aa70;
+        margin-bottom:10px;
+      }
+
+      .dbms .msTabs,
+      .dbms .msActions{
+        display:flex;
+        flex-wrap:wrap;
+        gap:9px;
+        align-items:center;
+        margin:14px 0;
+      }
+
+      .dbms button,
+      .dbms input,
+      .dbms select,
+      .dbms textarea{
+        font:inherit;
+        color:#f1efe7;
+        background:#27271f;
+        border:1px solid #514b3c;
+        border-radius:8px;
+        padding:10px 12px;
+      }
+
+      .dbms button{
+        cursor:pointer;
+      }
+
+      .dbms button:hover,
+      .dbms button:focus-visible{
+        background:#403627;
+        border-color:#c9aa70;
+      }
+
+      .dbms button.msActive{
+        background:#57462c;
+        border-color:#d1b579;
+      }
+
+      .dbms button:disabled{
+        opacity:.4;
+        cursor:default;
+      }
+
+      .dbms input,
+      .dbms select,
+      .dbms textarea{
+        width:100%;
+      }
+
+      .dbms textarea{
+        min-height:240px;
+        resize:vertical;
+      }
+
+      .dbms a{
+        color:#e0c38a;
+        overflow-wrap:anywhere;
+      }
+
+      .dbms .msTag{
+        display:inline-block;
+        color:#e0c38a;
+        background:#30291e;
+        border:1px solid #68583a;
+        border-radius:20px;
+        padding:4px 10px;
+        margin:3px 4px 3px 0;
+        font-size:12px;
+      }
+
+      .dbms .msWarning{
+        background:#332b20;
+        border-left:3px solid #c9aa70;
+        border-radius:6px;
+        padding:14px;
+        margin:15px 0;
+      }
+
+      .dbms .msEvidence{
+        background:#252c24;
+        border-left:3px solid #91a58c;
+        border-radius:6px;
+        padding:14px;
+        margin:15px 0;
+      }
+
+      .dbms .msControls{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(155px,1fr));
+        gap:12px;
+        margin:16px 0;
+      }
+
+      .dbms .msEntry{
+        padding:14px 0;
+        border-bottom:1px solid #34352e;
+      }
+
+      .dbms dl{
+        margin:14px 0;
+      }
+
+      .dbms dt{
+        color:#c9aa70;
+        font-size:12px;
+        text-transform:uppercase;
+        letter-spacing:.7px;
+        margin-top:12px;
+      }
+
+      .dbms dd{
+        margin:3px 0 10px;
+      }
+
+      .dbms .msTimeline{
+        border-left:2px solid #806d47;
+        padding-left:20px;
+        margin-left:10px;
+      }
+
+      .dbms .msEvent{
+        position:relative;
+        padding:18px;
+        margin:18px 0;
+        border:1px solid #484438;
+        border-radius:10px;
+        background:#20211d;
+      }
+
+      .dbms .msEvent:before{
+        content:"";
+        position:absolute;
+        left:-27px;
+        top:24px;
+        width:10px;
+        height:10px;
+        border:2px solid #191a17;
+        border-radius:50%;
+        background:#c9aa70;
+      }
+
+      .dbms .msTable{
+        overflow-x:auto;
+      }
+
+      .dbms table{
+        width:100%;
+        min-width:560px;
+        border-collapse:collapse;
+      }
+
+      .dbms th,.dbms td{
+        padding:12px;
+        border-bottom:1px solid #454337;
+        text-align:left;
+        vertical-align:top;
+      }
+
+      .dbms th{
+        color:#e0c38a;
+      }
+
+      @media(max-width:650px){
+
+        .dbms .msHero{
+          padding:23px 16px;
+        }
+
+        .dbms .msPanel{
+          padding:14px;
+        }
+
+        .dbms .msGrid{
+          grid-template-columns:1fr;
+        }
+      }
+
+    </style>
+
+    <section class="msHero">
+
+      <div class="msEyebrow">
+        DesertBible • Textual Heritage
+      </div>
+
+      <h2>Manuscripts</h2>
+
+      <p>
+        Investigate the surviving witnesses to
+        Scripture through ancient manuscripts,
+        textual variants, scribal traditions
+        and digital archives.
+      </p>
+
+      <div class="msMuted">
+        Ancient evidence. Original witnesses.
+        Careful textual investigation.
+      </div>
+
+      <div class="msStats">
+
+        <div class="msStat">
+          <strong id="msCount"></strong>
+          Catalogue records
+        </div>
+
+        <div class="msStat">
+          <strong id="msGroups"></strong>
+          Classifications
+        </div>
+
+        <div class="msStat">
+          <strong id="msVariants"></strong>
+          Variant studies
+        </div>
+
+        <div class="msStat">
+          <strong id="msArchives"></strong>
+          Research resources
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="msPanel">
+
+      <h3>Manuscript Research Workspace</h3>
+
+      <div class="msTabs">
+
+        <button data-ms-tab="catalogue">
+          Manuscript catalogue
+        </button>
+
+        <button data-ms-tab="scripture">
+          Scripture connections
+        </button>
+
+        <button data-ms-tab="compare">
+          Compare manuscripts
+        </button>
+
+        <button data-ms-tab="variants">
+          Textual variants
+        </button>
+
+        <button data-ms-tab="timeline">
+          Manuscript chronology
+        </button>
+
+        <button data-ms-tab="method">
+          Textual criticism
+        </button>
+
+        <button data-ms-tab="glossary">
+          Research glossary
+        </button>
+
+        <button data-ms-tab="archives">
+          Digital archives
+        </button>
+
+        <button data-ms-tab="library">
+          Academic bibliography
+        </button>
+
+        <button data-ms-tab="saved">
+          Saved manuscripts
+        </button>
+
+        <button data-ms-tab="notes">
+          Research notebook
+        </button>
+
+      </div>
+
+      <div id="msOutput"></div>
+
+    </section>
+
+    <section class="msPanel">
+
+      <h3>Evidence and Research Standards</h3>
+
+      <div class="msGrid">
+
+        <article class="msCard">
+          <h4>01 — Physical evidence</h4>
+          Identify the actual manuscript,
+          material, date and preserved contents.
+        </article>
+
+        <article class="msCard">
+          <h4>02 — Textual evidence</h4>
+          Examine the surviving wording and
+          distinguish readings from reconstructions.
+        </article>
+
+        <article class="msCard">
+          <h4>03 — Historical context</h4>
+          Investigate scribal practices,
+          transmission and manuscript relationships.
+        </article>
+
+        <article class="msCard">
+          <h4>04 — Responsible conclusions</h4>
+          Distinguish manuscript evidence,
+          scholarly interpretation and
+          theological conclusions.
+        </article>
+
+      </div>
+
+      <p class="msWarning">
+        A manuscript's copying date is not
+        necessarily the date of its textual
+        tradition or the composition of the
+        biblical book it preserves.
+        Catalogue descriptions do not replace
+        critical editions or original facsimiles.
+      </p>
+
+      <button id="msClose">
+        Close Manuscripts
+      </button>
+
+    </section>
+  `;
+
+  const $ = id =>
+    root.querySelector("#" + id);
+
+  const output = $("msOutput");
+
+  const storageKey =
+    "DesertBible.manuscripts.v1";
+
+  let view = "catalogue";
+  let selected = null;
+  let query = "";
+  let group = "";
+  let language = "";
+  let sort = "date";
+  let page = 1;
+  const pageSize = 9;
+
+  let bookmarks = [];
+  let notes = "";
+  let comparison = [];
+  let selectedBook = "Micah";
+
+  try {
+
+    const previous = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+
+    bookmarks = Array.isArray(previous.bookmarks)
+      ? previous.bookmarks.filter(id =>
+          manuscripts.some(m => m.id === id)
+        )
+      : [];
+
+    notes = typeof previous.notes === "string"
+      ? previous.notes : "";
+
+  } catch(error) {
+
+    console.warn(
+      "Manuscript storage unavailable",error
+    );
+  }
+
+  function el(tag,text="",className="") {
+
+    const node = document.createElement(tag);
+
+    node.textContent = text;
+
+    if(className) {
+      node.className = className;
+    }
+
+    return node;
+  }
+
+  function btn(text,callback) {
+
+    const node = el("button",text);
+
+    node.type = "button";
+
+    node.addEventListener(
+      "click",callback
+    );
+
+    return node;
+  }
+
+  function link(text,url) {
+
+    const node = el("a",text);
+
+    node.href = url;
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
+
+    return node;
+  }
+
+  function row(parent,children) {
+
+    const box = el(
+      "div","","msActions"
+    );
+
+    box.append(...children);
+
+    parent.appendChild(box);
+
+    return box;
+  }
+
+  function option(value,label) {
+
+    const node = el("option",label);
+
+    node.value = value;
+
+    return node;
+  }
+
+  function field(parent,label,value) {
+
+    parent.append(
+      el("dt",label),
+      el("dd",value)
+    );
+  }
+
+  function resourceLinks(parent,keys) {
+
+    keys.forEach(key => {
+
+      const source = archives[key];
+
+      if(!source) return;
+
+      const box = el(
+        "div","","msEntry"
+      );
+
+      box.append(
+
+        link(source[0],source[2]),
+
+        el(
+          "div",
+          source[1],
+          "msMuted"
+        )
+      );
+
+      parent.appendChild(box);
+    });
+  }
+
+  function save() {
+
+    try {
+
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          bookmarks,
+          notes
+        })
+      );
+
+      return true;
+
+    } catch(error) {
+
+      return false;
+    }
+  }
+
+  function toggleBookmark(id,button) {
+
+    if(bookmarks.includes(id)) {
+
+      bookmarks = bookmarks.filter(
+        item => item !== id
+      );
+
+    } else {
+
+      bookmarks.push(id);
+    }
+
+    if(!save()) {
+
+      alert(
+        "Local storage is unavailable. " +
+        "Export your research before leaving."
+      );
+    }
+
+    if(button) {
+
+      button.textContent =
+        bookmarks.includes(id)
+
+          ? "Remove bookmark"
+
+          : "Bookmark";
+    }
+
+    if(view === "saved") {
+      render();
+    }
+  }
+
+  function download(text,name) {
+
+    const blob = new Blob(
+      [text],
+      {type:"text/plain;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = name;
+
+    document.body.appendChild(a);
+
+    a.click();
+    a.remove();
+
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
+  }
+
+  async function copy(text) {
+
+    try {
+
+      await navigator.clipboard.writeText(text);
+
+      alert("Research copied.");
+
+    } catch(error) {
+
+      download(
+        text,
+        "DesertBible-manuscript-research.txt"
+      );
+    }
+  }
+
+  function report(m) {
+
+    return [
+
+      "DESERTBIBLE — MANUSCRIPT RESEARCH",
+
+      "",
+
+      m.id + " | " + m.name,
+
+      "Identifier: " + m.identifier,
+
+      "Classification: " + m.group,
+
+      "Estimated date: " + m.date,
+
+      "Language: " + m.language,
+
+      "Material: " + m.material,
+
+      "Contents: " + m.contents,
+
+      "Repository: " + m.repository,
+
+      "",
+
+      "HISTORICAL SIGNIFICANCE",
+
+      m.significance,
+
+      "",
+
+      "RESEARCH LIMITATIONS",
+
+      m.limitation,
+
+      "",
+
+      "RESEARCH RESOURCES",
+
+      ...m.archives.map(key =>
+        archives[key].join(" — ")
+      ),
+
+      "",
+
+      "Research exported: " +
+        new Date().toISOString().slice(0,10),
+
+      "Editorial catalogue record. Verify specific readings and folios against the original manuscript or a scholarly critical edition."
+
+    ].join("\n");
+  }
+
+  function addComparison(id) {
+
+    if(comparison.includes(id)) {
+
+      comparison = comparison.filter(
+        item => item !== id
+      );
+
+    } else {
+
+      if(comparison.length >= 3) {
+
+        alert(
+          "You may compare up to three manuscripts. " +
+          "Remove one before adding another."
+        );
+
+        return;
+      }
+
+      comparison.push(id);
+    }
+
+    render();
+  }
+
+  function openRecord(id) {
+
+    selected = id;
+
+    render();
+  }
+
+  function symbolFor(m) {
+
+    if(
+      m.group === "Hebrew Bible" ||
+      m.group === "Dead Sea Scrolls"
+    ) return "א";
+
+    if(
+      m.group === "Septuagint" ||
+      m.group.startsWith("Greek")
+    ) return "Α Ω";
+
+    return "❧";
+  }
+
+  function manuscriptCard(m) {
+
+    const card = el(
+      "article","","msCard"
+    );
+
+    card.append(
+
+      el(
+        "div",
+        symbolFor(m),
+        "msSymbol"
+      ),
+
+      el("small",m.id,"msMuted"),
+
+      el("h3",m.name),
+
+      el("strong",m.identifier),
+
+      el("div",m.group,"msTag"),
+
+      el("div",m.date,"msTag")
+    );
+
+    const details = el("dl");
+
+    field(details,"Language",m.language);
+
+    field(details,"Contents",m.contents);
+
+    card.append(
+
+      details,
+
+      el("p",m.significance)
+    );
+
+    const bookmark = btn(
+
+      bookmarks.includes(m.id)
+        ? "Remove bookmark"
+        : "Bookmark",
+
+      () => toggleBookmark(
+        m.id,bookmark
+      )
+    );
+
+    row(card,[
+
+      btn(
+        "Investigate manuscript",
+        () => openRecord(m.id)
+      ),
+
+      bookmark,
+
+      btn(
+
+        comparison.includes(m.id)
+
+          ? "Remove comparison"
+
+          : "Add to comparison",
+
+        () => addComparison(m.id)
+      )
+
+    ]);
+
+    return card;
+  }
+
+  function renderDetail(m) {
+
+    output.appendChild(
+
+      btn("← Return to results",() => {
+
+        selected = null;
+
+        render();
+      })
+    );
+
+    const card = el(
+      "article","","msPanel"
+    );
+
+    card.append(
+
+      el("div",symbolFor(m),"msSymbol"),
+
+      el("small",m.id,"msMuted"),
+
+      el("h2",m.name),
+
+      el("strong",m.identifier),
+
+      el("div",m.group,"msTag")
+    );
+
+    const data = el("dl");
+
+    field(data,"Manuscript identifier",m.identifier);
+    field(data,"Estimated copying date",m.date);
+    field(data,"Language",m.language);
+    field(data,"Writing material",m.material);
+    field(data,"Surviving contents — overview",m.contents);
+    field(data,"Repository",m.repository);
+
+    card.append(
+
+      data,
+
+      el("h3","Historical and textual significance"),
+
+      el("p",m.significance,"msEvidence"),
+
+      el("h3","Evidence limitations"),
+
+      el("p",m.limitation,"msWarning"),
+
+      el("h3","Digital archives and research access"),
+
+      el(
+        "p",
+        "Use the manuscript identifier or shelfmark above when searching the linked collections. Some links open a collection catalogue rather than an individual facsimile.",
+        "msMuted"
+      )
+    );
+
+    resourceLinks(card,m.archives);
+
+    const access = el(
+      "section","","msPanel"
+    );
+
+    access.append(
+
+      el("h3","Investigate related publications"),
+
+      link(
+
+        "Search publications by manuscript identifier",
+
+        "https://search.worldcat.org/search?q=" +
+
+        encodeURIComponent(
+          m.name + " manuscript"
+        )
+      ),
+
+      el(
+        "p",
+        "Library availability and access restrictions vary.",
+        "msMuted"
+      )
+    );
+
+    card.appendChild(access);
+
+    const bookmark = btn(
+
+      bookmarks.includes(m.id)
+
+        ? "Remove bookmark"
+
+        : "Bookmark",
+
+      () => toggleBookmark(
+        m.id,bookmark
+      )
+    );
+
+    row(card,[
+
+      bookmark,
+
+      btn("Copy research",() => {
+        copy(report(m));
+      }),
+
+      btn("Download record",() => {
+
+        download(
+          report(m),
+          m.id + "-manuscript.txt"
+        );
+      }),
+
+      btn("Add to notebook",() => {
+
+        notes +=
+
+          (notes ? "\n\n" : "") +
+
+          report(m);
+
+        save();
+
+        selected = null;
+        view = "notes";
+
+        render();
+      })
+
+    ]);
+
+    output.appendChild(card);
+
+    card.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  }
+
+  function renderCatalogue() {
+
+    output.append(
+
+      el("h3","Biblical Manuscript Catalogue"),
+
+      el(
+        "p",
+        "Search manuscript names, identifiers, biblical books, languages, materials and repositories."
+      )
+    );
+
+    const controls = el(
+      "div","","msControls"
+    );
+
+    const search = el("input");
+
+    search.value = query;
+
+    search.placeholder =
+      "Search P52, Micah, Vaticanus...";
+
+    search.setAttribute(
+      "aria-label",
+      "Search manuscripts"
+    );
+
+    const groupSelect = el("select");
+
+    groupSelect.setAttribute(
+      "aria-label",
+      "Manuscript classification"
+    );
+
+    groupSelect.appendChild(
+      option("","All classifications")
+    );
+
+    groups.forEach(value => {
+
+      groupSelect.appendChild(
+        option(value,value)
+      );
+    });
+
+    groupSelect.value = group;
+
+    const languageSelect = el("select");
+
+    languageSelect.setAttribute(
+      "aria-label",
+      "Manuscript language"
+    );
+
+    languageSelect.appendChild(
+      option("","All languages")
+    );
+
+    const languages = [
+
+      ...new Set(
+
+        manuscripts.map(
+          m => m.language
+        )
+      )
+
+    ].sort();
+
+    languages.forEach(value => {
+
+      languageSelect.appendChild(
+        option(value,value)
+      );
+    });
+
+    languageSelect.value = language;
+
+    const sortSelect = el("select");
+
+    sortSelect.setAttribute(
+      "aria-label",
+      "Sort manuscripts"
+    );
+
+    sortSelect.append(
+
+      option("date","Earliest date first"),
+
+      option("recent","Latest date first"),
+
+      option("name","Manuscript name")
+    );
+
+    sortSelect.value = sort;
+
+    controls.append(
+      search,
+      groupSelect,
+      languageSelect,
+      sortSelect
+    );
+
+    output.appendChild(controls);
+
+    const results = el("div");
+
+    function filtered() {
+
+      const term =
+        query.trim().toLowerCase();
+
+      const records = manuscripts.filter(m => {
+
+        const data = Object.values(m)
+          .join(" ")
+          .toLowerCase();
+
+        return (
+
+          !term || data.includes(term)
+
+        ) && (
+
+          !group || m.group === group
+
+        ) && (
+
+          !language ||
+
+          m.language === language
+        );
+      });
+
+      records.sort((a,b) => {
+
+        if(sort === "name") {
+
+          return a.name.localeCompare(
+            b.name
+          );
+        }
+
+        return sort === "recent"
+
+          ? b.year - a.year
+
+          : a.year - b.year;
+      });
+
+      return records;
+    }
+
+    row(output,[
+
+      btn("Reset filters",() => {
+
+        query = "";
+        group = "";
+        language = "";
+        sort = "date";
+        page = 1;
+
+        render();
+      }),
+
+      btn(
+        "Compare selected (" +
+          comparison.length + ")",
+
+        () => {
+
+          view = "compare";
+
+          render();
+        }
+      ),
+
+      btn("Export matching records",() => {
+
+        download(
+
+          filtered().map(report).join(
+            "\n\n================\n\n"
+          ),
+
+          "DesertBible-manuscript-catalogue.txt"
+        );
+      })
+
+    ]);
+
+    output.appendChild(results);
+
+    function draw() {
+
+      results.replaceChildren();
+
+      const records = filtered();
+
+      const total = Math.max(
+
+        1,
+
+        Math.ceil(
+          records.length/pageSize
+        )
+      );
+
+      page = Math.max(
+        1,Math.min(page,total)
+      );
+
+      results.appendChild(
+
+        el(
+          "p",
+          records.length +
+            " matching catalogue records",
+          "msMuted"
+        )
+      );
+
+      const grid = el(
+        "div","","msGrid"
+      );
+
+      records.slice(
+
+        (page-1)*pageSize,
+
+        page*pageSize
+
+      ).forEach(m => {
+
+        grid.appendChild(
+          manuscriptCard(m)
+        );
+      });
+
+      results.appendChild(grid);
+
+      if(!records.length) {
+
+        results.appendChild(
+
+          el(
+            "p",
+            "No matching records. Try a different identifier or remove filters."
+          )
+        );
+      }
+
+      const previous = btn(
+        "Previous",() => {
+
+          page--;
+
+          draw();
+        }
+      );
+
+      const next = btn(
+        "Next",() => {
+
+          page++;
+
+          draw();
+        }
+      );
+
+      previous.disabled = page <= 1;
+
+      next.disabled = page >= total;
+
+      row(results,[
+
+        previous,
+
+        el(
+          "span",
+          "Page " + page +
+          " of " + total
+        ),
+
+        next
+
+      ]);
+    }
+
+    search.addEventListener(
+      "input",() => {
+
+        query = search.value;
+        page = 1;
+
+        draw();
+      }
+    );
+
+    groupSelect.addEventListener(
+      "change",() => {
+
+        group = groupSelect.value;
+        page = 1;
+
+        draw();
+      }
+    );
+
+    languageSelect.addEventListener(
+      "change",() => {
+
+        language = languageSelect.value;
+        page = 1;
+
+        draw();
+      }
+    );
+
+    sortSelect.addEventListener(
+      "change",() => {
+
+        sort = sortSelect.value;
+        page = 1;
+
+        draw();
+      }
+    );
+
+    draw();
+  }
+
+  function escapeRegExp(text) {
+
+    return text.replace(
+      /[.*+?^$(){}|[\]\\]/g,
+      "\\$&"
+    );
+  }
+
+  function bookMatches(text,book) {
+
+    const searchBook = book === "Psalms"
+
+      ? "Psalms?"
+
+      : escapeRegExp(book);
+
+    return new RegExp(
+
+      "(^|[^A-Za-z0-9])" +
+
+      searchBook +
+
+      "(?=$|[^A-Za-z])",
+
+      "i"
+
+    ).test(text);
+  }
+
+  function renderScripture() {
+
+    output.append(
+
+      el(
+        "h3",
+        "Scripture and Manuscript Connections"
+      ),
+
+      el(
+        "p",
+        "Select any of the 66 biblical books to discover explicitly indexed manuscript records and textual variant studies."
+      )
+    );
+
+    const select = el("select");
+
+    select.setAttribute(
+      "aria-label",
+      "Select biblical book"
+    );
+
+    books.forEach(book => {
+
+      select.appendChild(
+        option(book,book)
+      );
+    });
+
+    select.value = selectedBook;
+
+    output.appendChild(select);
+
+    const results = el(
+      "div","","msPanel"
+    );
+
+    output.appendChild(results);
+
+    function draw() {
+
+      selectedBook = select.value;
+
+      results.replaceChildren(
+
+        el("h2",selectedBook),
+
+        link(
+
+          "Open biblical text in STEP Bible",
+
+          "https://www.stepbible.org/?q=" +
+
+          encodeURIComponent(
+            "reference=" + selectedBook + " 1"
+          )
+        )
+      );
+
+      const associated = manuscripts.filter(m =>
+
+        bookMatches(
+          m.contents,selectedBook
+        )
+      );
+
+      results.appendChild(
+
+        el(
+          "h3",
+          "Explicitly indexed witnesses"
+        )
+      );
+
+      results.appendChild(
+
+        el(
+
+          "p",
+
+          associated.length +
+            " catalogue matches",
+
+          "msMuted"
+        )
+      );
+
+      const grid = el(
+        "div","","msGrid"
+      );
+
+      associated.forEach(m => {
+
+        grid.appendChild(
+          manuscriptCard(m)
+        );
+      });
+
+      results.appendChild(grid);
+
+      if(!associated.length) {
+
+        results.appendChild(
+
+          el(
+
+            "p",
+
+            "No records contain an explicit index entry for this book in the local catalogue. Further witnesses may be found in institutional catalogues.",
+
+            "msWarning"
+          )
+        );
+      }
+
+      const related = variants.filter(v =>
+
+        bookMatches(
+          v.reference,selectedBook
+        )
+      );
+
+      results.appendChild(
+
+        el("h3","Textual variant studies")
+      );
+
+      related.forEach(v => {
+
+        const card = el(
+          "article","","msCard"
+        );
+
+        card.append(
+
+          el("h4",v.reference),
+
+          el("p",v.title),
+
+          el("p",v.assessment),
+
+          btn("Open variant study",() => {
+
+            activeVariant = variants.indexOf(v);
+
+            view = "variants";
+
+            render();
+          })
+        );
+
+        results.appendChild(card);
+      });
+
+      if(!related.length) {
+
+        results.appendChild(
+
+          el(
+            "p",
+            "No curated variant case studies are indexed for this book.",
+            "msMuted"
+          )
+        );
+      }
+
+      results.append(
+
+        el("h3","Search wider manuscript collections"),
+
+        el(
+          "p",
+          "Major codices and manuscripts with broadly described contents may not appear in the explicit book matches. Search the full institutional catalogues for additional evidence."
+        )
+      );
+
+      resourceLinks(
+
+        results,
+
+        books.indexOf(selectedBook) < 39
+
+          ? ["dss","imj","vaticanus","sinaiticus"]
+
+          : ["intf","csntm","sinaiticus"]
+      );
+
+      results.appendChild(
+
+        el(
+
+          "p",
+
+          "Book-level associations do not establish that a manuscript preserves every chapter or verse of that book. Confirm exact coverage before citing a passage.",
+
+          "msWarning"
+        )
+      );
+    }
+
+    select.addEventListener(
+      "change",draw
+    );
+
+    draw();
+  }
+
+  function renderCompare() {
+
+    output.append(
+
+      el("h3","Compare Manuscripts"),
+
+      el(
+        "p",
+        "Select up to three witnesses to compare their dates, physical materials, textual contents and research significance."
+      )
+    );
+
+    const controls = el(
+      "div","","msControls"
+    );
+
+    for(let i=0;i<3;i++) {
+
+      const select = el("select");
+
+      select.setAttribute(
+        "aria-label",
+        "Comparison manuscript " + (i+1)
+      );
+
+      select.appendChild(
+        option("","Choose manuscript")
+      );
+
+      manuscripts.forEach(m => {
+
+        select.appendChild(
+
+          option(
+
+            m.id,
+
+            m.identifier + " — " + m.name
+          )
+        );
+      });
+
+      select.value = comparison[i] || "";
+
+      select.addEventListener(
+        "change",() => {
+
+          const values = [
+
+            ...controls.querySelectorAll("select")
+
+          ].map(node => node.value)
+            .filter(Boolean);
+
+          comparison = [...new Set(values)];
+
+          render();
+        }
+      );
+
+      controls.appendChild(select);
+    }
+
+    output.appendChild(controls);
+
+    const records = comparison.map(id =>
+
+      manuscripts.find(m => m.id === id)
+
+    ).filter(Boolean);
+
+    if(!records.length) {
+
+      output.appendChild(
+
+        el(
+          "p",
+          "Choose manuscripts above to begin your comparison."
+        )
+      );
+
+      return;
+    }
+
+    const container = el(
+      "div","","msTable"
+    );
+
+    const table = el("table");
+
+    const header = el("thead");
+
+    const titleRow = el("tr");
+
+    titleRow.appendChild(
+      el("th","Research field")
+    );
+
+    records.forEach(m => {
+
+      titleRow.appendChild(
+        el("th",m.name)
+      );
+    });
+
+    header.appendChild(titleRow);
+
+    table.appendChild(header);
+
+    const body = el("tbody");
+
+    const fields = [
+
+      ["Identifier","identifier"],
+
+      ["Date","date"],
+
+      ["Classification","group"],
+
+      ["Language","language"],
+
+      ["Material","material"],
+
+      ["Contents","contents"],
+
+      ["Repository","repository"],
+
+      ["Significance","significance"],
+
+      ["Limitations","limitation"]
+
+    ];
+
+    fields.forEach(([label,key]) => {
+
+      const tr = el("tr");
+
+      tr.appendChild(
+        el("th",label)
+      );
+
+      records.forEach(m => {
+
+        tr.appendChild(
+          el("td",m[key])
+        );
+      });
+
+      body.appendChild(tr);
+    });
+
+    const sourcesRow = el("tr");
+
+    sourcesRow.appendChild(
+      el("th","Research access")
+    );
+
+    records.forEach(m => {
+
+      const td = el("td");
+
+      resourceLinks(td,m.archives);
+
+      sourcesRow.appendChild(td);
+    });
+
+    body.appendChild(sourcesRow);
+
+    table.appendChild(body);
+
+    container.appendChild(table);
+
+    output.appendChild(container);
+
+    output.appendChild(
+
+      el(
+        "p",
+        "This compares catalogue evidence, not aligned manuscript transcriptions. Use the linked archives and critical apparatus for word-level comparison.",
+        "msWarning"
+      )
+    );
+
+    row(output,[
+
+      btn("Clear comparison",() => {
+
+        comparison = [];
+
+        render();
+      }),
+
+      btn("Download comparison",() => {
+
+        download(
+
+          records.map(report).join(
+            "\n\n================\n\n"
+          ),
+
+          "DesertBible-manuscript-comparison.txt"
+        );
+      })
+
+    ]);
+  }
+
+  let activeVariant = 0;
+
+  function variantReport(v) {
+
+    return [
+
+      "DESERTBIBLE — TEXTUAL VARIANT STUDY",
+
+      v.reference + " | " + v.title,
+
+      "",
+
+      "READING A",
+
+      v.readingA,
+
+      "",
+
+      "READING B",
+
+      v.readingB,
+
+      "",
+
+      "EVIDENCE",
+
+      v.evidence,
+
+      "",
+
+      "ASSESSMENT",
+
+      v.assessment,
+
+      "",
+
+      "FURTHER RESEARCH",
+
+      ...v.sources.map(key =>
+        archives[key].join(" — ")
+      ),
+
+      "",
+
+      "Selected educational case study; not an exhaustive critical apparatus."
+
+    ].join("\n");
+  }
+
+  function renderVariants() {
+
+    output.append(
+
+      el("h3","Textual Variant Investigation"),
+
+      el(
+        "p",
+        "Examine documented differences among biblical textual traditions and investigate the evidence behind competing readings."
+      )
+    );
+
+    const select = el("select");
+
+    select.setAttribute(
+      "aria-label",
+      "Select textual variant"
+    );
+
+    variants.forEach((v,index) => {
+
+      select.appendChild(
+
+        option(
+
+          String(index),
+
+          v.reference + " — " + v.title
+        )
+      );
+    });
+
+    select.value = String(activeVariant);
+
+    output.appendChild(select);
+
+    const result = el(
+      "div","","msPanel"
+    );
+
+    output.appendChild(result);
+
+    function draw() {
+
+      activeVariant = Number(
+        select.value
+      );
+
+      const v = variants[activeVariant];
+
+      result.replaceChildren(
+
+        el("h2",v.reference),
+
+        el("h3",v.title),
+
+        link(
+
+          "Open reference in STEP Bible",
+
+          "https://www.stepbible.org/?q=" +
+
+          encodeURIComponent(
+
+            "reference=" + v.reference
+          )
+        )
+      );
+
+      const columns = el(
+        "div","","msGrid"
+      );
+
+      [
+        ["Reading / tradition A",v.readingA],
+
+        ["Reading / tradition B",v.readingB]
+
+      ].forEach(([title,text]) => {
+
+        const card = el(
+          "article","","msCard"
+        );
+
+        card.append(
+          el("h4",title),
+          el("p",text)
+        );
+
+        columns.appendChild(card);
+      });
+
+      columns.style.marginTop = "18px";
+
+      result.append(
+
+        columns,
+
+        el("h3","Manuscript evidence"),
+
+        el("p",v.evidence,"msEvidence"),
+
+        el("h3","Textual assessment"),
+
+        el("p",v.assessment),
+
+        el("h3","Research resources")
+      );
+
+      resourceLinks(result,v.sources);
+
+      result.appendChild(
+
+        el(
+
+          "p",
+
+          "The displayed readings are selected summaries, not complete diplomatic transcriptions. Witness lists are illustrative rather than exhaustive.",
+
+          "msWarning"
+        )
+      );
+
+      row(result,[
+
+        btn("Copy study",() => {
+
+          copy(variantReport(v));
+        }),
+
+        btn("Download study",() => {
+
+          download(
+
+            variantReport(v),
+
+            "DesertBible-textual-variant-" +
+
+            (activeVariant+1) + ".txt"
+          );
+        }),
+
+        btn("Add to notebook",() => {
+
+          notes +=
+
+            (notes ? "\n\n" : "") +
+
+            variantReport(v);
+
+          save();
+
+          view = "notes";
+
+          render();
+        })
+
+      ]);
+    }
+
+    select.addEventListener(
+      "change",draw
+    );
+
+    draw();
+  }
+
+  function renderTimeline() {
+
+    output.append(
+
+      el("h3","History of Biblical Transmission"),
+
+      el(
+        "p",
+        "Explore important stages in the preservation, copying, translation and scholarly investigation of Scripture."
+      )
+    );
+
+    const timeline = el(
+      "div","","msTimeline"
+    );
+
+    historicalPeriods.forEach(event => {
+
+      const card = el(
+        "article","","msEvent"
+      );
+
+      card.append(
+
+        el("span",event[0],"msTag"),
+
+        el("h3",event[1]),
+
+        el("p",event[2])
+      );
+
+      timeline.appendChild(card);
+    });
+
+    output.appendChild(timeline);
+
+    output.appendChild(
+
+      el("h3","Catalogue chronology")
+    );
+
+    const sorted = [...manuscripts].sort(
+
+      (a,b) => a.year-b.year
+    );
+
+    sorted.forEach(m => {
+
+      const item = el(
+        "div","","msEntry"
+      );
+
+      item.append(
+
+        el("span",m.date,"msTag"),
+
+        el("h4",m.name),
+
+        el("div",m.identifier,"msMuted"),
+
+        btn(
+
+          "Investigate witness",
+
+          () => openRecord(m.id)
+        )
+      );
+
+      output.appendChild(item);
+    });
+
+    output.appendChild(
+
+      el(
+
+        "p",
+
+        "Approximate chronological sorting uses representative years for broad date ranges. It must not be interpreted as an exact ordering of manuscript production.",
+
+        "msWarning"
+      )
+    );
+  }
+
+  function renderMethod() {
+
+    output.append(
+
+      el("h3","Textual Criticism Research Method"),
+
+      el(
+
+        "p",
+
+        "Textual criticism investigates how texts were transmitted and seeks to reconstruct earlier recoverable readings by evaluating surviving witnesses."
+      )
+    );
+
+    const stages = [
+
+      [
+        "Identify the research passage",
+
+        "Record the exact book, chapter and verse. Numbering differences between Hebrew, Greek and modern editions must be considered."
+      ],
+
+      [
+        "Identify the physical witness",
+
+        "Record the manuscript identifier, shelfmark, repository, estimated date, language and writing material."
+      ],
+
+      [
+        "Verify surviving coverage",
+
+        "Determine whether the relevant manuscript actually preserves the passage. A missing or damaged leaf is not evidence that its original text omitted a passage."
+      ],
+
+      [
+        "Inspect the original image",
+
+        "Examine the photograph or facsimile. Distinguish visible letters, damaged text, additions, erased writing and uncertain reconstruction."
+      ],
+
+      [
+        "Consult a transcription",
+
+        "Identify the transcription method and distinguish the first hand from later corrections."
+      ],
+
+      [
+        "Consult the critical apparatus",
+
+        "Compare the readings and witness assignments provided by specialist editions. Apparatuses differ in their selection and presentation of evidence."
+      ],
+
+      [
+        "Evaluate external evidence",
+
+        "Compare witness dates, geographical context where established, textual relationships and the distribution of competing readings."
+      ],
+
+      [
+        "Evaluate internal evidence",
+
+        "Examine grammar, authorial language, literary context and plausible directions of scribal change."
+      ],
+
+      [
+        "Assess ancient translations",
+
+        "Distinguish the wording of a translation from a hypothetical reconstruction of its underlying Hebrew or Greek source."
+      ],
+
+      [
+        "State a reasoned conclusion",
+
+        "Identify the preferred reading where justified, acknowledge alternatives and state the degree of uncertainty."
+      ],
+
+      [
+        "Document the evidence",
+
+        "Provide manuscript identifiers, exact textual locations, edition details, page or folio numbers and relevant scholarly publications."
+      ]
+
+    ];
+
+    stages.forEach((stage,index) => {
+
+      const block = el(
+        "article","","msEntry"
+      );
+
+      block.append(
+
+        el(
+          "span",
+          String(index+1).padStart(2,"0"),
+          "msTag"
+        ),
+
+        el("h4",stage[0]),
+
+        el("p",stage[1])
+      );
+
+      output.appendChild(block);
+    });
+
+    const panel = el(
+      "section","","msPanel"
+    );
+
+    panel.append(
+
+      el("h3","Common research errors"),
+
+      el(
+        "p",
+        "• Assuming the oldest surviving manuscript must always preserve the earliest reading."
+      ),
+
+      el(
+        "p",
+        "• Counting manuscripts without considering their textual relationships."
+      ),
+
+      el(
+        "p",
+        "• Treating fragmentary manuscripts as complete biblical copies."
+      ),
+
+      el(
+        "p",
+        "• Confusing manuscript copying dates with the composition dates of biblical writings."
+      ),
+
+      el(
+        "p",
+        "• Treating every variant as deliberate corruption."
+      ),
+
+      el(
+        "p",
+        "• Treating editorial reconstruction as directly visible manuscript evidence."
+      ),
+
+      el(
+        "p",
+        "• Choosing a reading solely because it supports a preferred theological interpretation."
+      )
+    );
+
+    output.appendChild(panel);
+
+    const editions = el(
+      "section","","msPanel"
+    );
+
+    editions.append(
+
+      el("h3","Major critical editions"),
+
+      el(
+        "p",
+        "Biblia Hebraica Stuttgartensia (BHS): Hebrew Bible edition based on the Leningrad Codex with a critical apparatus."
+      ),
+
+      el(
+        "p",
+        "Biblia Hebraica Quinta (BHQ): a developing scholarly Hebrew Bible edition with detailed textual commentary and apparatus."
+      ),
+
+      el(
+        "p",
+        "Göttingen Septuagint: specialist critical editions of individual Greek Old Testament books."
+      ),
+
+      el(
+        "p",
+        "Rahlfs-Hanhart Septuaginta: a widely used compact critical edition of the Greek Old Testament."
+      ),
+
+      el(
+        "p",
+        "Nestle-Aland Novum Testamentum Graece: a scholarly Greek New Testament edition with textual apparatus."
+      ),
+
+      el(
+        "p",
+        "United Bible Societies Greek New Testament: a critical edition designed particularly with translation needs in mind."
+      ),
+
+      el(
+        "p",
+        "Editio Critica Maior (ECM): extensive critical editions documenting New Testament textual transmission."
+      )
+    );
+
+    resourceLinks(
+
+      editions,
+
+      ["intf","sbl","ixtheo","worldcat"]
+    );
+
+    output.appendChild(editions);
+  }
+
+  function renderGlossary() {
+
+    output.append(
+
+      el("h3","Manuscript Research Glossary"),
+
+      el(
+        "p",
+        "Search technical terminology used in palaeography, codicology and biblical textual criticism."
+      )
+    );
+
+    const input = el("input");
+
+    input.placeholder =
+      "Search papyrus, variant, codex...";
+
+    input.setAttribute(
+      "aria-label",
+      "Search manuscript terminology"
+    );
+
+    output.appendChild(input);
+
+    const results = el("div");
+
+    output.appendChild(results);
+
+    function draw() {
+
+      results.replaceChildren();
+
+      const term =
+        input.value.trim().toLowerCase();
+
+      glossary.filter(entry =>
+
+        entry.join(" ")
+          .toLowerCase()
+          .includes(term)
+
+      ).forEach(entry => {
+
+        const block = el(
+          "div","","msEntry"
+        );
+
+        block.append(
+
+          el("h4",entry[0]),
+
+          el("p",entry[1])
+        );
+
+        results.appendChild(block);
+      });
+
+      if(!results.childElementCount) {
+
+        results.appendChild(
+
+          el(
+            "p",
+            "No matching glossary entries."
+          )
+        );
+      }
+    }
+
+    input.addEventListener(
+      "input",draw
+    );
+
+    draw();
+  }
+
+  function renderArchives() {
+
+    output.append(
+
+      el("h3","Digital Manuscript Archives"),
+
+      el(
+        "p",
+        "Access manuscript photographs, institutional catalogues, scholarly transcriptions and related academic research."
+      )
+    );
+
+    const input = el("input");
+
+    input.placeholder =
+      "Search Dead Sea Scrolls, Vatican, papyri...";
+
+    input.setAttribute(
+      "aria-label",
+      "Search manuscript archives"
+    );
+
+    output.appendChild(input);
+
+    const grid = el(
+      "div","","msGrid"
+    );
+
+    grid.style.marginTop = "16px";
+
+    output.appendChild(grid);
+
+    function draw() {
+
+      grid.replaceChildren();
+
+      const term =
+        input.value.trim().toLowerCase();
+
+      Object.values(archives).filter(source =>
+
+        source.join(" ")
+          .toLowerCase()
+          .includes(term)
+
+      ).forEach(source => {
+
+        const card = el(
+          "article","","msCard"
+        );
+
+        card.append(
+
+          el("div","▤","msSymbol"),
+
+          el("h3",source[0]),
+
+          el("p",source[1]),
+
+          link(
+            "Open digital resource",
+            source[2]
+          )
+        );
+
+        grid.appendChild(card);
+      });
+
+      if(!grid.childElementCount) {
+
+        grid.appendChild(
+
+          el("p","No matching resources.")
+        );
+      }
+    }
+
+    input.addEventListener(
+      "input",draw
+    );
+
+    draw();
+
+    output.appendChild(
+
+      el(
+
+        "p",
+
+        "Photographs remain hosted by their respective institutions. Public viewing does not automatically authorize republication. Some resources require registration, library access or permission.",
+
+        "msWarning"
+      )
+    );
+  }
+
+  function renderLibrary() {
+
+    output.append(
+
+      el("h3","Academic Manuscript Bibliography"),
+
+      el(
+        "p",
+        "Research publications addressing biblical textual criticism, manuscript history and ancient translation traditions."
+      )
+    );
+
+    bibliography.forEach(entry => {
+
+      const card = el(
+        "article","","msEntry"
+      );
+
+      card.append(
+
+        el("h3",entry[1]),
+
+        el("strong",entry[0]),
+
+        el("p",entry[2]),
+
+        link(
+
+          "Find publication in WorldCat",
+
+          "https://search.worldcat.org/search?q=" +
+
+          encodeURIComponent(
+
+            entry[0] + " " + entry[1]
+          )
+        )
+      );
+
+      output.appendChild(card);
+    });
+
+    output.appendChild(
+
+      el(
+
+        "p",
+
+        "These links locate bibliographic records rather than guaranteeing free access to copyrighted publications.",
+
+        "msMuted"
+      )
+    );
+  }
+
+  function renderSaved() {
+
+    output.appendChild(
+
+      el("h3","Saved Manuscripts")
+    );
+
+    const records = manuscripts.filter(m =>
+
+      bookmarks.includes(m.id)
+    );
+
+    if(!records.length) {
+
+      output.appendChild(
+
+        el(
+          "p",
+          "Bookmark manuscripts in the catalogue to build your personal research collection."
+        )
+      );
+
+      return;
+    }
+
+    const grid = el(
+      "div","","msGrid"
+    );
+
+    records.forEach(m => {
+
+      grid.appendChild(
+        manuscriptCard(m)
+      );
+    });
+
+    output.appendChild(grid);
+
+    row(output,[
+
+      btn("Export saved manuscripts",() => {
+
+        download(
+
+          records.map(report).join(
+            "\n\n================\n\n"
+          ),
+
+          "DesertBible-saved-manuscripts.txt"
+        );
+      })
+
+    ]);
+  }
+
+  function renderNotes() {
+
+    output.append(
+
+      el("h3","Manuscript Research Notebook"),
+
+      el(
+
+        "p",
+
+        "Record manuscript observations, variant readings, folio references, source citations and research conclusions."
+      )
+    );
+
+    const area = el("textarea");
+
+    area.value = notes;
+
+    area.placeholder =
+      "Enter manuscript research notes...";
+
+    area.setAttribute(
+      "aria-label",
+      "Manuscript research notebook"
+    );
+
+    const status = el(
+      "p","","msMuted"
+    );
+
+    area.addEventListener(
+      "input",() => {
+
+        notes = area.value;
+
+        status.textContent =
+          save()
+
+            ? "Changes saved locally."
+
+            : "Storage unavailable. Export your notes.";
+      }
+    );
+
+    output.appendChild(area);
+
+    row(output,[
+
+      btn("Save notebook",() => {
+
+        status.textContent =
+          save()
+
+            ? "Notebook saved."
+
+            : "Unable to save locally.";
+      }),
+
+      btn("Copy notebook",() => {
+
+        copy(notes);
+      }),
+
+      btn("Download notebook",() => {
+
+        download(
+
+          notes,
+
+          "DesertBible-manuscript-notebook.txt"
+        );
+      })
+
+    ]);
+
+    output.append(
+
+      status,
+
+      el(
+
+        "p",
+
+        "Notes and bookmarks are stored on this browser and device. Download them for permanent backup.",
+
+        "msMuted"
+      )
+    );
+  }
+
+  function render() {
+
+    output.replaceChildren();
+
+    root.querySelectorAll(
+      "[data-ms-tab]"
+    ).forEach(node => {
+
+      const active =
+        node.dataset.msTab === view;
+
+      node.classList.toggle(
+        "msActive",active
+      );
+
+      node.setAttribute(
+        "aria-pressed",
+        String(active)
+      );
+    });
+
+    if(selected) {
+
+      const record = manuscripts.find(
+
+        m => m.id === selected
+      );
+
+      if(record) {
+
+        renderDetail(record);
+
+        return;
+      }
+    }
+
+    const views = {
+
+      catalogue:renderCatalogue,
+
+      scripture:renderScripture,
+
+      compare:renderCompare,
+
+      variants:renderVariants,
+
+      timeline:renderTimeline,
+
+      method:renderMethod,
+
+      glossary:renderGlossary,
+
+      archives:renderArchives,
+
+      library:renderLibrary,
+
+      saved:renderSaved,
+
+      notes:renderNotes
+    };
+
+    if(views[view]) {
+
+      views[view]();
+    }
+  }
+
+  $("msCount").textContent =
+    manuscripts.length;
+
+  $("msGroups").textContent =
+    groups.length;
+
+  $("msVariants").textContent =
+    variants.length;
+
+  $("msArchives").textContent =
+    Object.keys(archives).length;
+
+  root.querySelectorAll(
+    "[data-ms-tab]"
+  ).forEach(node => {
+
+    node.addEventListener("click",() => {
+
+      selected = null;
+
+      view = node.dataset.msTab;
+
+      render();
+    });
+  });
+
+  $("msClose").addEventListener(
+    "click",() => {
+
+      workspace.remove();
+    }
+  );
+
+  render();
+
+  workspace.scrollIntoView({
+
+    behavior:"smooth",
+
+    block:"start"
+  });
+
+}
+
