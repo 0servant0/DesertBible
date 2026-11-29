@@ -14,11 +14,7 @@ const categories = [
   ["Culture & daily life","Customs, laws, worship, economics, and warfare."],
   ["Literary analysis","Genre, structure, poetry, imagery, and rhetoric."],
   ["Prophecy & fulfillment","Claims, proposed fulfillments, and disagreements."],
-  ["Evidence verification","Claims, support, uncertainty, and confidence."],
   ["Visual exploration","Maps, artifacts, manuscripts, and reconstructions."],
-  ["Research library","Bibliographies, publications, and primary sources."],
-  ["Research assistant","Source-linked answers with clear uncertainty."],
-  ["Study tools","Notes, bookmarks, questions, and learning tools."]
 ];
 
 const grid = document.getElementById("categoryGrid");
