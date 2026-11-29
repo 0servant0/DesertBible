@@ -30743,5 +30743,3032 @@ function openLiteraryAnalysis(workspace) {
   });
 }
 
+function openHistoricalContextResearch(workspace) {
+  "use strict";
+
+  const sources = {
+    yaleOT: [
+      "Yale University — Hebrew Bible",
+      "Academic lectures on ancient Israel, biblical composition and historical context.",
+      "https://oyc.yale.edu/religious-studies/rlst-145"
+    ],
+    yaleNT: [
+      "Yale University — New Testament",
+      "Historical investigation of early Christianity and New Testament literature.",
+      "https://oyc.yale.edu/religious-studies/rlst-152"
+    ],
+    oxford: [
+      "Oxford Handbook — Assyrian and Babylonian Sources",
+      "Martti Nissinen, 2020, pp. 20–33. Comparative historical research.",
+      "https://doi.org/10.1093/oxfordhb/9780190261160.013.5"
+    ],
+    rinap: [
+      "Royal Inscriptions of the Neo-Assyrian Period",
+      "Academic editions of Assyrian royal inscriptions.",
+      "https://oracc.museum.upenn.edu/rinap/"
+    ],
+    oracc: [
+      "Open Richly Annotated Cuneiform Corpus",
+      "Ancient Mesopotamian documents and scholarly editions.",
+      "https://oracc.museum.upenn.edu/"
+    ],
+    bm: [
+      "British Museum Collection",
+      "Catalogue of ancient inscriptions, tablets and archaeological objects.",
+      "https://www.britishmuseum.org/collection"
+    ],
+    met: [
+      "Metropolitan Museum — History of Art",
+      "Historical essays and material culture collections.",
+      "https://www.metmuseum.org/toah/"
+    ],
+    odyssey: [
+      "Bible Odyssey",
+      "Biblical scholarship and historical research resources.",
+      "https://www.bibleodyssey.org/"
+    ],
+    dss: [
+      "Israel Antiquities Authority — Dead Sea Scrolls",
+      "Digital manuscript photographs and catalogue information.",
+      "https://www.deadseascrolls.org.il/"
+    ],
+    imj: [
+      "Israel Museum — Digital Dead Sea Scrolls",
+      "Selected ancient biblical and Jewish manuscripts.",
+      "https://dss.collections.imj.org.il/"
+    ],
+    perseus: [
+      "Perseus Digital Library",
+      "Ancient Greek and Roman literary sources.",
+      "https://www.perseus.tufts.edu/"
+    ],
+    sefaria: [
+      "Sefaria",
+      "Hebrew Scripture and Jewish textual traditions.",
+      "https://www.sefaria.org/"
+    ],
+    step: [
+      "STEP Bible",
+      "Original-language research and biblical textual comparison.",
+      "https://www.stepbible.org/"
+    ],
+    ccel: [
+      "Christian Classics Ethereal Library",
+      "Historical Christian writings and theological literature.",
+      "https://www.ccel.org/"
+    ],
+    advent: [
+      "New Advent — Church Fathers",
+      "English editions of early Christian writings.",
+      "https://www.newadvent.org/fathers/"
+    ],
+    chronology: [
+      "University of California, Santa Barbara",
+      "Hebrew Bible course syllabus with historical chronology.",
+      "https://www.religion.ucsb.edu/syllabus/RS115A.pdf"
+    ],
+    web: [
+      "World English Bible",
+      "Public-domain English Bible translation.",
+      "https://worldenglish.bible/"
+    ]
+  };
+
+  const periods = [
+    {
+      id:"origins",
+      name:"Primeval and ancestral traditions",
+      date:"Chronology uncertain",
+      region:"Mesopotamia, Canaan and Egypt",
+      politics:"Ancient Near Eastern city-states and regional kingdoms provide comparative settings for ancestral traditions.",
+      society:"Households, kinship, pastoralism, agriculture, inheritance and migration are prominent social themes.",
+      religion:"Ancient Near Eastern worship included temples, offerings, household practices and diverse divine traditions.",
+      caution:"Genesis does not supply an independently established absolute chronology for creation or the patriarchs.",
+      refs:["Genesis 1–50"],
+      sources:["yaleOT","oracc","met"]
+    },
+    {
+      id:"egypt",
+      name:"Egypt and wilderness traditions",
+      date:"Second millennium BCE setting; disputed chronology",
+      region:"Egypt, Sinai and surrounding regions",
+      politics:"Egyptian power extended into portions of the southern Levant during the Late Bronze Age.",
+      society:"Agriculture, labor obligations, royal administration and migration formed important aspects of Egyptian society.",
+      religion:"Egyptian religious life included royal cults, temples, priesthoods and many local traditions.",
+      caution:"The date, scale and historical reconstruction of the Exodus remain debated. Egyptian background evidence does not independently establish the biblical account.",
+      refs:["Exodus","Leviticus","Numbers","Deuteronomy"],
+      sources:["yaleOT","bm","met"]
+    },
+    {
+      id:"settlement",
+      name:"Late Bronze and Early Iron Age",
+      date:"Approximately 1200–1000 BCE",
+      region:"Canaan and the southern Levant",
+      politics:"Regional political systems changed following the decline of Late Bronze Age powers.",
+      society:"Highland settlement, agricultural communities and local political organization developed.",
+      religion:"Regional religious practices were diverse. Archaeology documents material practices more readily than personal beliefs.",
+      caution:"Conquest, settlement and Israelite ethnogenesis are debated historical subjects.",
+      refs:["Joshua","Judges","Ruth"],
+      sources:["yaleOT","chronology","odyssey"]
+    },
+    {
+      id:"monarchy",
+      name:"Early Israelite monarchy",
+      date:"Approximately eleventh–tenth centuries BCE",
+      region:"Israel and Judah",
+      politics:"Biblical narratives describe the rise of kingship under Saul, David and Solomon.",
+      society:"Agrarian communities, royal households, military organization and administrative structures appear in the narratives.",
+      religion:"Sanctuaries, priesthood, sacrifice and royal religious patronage are central subjects.",
+      caution:"The territorial extent, administrative complexity and chronology of the united monarchy remain disputed.",
+      refs:["1 Samuel","2 Samuel","1 Kings 1–11"],
+      sources:["yaleOT","odyssey","chronology"]
+    },
+    {
+      id:"divided",
+      name:"Israel and Judah",
+      date:"Approximately tenth–eighth centuries BCE",
+      region:"Samaria, Jerusalem and neighboring kingdoms",
+      politics:"Israel and Judah developed as separate kingdoms interacting with Aram, Moab, Phoenicia and larger imperial powers.",
+      society:"Royal administration, agricultural production, trade and social inequality shaped regional life.",
+      religion:"Prophetic texts criticize religious practices, injustice and failures of covenant loyalty.",
+      caution:"Precise early regnal chronologies differ among historical reconstructions.",
+      refs:["1 Kings","2 Kings","Amos","Hosea"],
+      sources:["yaleOT","oxford","rinap"]
+    },
+    {
+      id:"assyria",
+      name:"Neo-Assyrian expansion",
+      date:"911–609 BCE; strongest Levantine pressure in the eighth–seventh centuries",
+      region:"Mesopotamia and the Levant",
+      politics:"Assyrian rulers imposed tribute, conducted campaigns, annexed territories and relocated populations.",
+      society:"Imperial taxation, warfare, deportation and provincial administration affected local communities.",
+      religion:"Assyrian royal ideology associated imperial success with divine authorization, especially Ashur.",
+      caution:"Royal inscriptions are historical evidence for ancient claims and political ideology; they are not neutral accounts.",
+      refs:["2 Kings 15–19","Isaiah 7–39","Micah","Nahum"],
+      sources:["rinap","oxford","chronology"]
+    },
+    {
+      id:"babylon",
+      name:"Neo-Babylonian domination and exile",
+      date:"626–539 BCE",
+      region:"Judah and Babylonia",
+      politics:"Babylon replaced Assyria as the dominant regional power. Jerusalem was captured in 597 BCE and devastated in 587/586 BCE.",
+      society:"Deportation, displaced communities, disrupted agriculture and new forms of communal organization affected Judahites.",
+      religion:"The loss of Jerusalem and its temple generated theological reflection concerning judgment, identity and restoration.",
+      caution:"Not all Judahites were deported. Biblical and external records emphasize different experiences.",
+      refs:["2 Kings 24–25","Jeremiah","Ezekiel","Lamentations"],
+      sources:["oxford","oracc","bm","yaleOT"]
+    },
+    {
+      id:"persia",
+      name:"Achaemenid Persian period",
+      date:"539–332 BCE in the southern Levant",
+      region:"Yehud, Babylonia and Persian territories",
+      politics:"Cyrus captured Babylon in 539 BCE. Judah became part of the Persian imperial system.",
+      society:"Local administration, taxation, displaced populations and restoration efforts shaped community life.",
+      religion:"The Jerusalem temple was rebuilt; the biblical account places its completion in the reign of Darius I, about 516/515 BCE.",
+      caution:"Persian tolerance was administered through imperial interests. The Cyrus Cylinder does not explicitly mention Jerusalem or Judah.",
+      refs:["Ezra","Nehemiah","Esther","Haggai","Zechariah"],
+      sources:["yaleOT","bm","chronology"]
+    },
+    {
+      id:"hellenistic",
+      name:"Hellenistic and Hasmonean periods",
+      date:"332–63 BCE",
+      region:"Eastern Mediterranean and Judea",
+      politics:"Alexander's conquests were followed by successor kingdoms. Judea experienced Ptolemaic, Seleucid and Hasmonean rule.",
+      society:"Greek language and institutions interacted with local Jewish traditions in differing ways.",
+      religion:"Debates concerning temple practice, Torah observance and communal identity intensified in some settings.",
+      caution:"Hellenization was not uniform. Jewish responses ranged from selective participation to resistance.",
+      refs:["Daniel 7–12"],
+      sources:["yaleOT","dss","perseus"]
+    },
+    {
+      id:"roman",
+      name:"Roman Judea and the Second Temple",
+      date:"63 BCE–70 CE",
+      region:"Judea, Galilee, Samaria and the eastern Mediterranean",
+      politics:"Roman authority operated through client rulers, governors and local institutions.",
+      society:"Agriculture, fishing, taxation, patronage, household relationships and urban networks shaped daily life.",
+      religion:"The Jerusalem temple was central to Jewish worship. Jewish communities and movements were diverse.",
+      caution:"Not every Jewish person belonged to a named religious group. Gospel descriptions must be read within their literary and historical contexts.",
+      refs:["Matthew","Mark","Luke","John"],
+      sources:["yaleNT","dss","perseus"]
+    },
+    {
+      id:"church",
+      name:"Apostolic and early Christian communities",
+      date:"Approximately 30–100 CE; some writings may be later",
+      region:"Judea, Syria, Asia Minor, Greece and Rome",
+      politics:"Christian communities developed within the Roman imperial system and encountered differing local authorities.",
+      society:"Households, travel routes, patronage, slavery, urban associations and ethnic diversity affected assemblies.",
+      religion:"Jewish scriptural traditions, proclamation concerning Jesus and debates about Gentile inclusion shaped early Christianity.",
+      caution:"Early Christian communities were diverse. Opposition and persecution varied by location and period.",
+      refs:["Acts","Romans","Revelation"],
+      sources:["yaleNT","perseus","odyssey"]
+    },
+    {
+      id:"reception",
+      name:"Post-apostolic Christianity",
+      date:"Second–fifth centuries CE",
+      region:"Roman Empire and neighboring regions",
+      politics:"Christianity developed under changing imperial conditions, including toleration and later imperial patronage.",
+      society:"Christian communities established institutions, leadership structures and networks of textual transmission.",
+      religion:"Councils, creeds, biblical interpretation and doctrinal disputes shaped Christian traditions.",
+      caution:"Later church interpretations are reception history, not direct evidence of a biblical author's original intention.",
+      refs:["Reception history of the New Testament"],
+      sources:["ccel","advent"]
+    }
+  ];
+
+  const books = [
+    ["Genesis",50,"origins","Primeval history and ancestral traditions; absolute dates uncertain.","Israelite communities preserving traditions of origins and ancestry.","Traditionally Mosaic; authorship and compositional history debated.","Kinship, migration, inheritance, covenant and relations with surrounding peoples.","yaleOT"],
+    ["Exodus",40,"egypt","Egyptian bondage, deliverance and Sinai traditions; dating disputed.","Israelite communities receiving narratives of deliverance and covenant.","Traditionally Mosaic; received composition debated.","Labor, royal power, migration, worship and community formation.","yaleOT"],
+    ["Leviticus",27,"egypt","Sinai setting within the narrative; priestly legislation developed in a debated historical context.","Israelite worshippers, priests and covenant community.","Traditionally Mosaic; priestly composition and dating debated.","Sacrifice, purity, priesthood, holiness and ritual obligations.","yaleOT"],
+    ["Numbers",36,"egypt","Wilderness traditions between Sinai and Moab.","Israelite communities preserving wilderness and covenant traditions.","Traditionally Mosaic; composition debated.","Tribal organization, censuses, leadership and communal survival.","yaleOT"],
+    ["Deuteronomy",34,"egypt","Narratively situated in Moab before entry into Canaan.","Israel addressed through Moses' covenant speeches; later readership also significant.","Traditional Mosaic attribution; many scholars connect major compositional activity with monarchic and exilic periods.","Land, covenant law, worship and political organization.","yaleOT"],
+    ["Joshua",24,"settlement","Entry into Canaan and settlement traditions; exact chronology and historical reconstruction disputed.","Israelite communities reflecting on land and covenant identity.","Anonymous in its received form; Deuteronomistic composition commonly proposed.","Regional settlements, territorial organization and leadership.","yaleOT"],
+    ["Judges",21,"settlement","Pre-monarchic traditions of regional leaders and conflicts.","Communities reflecting on Israel's past and leadership failures.","Anonymous; associated with Deuteronomistic historical traditions.","Tribal relationships, local warfare, agriculture and social instability.","yaleOT"],
+    ["Ruth",4,"settlement","Narratively set during the period of the judges; composition date uncertain.","Israelite or Judahite readers concerned with kinship, loyalty and identity.","Anonymous; proposed dates range across monarchic and later periods.","Agriculture, gleaning, widowhood, marriage and family redemption.","yaleOT"],
+    ["1 Samuel",31,"monarchy","Transition from judgeship to kingship.","Israelite and Judahite readers reflecting on monarchy and divine election.","Anonymous compilation incorporating earlier traditions.","Kingship, warfare, prophetic authority and political legitimacy.","yaleOT"],
+    ["2 Samuel",24,"monarchy","Narratives concerning David's reign, conventionally around the tenth century BCE.","Communities preserving traditions concerning Davidic monarchy.","Anonymous; sources and editorial development debated.","Royal households, warfare, succession and Jerusalem's political role.","yaleOT"],
+    ["1 Kings",22,"divided","Solomon and the early divided monarchy through the ninth century BCE.","Israelite and Judahite communities interpreting royal history.","Anonymous; commonly associated with Deuteronomistic history.","Temple worship, international alliances, taxation and kingship.","oxford"],
+    ["2 Kings",25,"assyria","Ninth century BCE through Jerusalem's destruction and subsequent exile.","Communities interpreting the collapse of Israel and Judah.","Anonymous; major exilic editing commonly proposed.","Assyrian expansion, Babylonian conquest, royal policy and deportation.","oxford"],
+    ["1 Chronicles",29,"persia","Narrative looks back to ancestry and David from a later historical perspective.","Postexilic communities concerned with worship and collective identity.","Anonymous Chronicler; commonly placed in the Persian or early Hellenistic period.","Genealogy, temple organization and Davidic traditions.","yaleOT"],
+    ["2 Chronicles",36,"persia","Solomon through the Babylonian exile and announcement of restoration.","Postexilic Judahite communities.","Anonymous Chronicler; date and editorial development debated.","Temple worship, kingship, religious reform and national identity.","yaleOT"],
+    ["Ezra",10,"persia","Restoration under Persian rule, mainly sixth–fifth centuries BCE.","Reconstituted Judahite communities in Yehud and diaspora settings.","Contains traditions and documents associated with Ezra; final authorship uncertain.","Imperial administration, temple restoration, Torah and community boundaries.","yaleOT"],
+    ["Nehemiah",13,"persia","Jerusalem's restoration in the fifth century BCE.","Judahite communities under Persian sovereignty.","Includes first-person Nehemiah material; final editing uncertain.","Governorship, taxes, debt, wall construction and social reform.","yaleOT"],
+    ["Esther",10,"persia","Persian imperial court setting under Ahasuerus, commonly identified with Xerxes I.","Jewish communities concerned with diaspora identity and survival.","Anonymous; historical character and composition date debated.","Court politics, minority identity, royal decrees and communal observance.","yaleOT"],
+    ["Job",42,"origins","An ancestral-style setting outside Israel; no secure absolute date for the events.","Readers investigating suffering, justice and wisdom.","Anonymous; date and compositional history disputed.","Household wealth, livestock, kinship and ancient wisdom traditions.","yaleOT"],
+    ["Psalms",150,"monarchy","Multiple historical settings extending across monarchic and postexilic periods.","Worshipping communities and individual participants.","Anthology containing multiple attributed and anonymous compositions.","Temple worship, royal ideology, lament, praise and communal memory.","yaleOT"],
+    ["Proverbs",31,"monarchy","Wisdom traditions from multiple periods.","Learners, households and communities receiving ethical instruction.","Multiple collections; several associated with Solomon and other named contributors.","Education, household conduct, justice, labor and royal administration.","yaleOT"],
+    ["Ecclesiastes",12,"hellenistic","Often dated to the late Persian or Hellenistic period; exact date disputed.","Readers reflecting on labor, mortality and wisdom.","Speaker identified as Qoheleth; traditional identification with Solomon debated.","Economic activity, authority, wealth and uncertainties of human life.","yaleOT"],
+    ["Song of Solomon",8,"monarchy","Ancient Israelite love poetry; precise historical setting uncertain.","Readers of collected love poetry.","Associated with Solomon in the superscription; authorship and date debated.","Courtship, rural landscapes, gardens and social expectations.","yaleOT"],
+    ["Isaiah",66,"assyria","Eighth-century prophetic setting and material concerning exile and restoration.","Judah and Jerusalem, with later material addressing displaced and restored communities.","Associated with Isaiah son of Amoz; literary development and unity debated.","Assyrian threats, Babylonian exile, Jerusalem and restoration expectations.","oxford"],
+    ["Jeremiah",52,"babylon","Late seventh and early sixth centuries BCE.","Judahites facing political upheaval, destruction and exile.","Associated with Jeremiah; Baruch and subsequent scribal transmission are significant.","Babylonian domination, royal policy, temple controversy and displacement.","oxford"],
+    ["Lamentations",5,"babylon","After Jerusalem's destruction in 587/586 BCE.","Communities mourning Jerusalem's devastation.","Anonymous in Hebrew; traditionally associated with Jeremiah.","Urban destruction, famine, collective grief and theological reflection.","yaleOT"],
+    ["Ezekiel",48,"babylon","Early sixth-century BCE exile in Babylonia.","Judahite exiles and communities concerned with Jerusalem.","Associated with Ezekiel; editorial history debated.","Deportation, priestly identity, temple destruction and restoration.","yaleOT"],
+    ["Daniel",12,"hellenistic","Court stories set in Babylonian and Persian periods; visions closely related by many scholars to second-century BCE crises.","Jewish communities confronting imperial authority and religious pressure.","Traditional sixth-century Daniel attribution; many critical scholars date final formation to the second century BCE.","Imperial courts, Jewish identity, worship and persecution.","yaleOT"],
+    ["Hosea",14,"assyria","Eighth century BCE northern kingdom.","Israel, with references to Judah.","Associated with Hosea; collection and editorial development debated.","Political instability, international alliances and covenant criticism.","yaleOT"],
+    ["Joel",3,"persia","Historical date uncertain; postexilic dating is frequently proposed.","Judah and Jerusalem.","Associated with Joel son of Pethuel; little biographical information survives.","Agricultural catastrophe, temple worship, repentance and communal restoration.","yaleOT"],
+    ["Amos",9,"divided","Eighth century BCE, during Jeroboam II and Uzziah according to Amos 1:1.","Primarily the northern kingdom of Israel.","Associated with Amos of Tekoa; editing history debated.","Economic inequality, elite wealth, trade, worship and social justice.","yaleOT"],
+    ["Obadiah",1,"babylon","Often associated with Jerusalem's destruction in 587/586 BCE; other dates proposed.","Judahite communities reflecting on Edom and catastrophe.","Attributed to Obadiah; identity and precise date uncertain.","Regional rivalry, violence, displacement and national judgment.","yaleOT"],
+    ["Jonah",4,"assyria","Narrative concerns Nineveh and Jonah son of Amittai; composition date and genre disputed.","Readers reflecting on divine mercy and national boundaries.","Anonymous narrative about Jonah.","Assyrian associations, foreign peoples, prophetic identity and repentance.","yaleOT"],
+    ["Micah",7,"assyria","Late eighth century BCE prophetic ministry during the reigns of Jotham, Ahaz and Hezekiah according to Micah 1:1.","Judah and Israel, particularly Jerusalem and Samaria.","Associated with Micah of Moresheth; subsequent collection and editing debated.","Assyrian expansion, agricultural communities, elite exploitation, leadership failures and displacement.","oxford"],
+    ["Nahum",3,"assyria","Seventh century BCE; Nineveh fell in 612 BCE.","Judahite readers concerned with Assyrian imperial power.","Associated with Nahum the Elkoshite.","Imperial domination, warfare, urban destruction and judgment.","rinap"],
+    ["Habakkuk",3,"babylon","Probably late seventh or early sixth century BCE; exact date disputed.","Judahites confronting violence and foreign domination.","Associated with Habakkuk; literary development debated.","Babylonian expansion, injustice and questions of divine justice.","yaleOT"],
+    ["Zephaniah",3,"assyria","Reign of Josiah according to Zephaniah 1:1.","Judah and Jerusalem.","Associated with Zephaniah; later editorial activity debated.","Religious practice, political transition and regional judgment.","yaleOT"],
+    ["Haggai",2,"persia","Dated prophetic activity in 520 BCE.","Returned and local Judahite communities rebuilding the temple.","Associated with Haggai's prophetic ministry.","Persian administration, agriculture, economic hardship and temple reconstruction.","yaleOT"],
+    ["Zechariah",14,"persia","Chapters 1–8 begin in 520 BCE; later material has disputed dating.","Restoration-period Judah and subsequent readers.","Early chapters associated with Zechariah; authorship of 9–14 debated.","Temple restoration, imperial rule, priesthood and future expectations.","yaleOT"],
+    ["Malachi",4,"persia","Commonly placed in the Persian period after temple restoration.","Judahite worshippers and priests.","Name may be personal or titular; exact identity uncertain.","Priestly practice, marriage, offerings and covenant obligations.","yaleOT"],
+
+    ["Matthew",28,"roman","Jesus' ministry around the late 20s or early 30s CE; Gospel often dated approximately 70–90 CE.","Commonly understood as a community deeply engaged with Jewish Scripture; exact location uncertain.","Traditionally Matthew; internally anonymous.","Roman authority, Jewish religious traditions, synagogue life and discipleship.","yaleNT"],
+    ["Mark",16,"roman","Jesus' ministry; Gospel frequently dated around 65–75 CE.","Early Christian readers; precise location and audience debated.","Traditionally Mark; internally anonymous.","Roman imperial power, Galilean communities, temple life and suffering.","yaleNT"],
+    ["Luke",24,"roman","Jesus' ministry; Gospel frequently dated around 80–90 CE, with alternatives.","Addressed to Theophilus; wider readership anticipated.","Traditionally Luke; internally anonymous and linked with Acts.","Roman administration, Jewish worship, poverty, wealth and social boundaries.","yaleNT"],
+    ["John",21,"roman","Jesus' ministry; Gospel often dated approximately 90–100 CE, with alternatives.","Readers encouraged toward belief in Jesus; exact community debated.","Traditionally John; relationship to the beloved disciple and composition debated.","Jewish festivals, Jerusalem, religious controversy and Roman authority.","yaleNT"],
+    ["Acts",28,"church","Events from approximately 30 CE to Paul's Roman residence in the early 60s.","Theophilus and wider readers concerned with Christian origins.","Same author as Luke; composition date debated.","Travel, urban assemblies, Roman administration and Jewish-Gentile relations.","yaleNT"],
+    ["Romans",16,"church","Approximately 56–58 CE.","Christian assemblies in Rome.","Pauline authorship widely accepted.","Jewish-Gentile relations, imperial capital, household assemblies and communal unity.","yaleNT"],
+    ["1 Corinthians",16,"church","Approximately 53–55 CE.","Christian community in Corinth.","Pauline authorship widely accepted.","Urban diversity, social status, patronage, worship and community disputes.","yaleNT"],
+    ["2 Corinthians",13,"church","Approximately 55–56 CE.","Corinthian Christians and communities in Achaia.","Pauline authorship accepted; literary unity debated.","Apostolic relationships, financial collection and social expectations of leadership.","yaleNT"],
+    ["Galatians",6,"church","Late 40s or 50s CE; date depends partly on destination reconstruction.","Churches of Galatia; precise geographical identification debated.","Pauline authorship widely accepted.","Gentile inclusion, circumcision, Jewish law and communal identity.","yaleNT"],
+    ["Ephesians",6,"church","Early 60s CE if Pauline; later first-century dates commonly proposed otherwise.","Christians in Ephesus or a wider regional readership.","Attributed to Paul; authorship debated.","Household relationships, Jew-Gentile unity and Christian communal identity.","yaleNT"],
+    ["Philippians",4,"church","Approximately 50s–early 60s CE; imprisonment location debated.","Christians in Philippi.","Pauline authorship widely accepted.","Roman colonial identity, imprisonment, patronage and partnership.","yaleNT"],
+    ["Colossians",4,"church","Early 60s if Pauline; later dates proposed.","Christians in Colossae.","Attributed to Paul; authorship debated.","Regional religious practices, household relationships and Christian teaching.","yaleNT"],
+    ["1 Thessalonians",5,"church","Approximately 49–51 CE.","Christian community in Thessalonica.","Pauline authorship widely accepted.","Urban religious life, opposition and expectations concerning Christ's return.","yaleNT"],
+    ["2 Thessalonians",3,"church","Early 50s if Pauline; later dating proposed by some scholars.","Christian community in Thessalonica.","Attributed to Paul; authorship debated.","Community endurance, eschatological expectations and work.","yaleNT"],
+    ["1 Timothy",6,"church","60s CE in traditional Pauline reconstruction; late first or early second century frequently proposed otherwise.","Timothy, presented as ministering in Ephesus.","Attributed to Paul; authorship disputed.","Church leadership, teaching, household conduct and institutional organization.","yaleNT"],
+    ["2 Timothy",4,"church","Traditionally placed near Paul's death in the 60s; later dating debated.","Timothy.","Attributed to Paul; authorship disputed.","Imprisonment, teaching succession, opposition and ministry.","yaleNT"],
+    ["Titus",3,"church","60s in traditional Pauline reconstruction; later dates commonly proposed otherwise.","Titus and the communities of Crete.","Attributed to Paul; authorship disputed.","Leadership organization, ethical instruction and community reputation.","yaleNT"],
+    ["Philemon",1,"church","Approximately 50s–early 60s CE.","Philemon and the assembly associated with his household.","Pauline authorship widely accepted.","Roman slavery, household authority and interpersonal obligations.","yaleNT"],
+    ["Hebrews",13,"church","Usually placed in the latter first century; relationship to 70 CE debated.","Christians familiar with Israel's Scriptures and priestly traditions.","Anonymous; Pauline attribution not widely accepted in modern scholarship.","Jewish sacrificial traditions, communal suffering and perseverance.","yaleNT"],
+    ["James",5,"church","First-century dating debated; some scholars propose later composition.","Addressed to the twelve tribes in the dispersion.","Attributed to James; identification and authorship debated.","Poverty, wealth, communal justice and wisdom instruction.","yaleNT"],
+    ["1 Peter",5,"church","Traditionally early 60s; many scholars propose later first-century dating.","Christian communities in several provinces of Asia Minor.","Attributed to Peter; authorship debated.","Social marginalization, household relationships and community endurance.","yaleNT"],
+    ["2 Peter",3,"church","Traditional dating in the 60s; many scholars propose late first or early second century.","Christian readers concerned with teaching and future expectations.","Attributed to Peter; authorship strongly disputed.","Transmission of apostolic traditions and debates about divine judgment.","yaleNT"],
+    ["1 John",5,"church","Commonly placed around the late first or early second century.","Communities associated with Johannine traditions.","Anonymous; traditionally linked with John.","Community divisions, Christological confession and mutual obligations.","yaleNT"],
+    ["2 John",1,"church","Late first or early second century commonly proposed.","The elect lady and her children; individual or communal interpretation debated.","Author calls himself the elder.","Hospitality, itinerant teaching and communal discernment.","yaleNT"],
+    ["3 John",1,"church","Late first or early second century commonly proposed.","Gaius.","Author calls himself the elder.","Traveling Christian teachers, hospitality and local leadership conflicts.","yaleNT"],
+    ["Jude",1,"church","First-century date commonly proposed; exact date uncertain.","Christian readers facing disputed teaching.","Attributed to Jude, brother of James; precise identity debated.","Jewish literary traditions, community ethics and contested authority.","yaleNT"],
+    ["Revelation",22,"church","Frequently dated around 95 CE; an earlier date in the 60s is also proposed.","Seven churches in Roman Asia.","Author identifies himself as John; apostolic identification debated.","Imperial imagery, local religious pressures, commerce and communal endurance.","yaleNT"]
+  ].map((r,i)=>({
+    id:i,
+    name:r[0],
+    chapters:r[1],
+    period:r[2],
+    date:r[3],
+    audience:r[4],
+    authorship:r[5],
+    background:r[6],
+    source:r[7]
+  }));
+
+  const evidence = [
+    ["Merneptah Stele","Approximately 1208 BCE","Egyptian royal inscription","Genesis; Exodus; Joshua; Judges","Contains an early extrabiblical reference generally identified as Israel.","Establishes a group called Israel in the southern Levant by this period; does not establish the Exodus or conquest narrative.","bm"],
+    ["Amarna Letters","Fourteenth century BCE","Diplomatic correspondence","Joshua; Judges","Document communication between Egypt and rulers of regional cities.","Provide Late Bronze Age political context, not direct records of Joshua's campaigns.","bm"],
+    ["Code of Hammurabi","Eighteenth century BCE","Mesopotamian legal collection","Exodus 21–23","Provides comparative examples of ancient legal traditions.","Similar legal forms do not by themselves demonstrate direct literary borrowing.","oracc"],
+    ["Tel Dan Stele","Ninth century BCE","Aramaic royal inscription","2 Samuel; 1 Kings; 2 Kings","Contains an expression widely read as House of David.","Supports recognition of a Davidic dynastic designation; does not establish the full biblical account of David.","odyssey"],
+    ["Mesha Stele","Ninth century BCE","Moabite royal inscription","2 Kings 3","Describes Moabite conflict with Israel and refers to Omri.","Represents Mesha's royal perspective; differences with the biblical narrative require analysis.","odyssey"],
+    ["Kurkh Monolith","853 BCE campaign","Assyrian royal inscription","1 Kings 16–22","Names Ahab of Israel among participants in the coalition at Qarqar.","Documents Assyrian claims about the coalition, not every detail of Ahab's biblical biography.","oxford"],
+    ["Black Obelisk","Ninth century BCE","Assyrian royal monument","2 Kings 9–10","Records tribute associated with Jehu of Israel.","Royal imagery and inscriptions reflect Assyrian claims of submission.","bm"],
+    ["Tiglath-pileser III inscriptions","745–727 BCE","Assyrian royal inscriptions","2 Kings 15–16; Isaiah 7","Record expansion, tribute and political intervention in the Levant.","Provide imperial context; individual claims require comparison with other evidence.","rinap"],
+    ["Sargon II inscriptions","722–705 BCE","Assyrian royal inscriptions","2 Kings 17; Micah 1","Include claims concerning Samaria and deportation.","The sequence and attribution of Samaria's conquest between Shalmaneser V and Sargon II require careful reconstruction.","rinap"],
+    ["Sennacherib annals","701 BCE campaign","Assyrian royal inscriptions","2 Kings 18–19; Isaiah 36–37; Micah 1","Describe military action against Judah and pressure on Hezekiah in Jerusalem.","Do not claim the capture of Jerusalem. Tribute details and narrative emphasis differ from biblical accounts.","rinap"],
+    ["Lachish reliefs","Early seventh century BCE","Assyrian palace reliefs","2 Kings 18:14; Micah 1:13","Depict Sennacherib's conquest of Lachish during his Judah campaign.","Represent curated royal imagery, not a neutral visual record of every event.","bm"],
+    ["Siloam Inscription","Late eighth century BCE commonly proposed","Hebrew inscription","2 Kings 20:20","Describes workers meeting during tunnel excavation.","The inscription does not name Hezekiah; association with his reign depends on broader evidence.","odyssey"],
+    ["Ketef Hinnom scrolls","Late seventh or early sixth century BCE commonly proposed","Silver amulets","Numbers 6:24–26","Preserve wording closely related to the priestly blessing.","Do not establish the date of the entire Book of Numbers.","odyssey"],
+    ["Babylonian Chronicle BM 21946","Records events including 597 BCE","Cuneiform chronicle","2 Kings 24; Jeremiah 52","Records Babylonian capture of Jerusalem and installation of another king.","Supports the 597 BCE historical setting; the surviving tablet does not describe the later destruction of 587/586 BCE.","oxford"],
+    ["Jehoiachin ration tablets","Sixth century BCE","Administrative tablets","2 Kings 25:27–30","Refer to Jehoiachin and members of his household receiving provisions in Babylonia.","Provide evidence of his presence in exile, not every detail of his later release.","oxford"],
+    ["Al-Yahudu tablets","Sixth–fifth centuries BCE","Legal and administrative documents","Jeremiah 29; Ezekiel","Document aspects of Judahite life in Babylonia.","Represent particular communities and transactions, not all exiles.","oxford"],
+    ["Cyrus Cylinder","539 BCE or shortly afterward","Persian royal inscription","Ezra 1; Isaiah 45","Describes Cyrus' Babylonian conquest and restoration of religious institutions.","Does not explicitly mention Jerusalem, Judah or the decree recorded in Ezra.","bm"],
+    ["Elephantine papyri","Mainly fifth century BCE","Aramaic documentary texts","Ezra; Nehemiah","Provide evidence concerning a Jewish community in Persian-period Egypt.","Their religious practices cannot be assumed to represent all Jewish communities.","odyssey"],
+    ["Dead Sea Scrolls","Approximately third century BCE–first century CE","Ancient Jewish manuscripts","Old Testament; Second Temple Judaism","Document biblical textual transmission and varied Jewish writings.","Manuscript dates are not necessarily the original composition dates of their works.","dss"],
+    ["Pontius Pilate inscription","26–36 CE administrative setting","Latin inscription","Matthew 27; Mark 15; Luke 23; John 19","Names Pontius Pilate and identifies his prefectural office.","Confirms Pilate's historical office; does not independently document Jesus' trial.","odyssey"],
+    ["Gallio inscription","Approximately 52 CE","Imperial inscription","Acts 18:12–17","Provides chronological evidence concerning Gallio's proconsulship.","Helps establish Paul's Corinthian chronology without verifying every narrative detail.","yaleNT"],
+    ["Josephus — Antiquities","93/94 CE","Historical literary work","Gospels; Acts","Provides information concerning Jewish history, rulers and Roman administration.","Josephus wrote retrospectively. The textual history of some passages concerning Jesus is disputed.","perseus"],
+    ["Josephus — Jewish War","Later first century CE","Historical literary work","Matthew 24; Luke 21","Describes the Jewish revolt and destruction of Jerusalem.","Josephus' position and apologetic purposes must be considered.","perseus"],
+    ["Tacitus — Annals 15.44","Early second century CE","Roman historical literature","Gospels; early Christianity","Refers to Christus, Pilate and Christians at Rome.","A later Roman literary witness, not a contemporary transcript of the crucifixion.","perseus"],
+    ["Pliny — Letters 10.96–97","Approximately 112 CE","Roman administrative correspondence","Early Christian reception history","Documents a governor's questions about Christians and imperial responses.","Applies to a specific provincial administration and later period than most New Testament events.","perseus"],
+    ["Didache","Late first or early second century commonly proposed","Early Christian instructional writing","Matthew; early church history","Documents teachings concerning ethics, baptism, worship and community practice.","Does not establish identical practice throughout early Christianity.","advent"],
+    ["1 Clement","Late first century commonly proposed","Early Christian letter","1 Corinthians; reception history","Documents later relations between Roman and Corinthian Christian communities.","Represents a later episode, not the original circumstances of Paul's letters.","advent"]
+  ];
+
+  const studies = [
+    {
+      book:"Genesis",chapter:1,
+      title:"Creation traditions and the ancient Near East",
+      date:"Composition date debated",
+      setting:"Genesis opens with an account of cosmic creation rather than an independently datable historical event.",
+      politics:"Ancient Mesopotamian and Egyptian societies produced cosmological traditions associated with different religious and political institutions.",
+      society:"Agricultural cycles, celestial observation and ancient understandings of the inhabited world provide comparative background.",
+      religion:"Genesis presents creation as the work of God. Comparison with other ancient accounts can illuminate distinctive theological claims and shared cultural concepts.",
+      evidence:["Code of Hammurabi"],
+      points:[
+        "Ancient Near Eastern creation literature supplies comparative cultural context.",
+        "The Babylonian Enuma Elish is relevant for comparative cosmological research.",
+        "Comparisons should identify specific similarities and differences rather than assuming dependence."
+      ],
+      caution:"Comparative literature does not provide an absolute date for creation or establish the historical mechanism described.",
+      sources:["yaleOT","oracc"]
+    },
+    {
+      book:"Exodus",chapter:1,
+      title:"Egyptian power, labor and Israelite origins",
+      date:"Historical chronology disputed",
+      setting:"The narrative describes Israelites living under an Egyptian ruler who subjects them to forced labor.",
+      politics:"Egyptian royal administration mobilized labor and agricultural resources.",
+      society:"Migration between Egypt and the Levant is documented across multiple periods.",
+      religion:"Egyptian kingship and religious institutions formed an important part of state ideology.",
+      evidence:["Merneptah Stele","Amarna Letters"],
+      points:[
+        "The names Pithom and Rameses are important for historical discussion.",
+        "Egyptian evidence supplies context for labor systems and migration.",
+        "Merneptah's inscription places a group called Israel in the Levant by approximately 1208 BCE."
+      ],
+      caution:"Neither the precise identity of the Pharaoh nor the date and scale of the Exodus are independently established.",
+      sources:["yaleOT","bm","met"]
+    },
+    {
+      book:"Joshua",chapter:6,
+      title:"Jericho and the conquest traditions",
+      date:"Late Bronze–Early Iron Age reconstruction disputed",
+      setting:"Joshua 6 narrates the capture of Jericho.",
+      politics:"The southern Levant contained settlements and political communities of differing size and organization.",
+      society:"Fortification, agriculture and settlement continuity are major archaeological questions.",
+      religion:"The narrative emphasizes obedience, divine action and the city's dedication.",
+      evidence:[],
+      points:[
+        "Tell es-Sultan is widely identified with ancient Jericho.",
+        "The site's occupation and destruction layers have been extensively investigated.",
+        "Relevant destruction dates and their relationship to Joshua remain disputed."
+      ],
+      caution:"The existence of Jericho does not independently establish the precise conquest sequence described in Joshua.",
+      sources:["yaleOT","odyssey"]
+    },
+    {
+      book:"2 Samuel",chapter:7,
+      title:"Davidic kingship and dynastic ideology",
+      date:"Narratively situated in the early monarchy",
+      setting:"The narrative relates David's plans concerning a sanctuary and a divine promise concerning his dynasty.",
+      politics:"Ancient Near Eastern rulers frequently connected kingship, divine favor and temple patronage.",
+      society:"Dynastic succession and royal household continuity were important political concerns.",
+      religion:"The chapter establishes a relationship between the Davidic dynasty, divine promise and future sanctuary.",
+      evidence:["Tel Dan Stele"],
+      points:[
+        "The expression House of David in the Tel Dan inscription is important external dynastic evidence.",
+        "Temple construction was a major expression of royal patronage.",
+        "The promise's theological interpretation is distinct from archaeological evidence."
+      ],
+      caution:"The Tel Dan inscription is later than David's conventional lifetime and does not establish the wording of the covenant.",
+      sources:["yaleOT","odyssey"]
+    },
+    {
+      book:"1 Kings",chapter:18,
+      title:"Israel, Ahab and competing religious practices",
+      date:"Ninth century BCE narrative setting",
+      setting:"The chapter presents conflict between Elijah, Ahab and prophets associated with Baal.",
+      politics:"Israel's Omride rulers participated in regional diplomacy and military coalitions.",
+      society:"Rainfall and agricultural productivity were central concerns in the agrarian economy.",
+      religion:"Baal was associated with storm imagery and fertility in wider Northwest Semitic religious traditions.",
+      evidence:["Kurkh Monolith","Mesha Stele"],
+      points:[
+        "Assyrian inscriptions supply external evidence concerning Ahab's reign.",
+        "The narrative's drought and rain imagery is meaningful within regional agricultural conditions.",
+        "The contest presents a theological polemic against rival worship."
+      ],
+      caution:"External evidence for Ahab does not independently confirm the Mount Carmel contest.",
+      sources:["oxford","yaleOT"]
+    },
+    {
+      book:"2 Kings",chapter:17,
+      title:"Samaria's fall and Assyrian provincial rule",
+      date:"Approximately 722–720 BCE",
+      setting:"The northern kingdom fell during Assyrian expansion.",
+      politics:"Assyria annexed conquered territories, appointed administrators and imposed imperial obligations.",
+      society:"Deportation and resettlement altered the population and administrative landscape.",
+      religion:"The biblical writer interprets Israel's political catastrophe through covenant disobedience.",
+      evidence:["Sargon II inscriptions"],
+      points:[
+        "The last northern king was Hoshea.",
+        "Shalmaneser V and Sargon II are associated with the conquest and its aftermath.",
+        "Assyrian deportation policy is widely documented."
+      ],
+      caution:"The exact conquest sequence and population changes cannot be reconstructed from a single royal account.",
+      sources:["rinap","oxford"]
+    },
+    {
+      book:"2 Kings",chapter:18,
+      title:"Hezekiah and Sennacherib",
+      date:"701 BCE campaign",
+      setting:"Judah faced an Assyrian military campaign during Hezekiah's reign.",
+      politics:"Sennacherib sought to restore imperial control over territories involved in rebellion.",
+      society:"Military pressure, tribute and destruction affected Judahite towns.",
+      religion:"The biblical narrative places Jerusalem's fate within an argument concerning trust in God.",
+      evidence:["Sennacherib annals","Lachish reliefs","Siloam Inscription"],
+      points:[
+        "Assyrian records name Hezekiah.",
+        "The conquest of Lachish is documented through royal inscriptions, imagery and archaeology.",
+        "Sennacherib's annals do not claim Jerusalem's capture."
+      ],
+      caution:"Assyrian and biblical tribute figures and narrative purposes differ; neither account should be treated as an unfiltered transcript.",
+      sources:["rinap","oxford","bm"]
+    },
+    {
+      book:"2 Kings",chapter:25,
+      title:"Jerusalem's destruction and Babylonian exile",
+      date:"587/586 BCE",
+      setting:"The chapter describes the collapse of Judah's monarchy and destruction of Jerusalem.",
+      politics:"Babylonian domination followed Judahite resistance.",
+      society:"Executions, population displacement and political disruption transformed Judahite life.",
+      religion:"Temple destruction posed major challenges for Judahite worship and identity.",
+      evidence:["Babylonian Chronicle BM 21946","Jehoiachin ration tablets","Al-Yahudu tablets"],
+      points:[
+        "The earlier conquest of 597 BCE is independently documented by the Babylonian Chronicle.",
+        "Administrative texts document Jehoiachin in Babylonia.",
+        "The Al-Yahudu documents illuminate later Judahite life in exile."
+      ],
+      caution:"The 597 BCE chronicle is not direct documentation of every event in the later destruction.",
+      sources:["oxford","oracc"]
+    },
+    {
+      book:"Ezra",chapter:1,
+      title:"Cyrus and restoration under Persia",
+      date:"After 539 BCE",
+      setting:"The biblical narrative describes authorization for restoration of the Jerusalem temple.",
+      politics:"Cyrus established Persian control over Babylon and its territories.",
+      society:"Imperial transitions created opportunities for community restoration and migration.",
+      religion:"Persian rulers supported selected local religious institutions within their imperial administration.",
+      evidence:["Cyrus Cylinder"],
+      points:[
+        "Babylon fell to Cyrus in 539 BCE.",
+        "The Cyrus Cylinder expresses royal restoration claims.",
+        "Ezra presents Jerusalem's restoration within this imperial setting."
+      ],
+      caution:"The Cyrus Cylinder does not contain Ezra's Jerusalem decree.",
+      sources:["yaleOT","bm","chronology"]
+    },
+    {
+      book:"Nehemiah",chapter:5,
+      title:"Debt and social conditions in Persian Yehud",
+      date:"Fifth century BCE setting",
+      setting:"The chapter describes complaints over debt, property and household hardship.",
+      politics:"Yehud operated within Persian provincial administration.",
+      society:"Agrarian households faced taxation, borrowing and unequal access to resources.",
+      religion:"Nehemiah frames economic reform through communal responsibility and reverence for God.",
+      evidence:["Elephantine papyri","Al-Yahudu tablets"],
+      points:[
+        "The chapter connects economic pressure with land and household obligations.",
+        "Persian-period documents provide comparative examples of debt and administration.",
+        "The text distinguishes the governor's expected privileges from his reported conduct."
+      ],
+      caution:"Documents from Babylonia and Egypt provide comparative context, not direct records of Nehemiah's specific reforms.",
+      sources:["yaleOT","oxford"]
+    },
+    {
+      book:"Isaiah",chapter:7,
+      title:"The Syro-Ephraimite crisis",
+      date:"Approximately 734–732 BCE",
+      setting:"Judah faced pressure from Aram-Damascus and Israel during Ahaz's reign.",
+      politics:"Regional rulers operated under the growing influence of Tiglath-pileser III.",
+      society:"Conflict threatened political stability and population security.",
+      religion:"Isaiah's message addresses royal decisions, divine assurance and trust.",
+      evidence:["Tiglath-pileser III inscriptions"],
+      points:[
+        "Rezin of Damascus and Pekah of Israel appear in the biblical crisis narrative.",
+        "Ahaz sought Assyrian assistance according to 2 Kings 16.",
+        "Assyrian intervention transformed the political landscape of the region."
+      ],
+      caution:"Historical reconstruction of the crisis must be distinguished from later theological interpretations of Isaiah 7:14.",
+      sources:["rinap","oxford","yaleOT"]
+    },
+    {
+      book:"Micah",chapter:1,
+      title:"Samaria, Jerusalem and the Assyrian crisis",
+      date:"Late eighth century BCE prophetic setting",
+      setting:"Micah 1:1 identifies Micah of Moresheth and situates his prophetic activity during the reigns of Jotham, Ahaz and Hezekiah. Samaria and Jerusalem are the principal cities named in the superscription.",
+      politics:"The kingdoms of Israel and Judah existed under increasing Assyrian influence. Israel faced annexation, while Judah experienced tribute obligations and military pressure.",
+      society:"Agricultural communities in the Judahite foothills faced the consequences of elite economic power, warfare, displacement and threatened destruction. Micah 2–3 further develops criticism of land seizure and leadership failures.",
+      religion:"Micah interprets national catastrophe through covenant wrongdoing and divine judgment. His accusations must be distinguished from independent descriptions of Assyrian military policy.",
+      evidence:["Tiglath-pileser III inscriptions","Sargon II inscriptions","Sennacherib annals","Lachish reliefs"],
+      points:[
+        "745–727 BCE: reign of Tiglath-pileser III and major Assyrian expansion.",
+        "Approximately 734–732 BCE: Syro-Ephraimite crisis.",
+        "Approximately 722–720 BCE: Samaria's conquest and consolidation under Assyrian rule.",
+        "701 BCE: Sennacherib campaigns against Judah.",
+        "Micah 1:2–4 presents divine judgment through cosmic imagery.",
+        "Micah 1:5–7 identifies Samaria and Jerusalem within the prophetic accusation.",
+        "Micah 1:8–9 describes lament and the threat reaching Judah and Jerusalem.",
+        "Micah 1:10–15 names towns connected with the Judahite landscape and employs Hebrew wordplay.",
+        "Micah 1:13 specifically addresses Lachish, a historically important fortified city.",
+        "Micah 1:16 concludes with mourning and exile imagery."
+      ],
+      caution:"Micah's individual oracles cannot all be assigned securely to a specific year. A relationship between Micah 1:10–16 and Sennacherib's campaign is plausible and frequently discussed, but the passage is not an independently verified military itinerary.",
+      sources:["rinap","oxford","chronology","yaleOT"],
+      extra:[
+        ["Yale Lecture 18 — Micah and other prophets",
+        "https://oyc.yale.edu/religious-studies/rlst-145/lecture-18"],
+        ["2 Kings 16–19 — Related biblical narratives",
+        "https://www.biblegateway.com/passage/?search=2%20Kings%2016-19&version=KJV"]
+      ]
+    },
+    {
+      book:"Micah",chapter:2,
+      title:"Land ownership and social injustice",
+      date:"Late eighth century BCE setting",
+      setting:"The chapter condemns those who plan wrongdoing and seize fields and houses.",
+      politics:"Royal administration and wealthy elites exercised substantial influence over land and resources.",
+      society:"Land was fundamental to household production, inheritance and economic security.",
+      religion:"The prophet treats exploitation as a violation of covenant responsibility.",
+      evidence:[],
+      points:[
+        "Micah 2:1–2 directly identifies seizure of property.",
+        "Agrarian inequality is also criticized in Amos and Isaiah.",
+        "The restoration language later in the chapter stands alongside judgment."
+      ],
+      caution:"The text does not identify every accused landowner or provide an administrative record of specific transactions.",
+      sources:["yaleOT","odyssey"]
+    },
+    {
+      book:"Micah",chapter:3,
+      title:"Political and religious leadership",
+      date:"Late eighth century BCE setting",
+      setting:"Micah addresses rulers, prophets and priests.",
+      politics:"Leadership in Judah involved judicial, administrative and royal responsibilities.",
+      society:"Access to justice and economic resources could be affected by elite power.",
+      religion:"The chapter condemns religious claims used to justify wrongdoing.",
+      evidence:[],
+      points:[
+        "Micah 3 criticizes rulers for corrupt judgment.",
+        "Prophetic and priestly conduct is also challenged.",
+        "Jeremiah 26:18 later quotes Micah 3:12."
+      ],
+      caution:"Jeremiah's citation documents biblical reception of Micah; it is not an independent Assyrian record.",
+      sources:["yaleOT","odyssey"]
+    },
+    {
+      book:"Daniel",chapter:7,
+      title:"Empires and apocalyptic expectation",
+      date:"Vision framed in Belshazzar's reign; final composition debated",
+      setting:"The chapter presents a symbolic vision concerning successive powers and divine judgment.",
+      politics:"Jewish communities experienced successive Babylonian, Persian and Hellenistic imperial systems.",
+      society:"Imperial domination raised questions about identity, survival and communal loyalty.",
+      religion:"Apocalyptic imagery expresses expectation of divine intervention.",
+      evidence:["Dead Sea Scrolls"],
+      points:[
+        "Belshazzar is independently known from Babylonian records.",
+        "Many scholars relate Daniel's final form to the crisis under Antiochus IV.",
+        "Traditional interpretations propose differing identifications of the four kingdoms."
+      ],
+      caution:"The identification of every symbolic kingdom and the date of composition remain interpretive questions.",
+      sources:["yaleOT","oracc","dss"]
+    },
+    {
+      book:"Matthew",chapter:2,
+      title:"Herodian kingship and infancy traditions",
+      date:"Narrative setting near the end of Herod's reign",
+      setting:"Matthew situates Jesus' birth during the reign of Herod the Great.",
+      politics:"Herod ruled as a Roman-supported client king.",
+      society:"Royal patronage, succession disputes and regional movement shaped the political environment.",
+      religion:"Matthew connects infancy traditions with Jewish Scripture.",
+      evidence:["Josephus — Antiquities"],
+      points:[
+        "Herod's reign is extensively documented by Josephus.",
+        "His death is conventionally dated to 4 BCE, although alternative dates exist.",
+        "Matthew's infancy account contains explicit scriptural interpretations."
+      ],
+      caution:"The massacre described in Matthew 2 has no surviving independent contemporary attestation.",
+      sources:["yaleNT","perseus"]
+    },
+    {
+      book:"Luke",chapter:2,
+      title:"Roman administration and the census question",
+      date:"Birth chronology disputed",
+      setting:"Luke connects the birth narrative with an imperial registration and Quirinius.",
+      politics:"Roman taxation and censuses operated through differing administrative arrangements.",
+      society:"Registration practices affected households and provincial populations.",
+      religion:"The narrative situates Jesus within Jewish observance and messianic expectation.",
+      evidence:["Josephus — Antiquities"],
+      points:[
+        "Josephus associates Quirinius' census with 6 CE.",
+        "Herod the Great's conventional death date is 4 BCE.",
+        "These dates create a recognized chronological question when comparing Matthew and Luke."
+      ],
+      caution:"Proposed harmonizations and alternative interpretations remain debated; no reconstruction should be presented as conclusively established.",
+      sources:["yaleNT","perseus"]
+    },
+    {
+      book:"John",chapter:19,
+      title:"Roman authority and the crucifixion",
+      date:"Commonly dated around 30 or 33 CE",
+      setting:"John narrates Jesus' trial and crucifixion under Pontius Pilate.",
+      politics:"Judea was governed through Roman prefectural authority.",
+      society:"Public punishment, political accusation and imperial authority shaped the setting.",
+      religion:"Passover and scriptural interpretation are important to the Gospel's presentation.",
+      evidence:["Pontius Pilate inscription","Tacitus — Annals 15.44","Josephus — Antiquities"],
+      points:[
+        "Pilate's prefecture is independently documented.",
+        "Crucifixion was a Roman form of execution.",
+        "Later non-Christian literary witnesses provide evidence relevant to Jesus' execution."
+      ],
+      caution:"The external sources do not independently establish every dialogue or theological claim in John's narrative.",
+      sources:["yaleNT","perseus","odyssey"]
+    },
+    {
+      book:"Acts",chapter:18,
+      title:"Paul, Corinth and Gallio",
+      date:"Approximately 50–52 CE",
+      setting:"Acts describes Paul's activity in Corinth and an appearance before Gallio.",
+      politics:"Corinth was a major city within the Roman province of Achaia.",
+      society:"Trade, migration, households and religious diversity shaped urban life.",
+      religion:"The narrative describes Christian proclamation within and beyond Jewish communal settings.",
+      evidence:["Gallio inscription"],
+      points:[
+        "The Delphi inscription provides evidence concerning Gallio's proconsulship.",
+        "Gallio supplies an important chronological anchor for Paul's ministry.",
+        "Acts and Paul's letters offer different kinds of evidence about the Corinthian community."
+      ],
+      caution:"The inscription does not independently document Paul's hearing before Gallio.",
+      sources:["yaleNT","perseus"]
+    },
+    {
+      book:"Romans",chapter:13,
+      title:"Christian communities and Roman authority",
+      date:"Approximately 56–58 CE",
+      setting:"Paul addresses Christian assemblies in the imperial capital.",
+      politics:"The letter was probably written during Nero's early reign.",
+      society:"Taxation, social hierarchy and minority communal identity affected readers.",
+      religion:"Paul relates civic conduct to theological and ethical obligations.",
+      evidence:["Tacitus — Annals 15.44"],
+      points:[
+        "Romans predates the persecution associated with Rome's fire in 64 CE.",
+        "Political conditions varied across periods of Roman administration.",
+        "The chapter should be read within Paul's broader ethical discussion in Romans 12–15."
+      ],
+      caution:"Later persecution should not automatically be projected into the letter's original setting.",
+      sources:["yaleNT","perseus"]
+    },
+    {
+      book:"Philemon",chapter:1,
+      title:"Slavery, households and reconciliation",
+      date:"Approximately 50s–early 60s CE",
+      setting:"Paul appeals concerning Onesimus within a relationship involving Philemon.",
+      politics:"Roman law recognized slavery and household authority.",
+      society:"Enslaved people experienced varied duties but remained subject to profound legal and social inequality.",
+      religion:"Paul frames his appeal through Christian kinship and mutual obligation.",
+      evidence:[],
+      points:[
+        "The letter identifies Onesimus in relation to slavery.",
+        "The circumstances of his separation from Philemon remain debated.",
+        "Paul's appeal operates within established household relationships."
+      ],
+      caution:"The letter does not explicitly record the final outcome or establish that Onesimus was legally freed.",
+      sources:["yaleNT","perseus"]
+    },
+    {
+      book:"Revelation",chapter:2,
+      title:"Christian communities in Roman Asia",
+      date:"Late first century CE commonly proposed",
+      setting:"Messages address Ephesus, Smyrna, Pergamum and Thyatira.",
+      politics:"The cities belonged to the Roman provincial system.",
+      society:"Commerce, associations, civic status and local religious obligations shaped community life.",
+      religion:"The messages address faithful witness, disputed teachings and religious compromise.",
+      evidence:["Pliny — Letters 10.96–97"],
+      points:[
+        "Imperial cult practices formed part of civic religion in Roman Asia.",
+        "The named cities had differing local conditions.",
+        "Pliny provides later comparative evidence for Roman administrative encounters with Christians."
+      ],
+      caution:"Pliny wrote later and in a different province. Evidence does not establish a uniform empire-wide persecution under Domitian.",
+      sources:["yaleNT","perseus"]
+    }
+  ];
+
+  const reception = [
+    ["Approximately 95–100 CE","1 Clement","Later relations between Christians at Rome and Corinth.","advent"],
+    ["Late first or early second century","Didache","Early Christian ethics, worship and community instructions.","advent"],
+    ["Early second century","Ignatius of Antioch","Letters concerning church organization, unity and Christian identity.","advent"],
+    ["Mid-second century","Justin Martyr","Christian apologetic engagement with Greco-Roman society.","advent"],
+    ["Approximately 180 CE","Irenaeus","Defends teachings concerning creation, Christ and apostolic tradition.","advent"],
+    ["Early third century","Origen","Biblical interpretation, textual scholarship and theology.","ccel"],
+    ["313 CE","Imperial toleration associated with Milan","Constantine and Licinius extended religious toleration; Christianity was not yet made the sole imperial religion.","ccel"],
+    ["325 CE","Council of Nicaea","Addressed major disputes concerning the relationship of the Son to the Father.","ccel"],
+    ["367 CE","Athanasius' Festal Letter 39","Contains the earliest surviving list matching the present 27-book New Testament.","advent"],
+    ["381 CE","Council of Constantinople","Important development in fourth-century Trinitarian controversy.","ccel"],
+    ["451 CE","Council of Chalcedon","Issued a major formulation concerning Christ's divinity and humanity.","ccel"]
+  ];
+
+  const root = document.createElement("div");
+
+  root.className = "dbhc";
+
+  workspace.replaceChildren(root);
+
+  root.innerHTML = `
+    <style>
+      .dbhc{
+        color:#f1efe7;
+        font-size:15px;
+        line-height:1.75;
+      }
+      .dbhc *{
+        box-sizing:border-box;
+      }
+      .dbhc h2,.dbhc h3,.dbhc h4{
+        color:#e0c38a;
+        margin-top:0;
+      }
+      .dbhc .hcHero{
+        padding:30px;
+        border:1px solid #806944;
+        border-radius:18px;
+        background:
+          radial-gradient(
+            ellipse at top right,
+            #9d794b55,
+            transparent 65%
+          ),
+          linear-gradient(
+            135deg,#2e291f,#151613
+          );
+      }
+      .dbhc .hcHero h2{
+        font:clamp(32px,6vw,54px)
+          Georgia,serif;
+        margin:10px 0;
+      }
+      .dbhc .hcEyebrow{
+        color:#c9aa70;
+        font-size:11px;
+        text-transform:uppercase;
+        letter-spacing:3px;
+      }
+      .dbhc .hcPanel{
+        background:#191a17;
+        border:1px solid #34352e;
+        border-radius:14px;
+        padding:20px;
+        margin-top:16px;
+      }
+      .dbhc .hcGrid{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,
+          minmax(min(245px,100%),1fr));
+        gap:12px;
+        margin:15px 0;
+      }
+      .dbhc .hcStats{
+        display:grid;
+        grid-template-columns:
+          repeat(auto-fit,minmax(125px,1fr));
+        gap:10px;
+        margin-top:18px;
+      }
+      .dbhc .hcStat,.dbhc .hcCard{
+        background:#20211d;
+        border:1px solid #514633;
+        border-radius:12px;
+        padding:16px;
+        min-width:0;
+        overflow-wrap:anywhere;
+      }
+      .dbhc .hcStat strong{
+        display:block;
+        font-size:28px;
+        color:#e0c38a;
+      }
+      .dbhc .hcActions{
+        display:flex;
+        flex-wrap:wrap;
+        gap:9px;
+        align-items:center;
+        margin:12px 0;
+      }
+      .dbhc button,
+      .dbhc input,
+      .dbhc select,
+      .dbhc textarea{
+        font:inherit;
+        background:#28271f;
+        color:#f1efe7;
+        border:1px solid #5b503a;
+        border-radius:8px;
+        padding:10px 13px;
+      }
+      .dbhc button{
+        cursor:pointer;
+      }
+      .dbhc button:hover,
+      .dbhc button:focus-visible{
+        background:#443926;
+        border-color:#e0c38a;
+      }
+      .dbhc button:disabled{
+        opacity:.4;
+        cursor:default;
+      }
+      .dbhc input,
+      .dbhc select,
+      .dbhc textarea{
+        width:100%;
+      }
+      .dbhc textarea{
+        min-height:220px;
+        resize:vertical;
+      }
+      .dbhc .hcActive{
+        background:#51442d;
+        border-color:#d5b77a;
+      }
+      .dbhc .hcTag{
+        display:inline-block;
+        background:#30291f;
+        color:#e0c38a;
+        border:1px solid #68583a;
+        border-radius:20px;
+        padding:4px 10px;
+        font-size:12px;
+        margin:3px;
+      }
+      .dbhc .hcMuted{
+        color:#aaa99e;
+      }
+      .dbhc .hcWarning{
+        background:#332b20;
+        border-left:3px solid #c9aa70;
+        border-radius:6px;
+        padding:12px;
+        margin:12px 0;
+      }
+      .dbhc .hcEvidence{
+        background:#232820;
+        border-left:3px solid #8a977c;
+        padding:12px;
+        border-radius:6px;
+        margin:12px 0;
+      }
+      .dbhc .hcEvent{
+        padding:15px 16px;
+        margin:9px 0;
+        background:#25241e;
+        border-left:2px solid #c9aa70;
+        border-radius:0 8px 8px 0;
+      }
+      .dbhc .hcEvent small{
+        display:block;
+        color:#c9aa70;
+      }
+      .dbhc .hcVerse{
+        padding:10px 0;
+        border-bottom:1px solid #34352e;
+        font:17px/1.85 Georgia,serif;
+      }
+      .dbhc .hcVerse strong{
+        color:#c9aa70;
+        margin-right:10px;
+        font-size:12px;
+      }
+      .dbhc .hcEntry{
+        border-bottom:1px solid #34352e;
+        padding:15px 0;
+      }
+      .dbhc a{
+        color:#e0c38a;
+        overflow-wrap:anywhere;
+      }
+      .dbhc label{
+        display:block;
+        color:#c9aa70;
+        font-size:12px;
+        margin-bottom:5px;
+      }
+      .dbhc details summary{
+        cursor:pointer;
+        color:#e0c38a;
+        padding:8px 0;
+      }
+      @media(max-width:650px){
+        .dbhc .hcHero{
+          padding:20px 16px;
+        }
+        .dbhc .hcPanel{
+          padding:13px;
+        }
+        .dbhc .hcGrid{
+          grid-template-columns:1fr;
+        }
+      }
+    </style>
+
+    <section class="hcHero">
+
+      <div class="hcEyebrow">
+        DesertBible • Historical Research
+      </div>
+
+      <h2>Historical Context</h2>
+
+      <p>
+        Explore the civilizations, political
+        environments, historical circumstances
+        and surviving evidence behind Scripture.
+      </p>
+
+      <div class="hcStats">
+
+        <div class="hcStat">
+          <strong id="hcBooks"></strong>
+          Biblical books
+        </div>
+
+        <div class="hcStat">
+          <strong id="hcPeriods"></strong>
+          Historical periods
+        </div>
+
+        <div class="hcStat">
+          <strong id="hcEvidence"></strong>
+          Evidence records
+        </div>
+
+        <div class="hcStat">
+          <strong id="hcStudies"></strong>
+          Detailed historical studies
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="hcPanel">
+
+      <div class="hcActions">
+
+        <button data-hc-tab="passage">
+          Passage context
+        </button>
+
+        <button data-hc-tab="books">
+          Book backgrounds
+        </button>
+
+        <button data-hc-tab="periods">
+          Historical periods
+        </button>
+
+        <button data-hc-tab="evidence">
+          Historical evidence
+        </button>
+
+        <button data-hc-tab="studies">
+          Detailed studies
+        </button>
+
+        <button data-hc-tab="reception">
+          Church history
+        </button>
+
+        <button data-hc-tab="sources">
+          Research sources
+        </button>
+
+        <button data-hc-tab="saved">
+          Saved research
+        </button>
+
+        <button data-hc-tab="notes">
+          Research notebook
+        </button>
+
+      </div>
+
+      <div id="hcOutput"></div>
+
+    </section>
+
+    <section class="hcPanel">
+
+      <h3>Historical Research Standards</h3>
+
+      <div class="hcEvidence">
+        External attestation: historical
+        evidence that independently supports
+        a specific person, event, institution
+        or circumstance.
+      </div>
+
+      <div class="hcWarning">
+        Contextual evidence: information that
+        illuminates a historical environment
+        without independently establishing
+        every detail of a biblical narrative.
+      </div>
+
+      <p>
+        Biblical testimony, archaeological
+        discoveries, ancient inscriptions,
+        scholarly reconstructions and
+        theological interpretations must be
+        evaluated according to their
+        individual evidentiary limits.
+      </p>
+
+      <p class="hcMuted">
+        Historical summaries are DesertBible
+        editorial research. Dates may be
+        approximate. Research sources include
+        institutions, scholarly publications
+        and ancient-text collections.
+      </p>
+
+      <button id="hcClose">
+        Close Historical Context
+      </button>
+
+    </section>
+  `;
+
+  const $ = id => root.querySelector("#"+id);
+
+  const output = $("hcOutput");
+
+  const storageKey =
+    "DesertBible.historicalContextResearch.v1";
+
+  let store = {
+    saved:[],
+    notes:{}
+  };
+
+  try{
+    const data = JSON.parse(
+      localStorage.getItem(storageKey)||"{}"
+    );
+
+    store.saved = Array.isArray(data.saved)
+      ? data.saved : [];
+
+    store.notes =
+      data.notes &&
+      typeof data.notes==="object" &&
+      !Array.isArray(data.notes)
+      ? data.notes : {};
+
+  }catch(error){
+    console.warn(error);
+  }
+
+  let tab = "passage";
+
+  let bookIndex = books.findIndex(
+    book=>book.name==="Micah"
+  );
+
+  let chapter = 1;
+
+  let translation = "web";
+
+  let noteReference = "";
+
+  let requestId = 0;
+
+  const cache = new Map();
+
+  function el(tag,text="",cls=""){
+    const node=document.createElement(tag);
+    node.textContent=text;
+
+    if(cls){
+      node.className=cls;
+    }
+
+    return node;
+  }
+
+  function btn(text,action){
+    const button=el("button",text);
+
+    button.type="button";
+
+    button.addEventListener(
+      "click",action
+    );
+
+    return button;
+  }
+
+  function link(text,url){
+    const a=el("a",text);
+
+    a.href=url;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+
+    return a;
+  }
+
+  function opt(value,text){
+    const node=el("option",text);
+    node.value=value;
+    return node;
+  }
+
+  function field(parent,title,text){
+    parent.append(
+      el("h4",title),
+      el("p",text)
+    );
+  }
+
+  function section(parent,title){
+    const panel=el(
+      "section","","hcPanel"
+    );
+
+    if(title){
+      panel.appendChild(
+        el("h3",title)
+      );
+    }
+
+    parent.appendChild(panel);
+
+    return panel;
+  }
+
+  function tag(text){
+    return el("span",text,"hcTag");
+  }
+
+  function actions(parent,items){
+    const row=el(
+      "div","","hcActions"
+    );
+
+    row.append(...items);
+
+    parent.appendChild(row);
+
+    return row;
+  }
+
+  function labeled(text,control){
+    const wrapper=el("div");
+
+    const label=el("label",text);
+
+    label.appendChild(control);
+
+    wrapper.appendChild(label);
+
+    return wrapper;
+  }
+
+  function currentBook(){
+    return books[bookIndex];
+  }
+
+  function ref(){
+    return currentBook().name+
+      " "+chapter;
+  }
+
+  function scriptureURL(reference){
+    return "https://www.biblegateway.com/passage/?search="+
+      encodeURIComponent(reference)+
+      "&version=KJV";
+  }
+
+  function persist(){
+    try{
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify(store)
+      );
+      return true;
+    }catch(error){
+      return false;
+    }
+  }
+
+  function download(text,filename){
+    const blob=new Blob(
+      [text],
+      {type:"text/plain;charset=utf-8"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    const a=document.createElement("a");
+
+    a.href=url;
+    a.download=filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(
+      ()=>URL.revokeObjectURL(url),
+      1000
+    );
+  }
+
+  async function copy(text){
+    try{
+      await navigator.clipboard.writeText(
+        text
+      );
+
+      alert("Research copied.");
+
+    }catch(error){
+
+      download(
+        text,
+        "DesertBible-historical-research.txt"
+      );
+    }
+  }
+
+  function save(title,text){
+    const index=store.saved.findIndex(
+      item=>item.title===title
+    );
+
+    const record={
+      title,
+      text
+    };
+
+    if(index>=0){
+      store.saved[index]=record;
+    }else{
+      store.saved.push(record);
+    }
+
+    alert(
+      persist()
+        ?"Research saved."
+        :"Storage unavailable. Export this research."
+    );
+  }
+
+  function sourceText(keys){
+    return [...new Set(keys)]
+      .filter(key=>sources[key])
+      .map(key=>
+        sources[key][0]+
+        "\n"+
+        sources[key][2]
+      )
+      .join("\n\n");
+  }
+
+  function sourceLinks(parent,keys){
+
+    const details=el("details");
+
+    details.appendChild(
+      el("summary","Research sources")
+    );
+
+    [...new Set(keys)].forEach(key=>{
+
+      if(!sources[key]) return;
+
+      const item=sources[key];
+
+      const row=el(
+        "div","","hcEntry"
+      );
+
+      row.append(
+        link(item[0],item[2]),
+        el("p",item[1],"hcMuted")
+      );
+
+      details.appendChild(row);
+
+    });
+
+    parent.appendChild(details);
+  }
+
+  function periodFor(book){
+    return periods.find(
+      period=>period.id===book.period
+    );
+  }
+
+  function bookReport(book){
+
+    const period=periodFor(book);
+
+    return [
+      "DESERTBIBLE — HISTORICAL BOOK BACKGROUND",
+      book.name,
+      "",
+      "DATE AND CHRONOLOGY",
+      book.date,
+      "",
+      "AUDIENCE",
+      book.audience,
+      "",
+      "AUTHORSHIP AND COMPOSITION",
+      book.authorship,
+      "",
+      "BOOK-SPECIFIC BACKGROUND",
+      book.background,
+      "",
+      "RELATED HISTORICAL ENVIRONMENT",
+      period.name,
+      period.date,
+      period.region,
+      period.politics,
+      period.society,
+      period.religion,
+      "",
+      "HISTORICAL LIMITATIONS",
+      period.caution,
+      "The associated historical period is a research lens, not a precise composition date for the entire book.",
+      "",
+      "FURTHER RESEARCH",
+      sourceText([
+        book.source,
+        ...period.sources
+      ]),
+      "",
+      "DesertBible editorial research."
+    ].join("\n");
+  }
+
+  function studyReport(study){
+    return [
+      "DESERTBIBLE — HISTORICAL PASSAGE STUDY",
+      study.book+" "+study.chapter,
+      study.title,
+      "",
+      "DATE",
+      study.date,
+      "",
+      "HISTORICAL SETTING",
+      study.setting,
+      "",
+      "POLITICAL ENVIRONMENT",
+      study.politics,
+      "",
+      "SOCIAL ENVIRONMENT",
+      study.society,
+      "",
+      "RELIGIOUS ENVIRONMENT",
+      study.religion,
+      "",
+      "HISTORICAL OBSERVATIONS",
+      ...study.points.map(
+        (point,i)=>(i+1)+". "+point
+      ),
+      "",
+      "RELATED EVIDENCE",
+      ...study.evidence.map(name=>{
+
+        const item=evidence.find(
+          row=>row[0]===name
+        );
+
+        if(!item) return name;
+
+        return item[0]+
+          "\n"+item[4]+
+          "\nLimitation: "+item[5];
+
+      }),
+      "",
+      "RESEARCH LIMITATIONS",
+      study.caution,
+      "",
+      "RESEARCH SOURCES",
+      sourceText(study.sources),
+      ...(study.extra||[]).map(
+        item=>item.join("\n")
+      ),
+      "",
+      "DesertBible editorial research."
+    ].join("\n");
+  }
+
+  function evidenceReport(item){
+    return [
+      "DESERTBIBLE — HISTORICAL EVIDENCE",
+      item[0],
+      "Date: "+item[1],
+      "Source type: "+item[2],
+      "Related Scripture: "+item[3],
+      "",
+      "HISTORICAL CONTRIBUTION",
+      item[4],
+      "",
+      "EVIDENTIARY LIMITATION",
+      item[5],
+      "",
+      "Research collection or publication:",
+      sourceText([item[6]])
+    ].join("\n");
+  }
+
+  function addEvidence(parent,item,compact=false){
+
+    const card=el(
+      "article","","hcCard"
+    );
+
+    card.append(
+      tag(item[2]),
+      el("h3",item[0]),
+      el("p",item[1],"hcMuted"),
+      el("p","Related Scripture: "+item[3])
+    );
+
+    card.append(
+      el("h4","Historical contribution"),
+      el("p",item[4],"hcEvidence"),
+      el("h4","Evidentiary limitation"),
+      el("p",item[5],"hcWarning")
+    );
+
+    card.appendChild(
+      link(
+        sources[item[6]][0],
+        sources[item[6]][2]
+      )
+    );
+
+    card.appendChild(
+      el("p",
+        "Research source or collection gateway; not necessarily an individual object record.",
+        "hcMuted"
+      )
+    );
+
+    if(!compact){
+
+      const report=evidenceReport(item);
+
+      actions(card,[
+        btn("Save evidence",()=>{
+          save(item[0],report);
+        }),
+        btn("Copy evidence",()=>{
+          copy(report);
+        }),
+        btn("Download",()=>{
+          download(
+            report,
+            "DesertBible-evidence.txt"
+          );
+        })
+      ]);
+    }
+
+    parent.appendChild(card);
+  }
+
+  function addPeriod(parent,period){
+
+    const card=el(
+      "article","","hcCard"
+    );
+
+    card.append(
+      tag(period.date),
+      el("h3",period.name),
+      el("p",period.region,"hcMuted")
+    );
+
+    field(card,
+      "Political environment",
+      period.politics
+    );
+
+    field(card,
+      "Social environment",
+      period.society
+    );
+
+    field(card,
+      "Religious environment",
+      period.religion
+    );
+
+    field(card,
+      "Related biblical material",
+      period.refs.join("; ")
+    );
+
+    card.append(
+      el("h4","Historical limitations"),
+      el("p",period.caution,"hcWarning")
+    );
+
+    sourceLinks(card,period.sources);
+
+    const report=[
+      period.name,
+      period.date,
+      period.region,
+      "",
+      period.politics,
+      period.society,
+      period.religion,
+      "",
+      period.caution,
+      "",
+      sourceText(period.sources)
+    ].join("\n");
+
+    actions(card,[
+      btn("Save period",()=>{
+        save(period.name,report);
+      }),
+      btn("Download background",()=>{
+        download(
+          report,
+          "DesertBible-historical-period.txt"
+        );
+      })
+    ]);
+
+    parent.appendChild(card);
+  }
+
+  function addBook(parent,book){
+
+    const card=el(
+      "article","","hcCard"
+    );
+
+    const period=periodFor(book);
+
+    card.append(
+      el("h3",book.name),
+      tag(period.name)
+    );
+
+    field(card,
+      "Date and chronology",
+      book.date
+    );
+
+    field(card,
+      "Audience and readership",
+      book.audience
+    );
+
+    field(card,
+      "Authorship and composition",
+      book.authorship
+    );
+
+    field(card,
+      "Historical background",
+      book.background
+    );
+
+    sourceLinks(
+      card,
+      [book.source,...period.sources]
+    );
+
+    const report=bookReport(book);
+
+    actions(card,[
+      btn("Explore Scripture",()=>{
+
+        bookIndex=book.id;
+
+        chapter=1;
+
+        tab="passage";
+
+        render();
+
+      }),
+      btn("Save background",()=>{
+        save(
+          book.name+" — historical background",
+          report
+        );
+      }),
+      btn("Download",()=>{
+        download(
+          report,
+          book.name.replace(/\s+/g,"-")+
+          "-historical-context.txt"
+        );
+      })
+    ]);
+
+    parent.appendChild(card);
+  }
+
+  function addStudy(parent,study){
+
+    const card=el(
+      "article","","hcCard"
+    );
+
+    card.append(
+      tag(study.book+" "+study.chapter),
+      el("h3",study.title),
+      el("p",study.date,"hcMuted")
+    );
+
+    field(card,
+      "Historical setting",
+      study.setting
+    );
+
+    field(card,
+      "Political environment",
+      study.politics
+    );
+
+    field(card,
+      "Social and economic environment",
+      study.society
+    );
+
+    field(card,
+      "Religious environment",
+      study.religion
+    );
+
+    card.appendChild(
+      el("h4","Historical observations")
+    );
+
+    study.points.forEach(point=>{
+
+      card.appendChild(
+        el("div",point,"hcEvent")
+      );
+
+    });
+
+    if(study.evidence.length){
+
+      card.appendChild(
+        el("h4","Related historical evidence")
+      );
+
+      study.evidence.forEach(name=>{
+
+        const item=evidence.find(
+          row=>row[0]===name
+        );
+
+        if(!item) return;
+
+        const details=el("details");
+
+        details.appendChild(
+          el("summary",name)
+        );
+
+        addEvidence(
+          details,item,true
+        );
+
+        card.appendChild(details);
+
+      });
+    }
+
+    card.append(
+      el("h4","Historical and interpretive limitations"),
+      el("p",study.caution,"hcWarning")
+    );
+
+    sourceLinks(card,study.sources);
+
+    (study.extra||[]).forEach(item=>{
+
+      card.append(
+        link(item[0],item[1]),
+        el("div")
+      );
+
+    });
+
+    const report=studyReport(study);
+
+    actions(card,[
+      btn("Save study",()=>{
+        save(
+          study.book+" "+study.chapter+
+          " — "+study.title,
+          report
+        );
+      }),
+      btn("Copy study",()=>{
+        copy(report);
+      }),
+      btn("Download study",()=>{
+        download(
+          report,
+          "DesertBible-historical-study.txt"
+        );
+      }),
+      btn("Read Scripture",()=>{
+
+        bookIndex=books.findIndex(
+          book=>book.name===study.book
+        );
+
+        chapter=study.chapter;
+
+        tab="passage";
+
+        render();
+
+      })
+    ]);
+
+    parent.appendChild(card);
+  }
+
+  async function loadScripture(
+    reference,edition
+  ){
+
+    const key=edition+":"+reference;
+
+    if(cache.has(key)){
+      return cache.get(key);
+    }
+
+    const controller=
+      new AbortController();
+
+    const timeout=setTimeout(
+      ()=>controller.abort(),
+      20000
+    );
+
+    try{
+
+      const response=await fetch(
+        "https://bible-api.com/"+
+        encodeURIComponent(reference)+
+        "?translation="+edition,
+        {signal:controller.signal}
+      );
+
+      if(!response.ok){
+        throw new Error(
+          "Scripture service HTTP "+
+          response.status
+        );
+      }
+
+      const data=await response.json();
+
+      if(!Array.isArray(data.verses) ||
+         !data.verses.length){
+
+        throw new Error(
+          "No Scripture verses returned."
+        );
+
+      }
+
+      cache.set(key,data.verses);
+
+      return data.verses;
+
+    }finally{
+
+      clearTimeout(timeout);
+
+    }
+  }
+
+  function renderPassage(){
+
+    const sequence=++requestId;
+
+    const book=currentBook();
+
+    const reference=ref();
+
+    const period=periodFor(book);
+
+    output.append(
+      el("h3","Historical Passage Explorer"),
+      el("p",
+        "Select any biblical book and chapter to examine its text, book-specific background and related historical environment."
+      )
+    );
+
+    const bookSelect=el("select");
+
+    books.forEach(book=>{
+
+      bookSelect.appendChild(
+        opt(
+          String(book.id),
+          book.name
+        )
+      );
+
+    });
+
+    bookSelect.value=String(bookIndex);
+
+    const chapterSelect=el("select");
+
+    for(let i=1;i<=book.chapters;i++){
+
+      chapterSelect.appendChild(
+        opt(String(i),"Chapter "+i)
+      );
+
+    }
+
+    chapterSelect.value=String(chapter);
+
+    const translationSelect=el("select");
+
+    [
+      ["web","World English Bible"],
+      ["kjv","King James Version"],
+      ["asv","American Standard Version"]
+    ].forEach(([value,name])=>{
+
+      translationSelect.appendChild(
+        opt(value,name)
+      );
+
+    });
+
+    translationSelect.value=translation;
+
+    const controls=el(
+      "div","","hcGrid"
+    );
+
+    controls.append(
+      labeled("Biblical book",bookSelect),
+      labeled("Chapter",chapterSelect),
+      labeled("Translation",translationSelect)
+    );
+
+    output.appendChild(controls);
+
+    bookSelect.addEventListener(
+      "change",()=>{
+
+        bookIndex=Number(
+          bookSelect.value
+        );
+
+        chapter=1;
+
+        render();
+
+      }
+    );
+
+    chapterSelect.addEventListener(
+      "change",()=>{
+
+        chapter=Number(
+          chapterSelect.value
+        );
+
+        render();
+
+      }
+    );
+
+    translationSelect.addEventListener(
+      "change",()=>{
+
+        translation=
+          translationSelect.value;
+
+        render();
+
+      }
+    );
+
+    const previous=btn(
+      "Previous chapter",()=>{
+
+        if(chapter>1){
+
+          chapter--;
+
+        }else if(bookIndex>0){
+
+          bookIndex--;
+
+          chapter=currentBook().chapters;
+
+        }
+
+        render();
+
+      }
+    );
+
+    previous.disabled=
+      bookIndex===0&&chapter===1;
+
+    const next=btn(
+      "Next chapter",()=>{
+
+        if(chapter<currentBook().chapters){
+
+          chapter++;
+
+        }else if(bookIndex<books.length-1){
+
+          bookIndex++;
+
+          chapter=1;
+
+        }
+
+        render();
+
+      }
+    );
+
+    next.disabled=
+      bookIndex===books.length-1&&
+      chapter===book.chapters;
+
+    actions(output,[
+      previous,
+      next,
+      link(
+        "External Scripture reader",
+        scriptureURL(reference)
+      ),
+      link(
+        "Original-language research",
+        "https://www.stepbible.org/?q="+
+        encodeURIComponent(
+          "reference="+reference
+        )
+      )
+    ]);
+
+    const heading=section(
+      output,reference
+    );
+
+    heading.append(
+      tag(period.name),
+      el("p",book.date),
+      el("p",
+        "The period association identifies a useful research setting; it does not assign the entire book to one composition date.",
+        "hcMuted"
+      )
+    );
+
+    const scripture=el("details");
+
+    scripture.appendChild(
+      el("summary","Read Scripture")
+    );
+
+    const status=el(
+      "p","Loading Scripture…","hcMuted"
+    );
+
+    status.setAttribute(
+      "role","status"
+    );
+
+    scripture.appendChild(status);
+
+    heading.appendChild(scripture);
+
+    const matching=studies.filter(
+      study=>
+        study.book===book.name&&
+        study.chapter===chapter
+    );
+
+    if(matching.length){
+
+      const detailed=section(
+        output,
+        "Detailed chapter research"
+      );
+
+      matching.forEach(
+        study=>addStudy(detailed,study)
+      );
+
+    }else{
+
+      const panel=section(
+        output,
+        "Historical research coverage"
+      );
+
+      panel.appendChild(
+        el("p",
+          "This passage includes Scripture, book-level historical context and associated period research. A dedicated editorial study of this chapter has not been published."
+        )
+      );
+
+      actions(panel,[
+        btn("Record chapter research",()=>{
+
+          noteReference=reference;
+
+          tab="notes";
+
+          render();
+
+        })
+      ]);
+    }
+
+    const context=section(
+      output,
+      "Book-specific historical background"
+    );
+
+    addBook(context,book);
+
+    const environment=section(
+      output,
+      "Associated historical environment"
+    );
+
+    addPeriod(environment,period);
+
+    if(book.name==="Micah"){
+
+      const timelines=section(
+        output,
+        "Micah's historical framework"
+      );
+
+      [
+        ["745–727 BCE",
+         "Tiglath-pileser III reigns over Assyria."],
+        ["Approximately 734–732 BCE",
+         "Syro-Ephraimite crisis and Assyrian intervention."],
+        ["Approximately 722–720 BCE",
+         "Fall of Samaria and Assyrian consolidation."],
+        ["701 BCE",
+         "Sennacherib campaigns against Judah."],
+        ["Late seventh or early sixth century BCE setting",
+         "Jeremiah 26:18 preserves a later biblical citation of Micah 3:12."]
+      ].forEach(([date,title])=>{
+
+        const item=el(
+          "div","","hcEvent"
+        );
+
+        item.append(
+          el("small",date),
+          el("strong",title)
+        );
+
+        timelines.appendChild(item);
+
+      });
+
+      sourceLinks(timelines,[
+        "rinap","oxford","chronology"
+      ]);
+    }
+
+    actions(output,[
+      btn("Open research notebook",()=>{
+
+        noteReference=reference;
+
+        tab="notes";
+
+        render();
+
+      }),
+      btn("Download complete context",()=>{
+
+        const report=[
+          reference,
+          bookReport(book),
+          ...matching.map(studyReport)
+        ].join("\n\n================\n\n");
+
+        download(
+          report,
+          "DesertBible-complete-context.txt"
+        );
+
+      })
+    ]);
+
+    loadScripture(
+      reference,translation
+    ).then(rows=>{
+
+      if(sequence!==requestId ||
+         !scripture.isConnected){
+        return;
+      }
+
+      status.textContent=
+        rows.length+
+        " verses • "+
+        translationSelect.options[
+          translationSelect.selectedIndex
+        ].textContent;
+
+      rows.forEach(row=>{
+
+        const line=el(
+          "div","","hcVerse"
+        );
+
+        line.append(
+          el("strong",String(row.verse)),
+          document.createTextNode(
+            String(row.text||"").trim()
+          )
+        );
+
+        scripture.appendChild(line);
+
+      });
+
+    }).catch(error=>{
+
+      if(sequence!==requestId ||
+         !scripture.isConnected){
+        return;
+      }
+
+      status.textContent=
+        "Scripture service unavailable. "+
+        "Historical research remains accessible.";
+
+      actions(scripture,[
+        btn("Retry Scripture",render),
+        link(
+          "Read external Scripture",
+          scriptureURL(reference)
+        )
+      ]);
+
+      console.warn(error);
+
+    });
+  }
+
+  function searchableLibrary(config){
+
+    output.append(
+      el("h3",config.title),
+      el("p",config.description)
+    );
+
+    const search=el("input");
+
+    search.type="search";
+
+    search.placeholder=config.placeholder;
+
+    search.setAttribute(
+      "aria-label",
+      config.placeholder
+    );
+
+    const controls=el(
+      "div","","hcGrid"
+    );
+
+    controls.appendChild(search);
+
+    let filter=null;
+
+    if(config.filters){
+
+      filter=el("select");
+
+      config.filters.forEach(
+        ([value,title])=>{
+
+          filter.appendChild(
+            opt(value,title)
+          );
+
+        }
+      );
+
+      filter.setAttribute(
+        "aria-label","Filter research"
+      );
+
+      controls.appendChild(filter);
+    }
+
+    output.appendChild(controls);
+
+    const results=el("div");
+
+    output.appendChild(results);
+
+    let page=1;
+
+    const pageSize=config.pageSize||6;
+
+    function draw(){
+
+      results.replaceChildren();
+
+      const term=search.value
+        .trim().toLowerCase();
+
+      const matches=config.items.filter(
+        item=>{
+
+          const text=JSON.stringify(item)
+            .toLowerCase()+" "+
+            (
+              config.searchText
+              ? config.searchText(item)
+                .toLowerCase()
+              : ""
+            );
+
+          return text.includes(term)&&
+            (
+              !filter ||
+              config.filter(
+                item,filter.value
+              )
+            );
+
+        }
+      );
+
+      const totalPages=Math.max(
+        1,
+        Math.ceil(
+          matches.length/pageSize
+        )
+      );
+
+      page=Math.min(page,totalPages);
+
+      results.appendChild(
+        el("p",
+          matches.length+" research records",
+          "hcMuted"
+        )
+      );
+
+      const cards=el(
+        "div","",
+        config.single?"":"hcGrid"
+      );
+
+      matches.slice(
+        (page-1)*pageSize,
+        page*pageSize
+      ).forEach(item=>{
+
+        if(config.single){
+
+          const panel=el(
+            "section","","hcPanel"
+          );
+
+          config.draw(panel,item);
+
+          cards.appendChild(panel);
+
+        }else{
+
+          config.draw(cards,item);
+
+        }
+
+      });
+
+      results.appendChild(cards);
+
+      if(!matches.length){
+
+        results.appendChild(
+          el("p",
+            "No research records match this search."
+          )
+        );
+
+      }
+
+      const previous=btn(
+        "Previous",()=>{
+
+          page--;
+
+          draw();
+
+        }
+      );
+
+      const next=btn(
+        "Next",()=>{
+
+          page++;
+
+          draw();
+
+        }
+      );
+
+      previous.disabled=page<=1;
+
+      next.disabled=page>=totalPages;
+
+      actions(results,[
+        previous,
+        el("span",
+          "Page "+page+
+          " of "+totalPages
+        ),
+        next
+      ]);
+    }
+
+    search.addEventListener(
+      "input",()=>{
+
+        page=1;
+
+        draw();
+
+      }
+    );
+
+    if(filter){
+
+      filter.addEventListener(
+        "change",()=>{
+
+          page=1;
+
+          draw();
+
+        }
+      );
+    }
+
+    draw();
+  }
+
+  function renderBooks(){
+
+    searchableLibrary({
+
+      title:"Biblical Book Backgrounds",
+
+      description:
+        "Historical introductions covering all 66 biblical books.",
+
+      placeholder:
+        "Search books, authors, audiences or historical themes",
+
+      items:books,
+
+      filters:[
+        ["all","Entire Bible"],
+        ["ot","Old Testament"],
+        ["nt","New Testament"]
+      ],
+
+      filter:(book,value)=>
+        value==="all"||
+        (value==="ot"&&book.id<39)||
+        (value==="nt"&&book.id>=39),
+
+      searchText:book=>
+        periodFor(book).name,
+
+      draw:addBook,
+
+      pageSize:6
+
+    });
+  }
+
+  function renderPeriods(){
+
+    searchableLibrary({
+
+      title:"Historical Periods and Civilizations",
+
+      description:
+        "Investigate changing kingdoms, imperial administrations, societies and religious institutions.",
+
+      placeholder:
+        "Search Assyria, Babylon, Persia, Rome…",
+
+      items:periods,
+
+      draw:addPeriod,
+
+      pageSize:6
+
+    });
+  }
+
+  function renderEvidence(){
+
+    const types=[
+      ...new Set(
+        evidence.map(
+          item=>item[2]
+        )
+      )
+    ].sort();
+
+    searchableLibrary({
+
+      title:"Historical Evidence Catalogue",
+
+      description:
+        "Examine external records and their historical contributions without overstating what they establish.",
+
+      placeholder:
+        "Search inscriptions, manuscripts, rulers or Scripture",
+
+      items:evidence,
+
+      filters:[
+        ["all","All evidence types"],
+        ...types.map(type=>[type,type])
+      ],
+
+      filter:(item,value)=>
+        value==="all"||
+        item[2]===value,
+
+      draw:(parent,item)=>
+        addEvidence(parent,item),
+
+      pageSize:6
+
+    });
+  }
+
+  function renderStudies(){
+
+    searchableLibrary({
+
+      title:"Detailed Historical Studies",
+
+      description:
+        "Explore manually prepared historical investigations with political, social and religious context, evidence and limitations.",
+
+      placeholder:
+        "Search Micah, Jerusalem, Exodus, Paul…",
+
+      items:studies,
+
+      draw:addStudy,
+
+      single:true,
+
+      pageSize:4
+
+    });
+  }
+
+  function renderReception(){
+
+    output.append(
+      el("h3",
+        "Early Christian Reception History"
+      ),
+      el("p",
+        "Investigate how Christian communities developed and interpreted Scripture after the apostolic period."
+      ),
+      el("p",
+        "This material describes later historical reception. It must not be confused with the original historical setting of a biblical passage.",
+        "hcWarning"
+      )
+    );
+
+    reception.forEach(
+      ([date,title,description,source])=>{
+
+        const panel=el(
+          "article","","hcEvent"
+        );
+
+        panel.append(
+          el("small",date),
+          el("h3",title),
+          el("p",description),
+          link(
+            sources[source][0],
+            sources[source][2]
+          )
+        );
+
+        const report=[
+          title,
+          date,
+          description,
+          "",
+          sourceText([source])
+        ].join("\n");
+
+        actions(panel,[
+          btn("Save historical record",()=>{
+            save(title,report);
+          })
+        ]);
+
+        output.appendChild(panel);
+
+      }
+    );
+  }
+
+  function renderSources(){
+
+    const items=Object.values(sources);
+
+    searchableLibrary({
+
+      title:"Historical Research Library",
+
+      description:
+        "Primary-text collections, university research, museum catalogues and early Christian literature.",
+
+      placeholder:
+        "Search universities, museums or research collections",
+
+      items,
+
+      pageSize:9,
+
+      draw:(parent,item)=>{
+
+        const card=el(
+          "article","","hcCard"
+        );
+
+        card.append(
+          el("h3",item[0]),
+          el("p",item[1]),
+          link(
+            "Open research source",
+            item[2]
+          )
+        );
+
+        parent.appendChild(card);
+      }
+
+    });
+  }
+
+  function renderSaved(){
+
+    output.append(
+      el("h3","Saved Historical Research")
+    );
+
+    if(!store.saved.length){
+
+      output.appendChild(
+        el("p",
+          "Save historical backgrounds, evidence records or studies to build your research library."
+        )
+      );
+
+      return;
+    }
+
+    store.saved.forEach(item=>{
+
+      const card=section(
+        output,item.title
+      );
+
+      const details=el("details");
+
+      const text=el(
+        "p",item.text
+      );
+
+      text.style.whiteSpace="pre-wrap";
+
+      details.append(
+        el("summary","Read saved research"),
+        text
+      );
+
+      card.appendChild(details);
+
+      actions(card,[
+        btn("Copy",()=>{
+          copy(item.text);
+        }),
+        btn("Download",()=>{
+          download(
+            item.text,
+            "DesertBible-saved-history.txt"
+          );
+        }),
+        btn("Remove",()=>{
+
+          store.saved=store.saved.filter(
+            saved=>saved.title!==item.title
+          );
+
+          persist();
+
+          render();
+
+        })
+      ]);
+
+    });
+
+    actions(output,[
+      btn("Export all research",()=>{
+
+        download(
+          store.saved
+            .map(item=>item.text)
+            .join("\n\n============\n\n"),
+          "DesertBible-historical-library.txt"
+        );
+
+      })
+    ]);
+  }
+
+  function renderNotes(){
+
+    output.append(
+      el("h3","Historical Research Notebook"),
+      el("p",
+        "Document evidence, chronological questions, scholarly disagreements and historical observations."
+      )
+    );
+
+    const reference=el("input");
+
+    reference.value=
+      noteReference||ref();
+
+    output.appendChild(
+      labeled(
+        "Study reference",
+        reference
+      )
+    );
+
+    let active=reference.value.trim();
+
+    const textarea=el("textarea");
+
+    textarea.setAttribute(
+      "aria-label",
+      "Historical research notes"
+    );
+
+    textarea.placeholder=
+      "Document historical observations, sources, page numbers and unresolved questions.";
+
+    textarea.value=
+      Object.prototype.hasOwnProperty.call(
+        store.notes,active
+      )
+      ? String(store.notes[active])
+      : "";
+
+    output.appendChild(textarea);
+
+    const status=el(
+      "p","","hcMuted"
+    );
+
+    status.setAttribute(
+      "role","status"
+    );
+
+    function saveNote(){
+
+      if(!active) return;
+
+      Object.defineProperty(
+        store.notes,
+        active,
+        {
+          value:textarea.value,
+          writable:true,
+          enumerable:true,
+          configurable:true
+        }
+      );
+
+      status.textContent=
+        persist()
+        ?"Notes saved locally."
+        :"Storage unavailable. Export your notes.";
+
+    }
+
+    function openNote(value){
+
+      saveNote();
+
+      active=value.trim();
+
+      if(!active){
+        active=ref();
+      }
+
+      noteReference=active;
+
+      reference.value=active;
+
+      textarea.value=
+        Object.prototype.hasOwnProperty.call(
+          store.notes,active
+        )
+        ? String(store.notes[active])
+        : "";
+
+      status.textContent="";
+
+    }
+
+    textarea.addEventListener(
+      "input",saveNote
+    );
+
+    reference.addEventListener(
+      "change",()=>{
+
+        openNote(reference.value);
+
+      }
+    );
+
+    actions(output,[
+      btn("Save notes",saveNote),
+
+      btn("Insert historical research framework",()=>{
+
+        textarea.value+=
+          (textarea.value?"\n\n":"")+
+          "PASSAGE AND RESEARCH QUESTION\n\n"+
+          "HISTORICAL DATE AND SETTING\n\n"+
+          "POLITICAL CONDITIONS\n\n"+
+          "SOCIAL AND RELIGIOUS CONDITIONS\n\n"+
+          "PRIMARY HISTORICAL EVIDENCE\n\n"+
+          "SCHOLARLY INTERPRETATIONS\n\n"+
+          "SOURCE CITATIONS AND PAGE NUMBERS\n\n"+
+          "EVIDENTIARY LIMITATIONS\n\n"+
+          "UNRESOLVED QUESTIONS\n";
+
+        saveNote();
+
+      }),
+
+      btn("Copy notes",()=>{
+
+        copy(
+          active+"\n\n"+
+          textarea.value
+        );
+
+      }),
+
+      btn("Download notes",()=>{
+
+        download(
+          active+"\n\n"+
+          textarea.value,
+          "DesertBible-historical-notes.txt"
+        );
+
+      }),
+
+      btn("Export entire notebook",()=>{
+
+        saveNote();
+
+        download(
+          Object.entries(store.notes)
+            .map(([key,value])=>
+              key+"\n\n"+value
+            )
+            .join("\n\n==========\n\n"),
+          "DesertBible-historical-notebook.txt"
+        );
+
+      })
+    ]);
+
+    output.appendChild(status);
+
+    const entries=Object.keys(
+      store.notes
+    );
+
+    if(entries.length){
+
+      output.appendChild(
+        el("h4","Stored study references")
+      );
+
+      entries.forEach(key=>{
+
+        actions(output,[
+          btn(key,()=>{
+            openNote(key);
+          }),
+          btn("Delete",()=>{
+
+            if(!confirm(
+              "Delete notes for "+key+"?"
+            )) return;
+
+            delete store.notes[key];
+
+            if(active===key){
+
+              active="";
+
+              noteReference="";
+
+              textarea.value="";
+
+            }
+
+            persist();
+
+            render();
+
+          })
+        ]);
+
+      });
+    }
+
+    output.appendChild(
+      el("p",
+        "Notes and bookmarks are stored on this browser. They are not synchronized across devices. Export important research for backup.",
+        "hcMuted"
+      )
+    );
+  }
+
+  function render(){
+
+    requestId++;
+
+    output.replaceChildren();
+
+    root.querySelectorAll(
+      "[data-hc-tab]"
+    ).forEach(button=>{
+
+      const active=
+        button.dataset.hcTab===tab;
+
+      button.classList.toggle(
+        "hcActive",active
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(active)
+      );
+
+    });
+
+    const views={
+      passage:renderPassage,
+      books:renderBooks,
+      periods:renderPeriods,
+      evidence:renderEvidence,
+      studies:renderStudies,
+      reception:renderReception,
+      sources:renderSources,
+      saved:renderSaved,
+      notes:renderNotes
+    };
+
+    if(views[tab]){
+      views[tab]();
+    }
+  }
+
+  $("hcBooks").textContent=
+    books.length;
+
+  $("hcPeriods").textContent=
+    periods.length;
+
+  $("hcEvidence").textContent=
+    evidence.length;
+
+  $("hcStudies").textContent=
+    studies.length;
+
+  root.querySelectorAll(
+    "[data-hc-tab]"
+  ).forEach(button=>{
+
+    button.addEventListener(
+      "click",()=>{
+
+        tab=button.dataset.hcTab;
+
+        render();
+
+      }
+    );
+
+  });
+
+  $("hcClose").addEventListener(
+    "click",()=>{
+
+      requestId++;
+
+      workspace.remove();
+
+    }
+  );
+
+  render();
+
+  workspace.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+
 
 
