@@ -27472,5 +27472,3276 @@ async function openPlacesGeography(workspace) {
   });
 
   loadDataset();
+  
 }
+
+function openLiteraryAnalysis(workspace) {
+  "use strict";
+
+  const books = [
+    ["Genesis",50,"Narrative; genealogy; poetry",
+      "1–11: Primeval history | 12–25: Abraham | 25–36: Isaac and Jacob | 37–50: Joseph",
+      "Creation, blessing, covenant, family conflict and providence.",
+      "Repeated promises, genealogies, narrative cycles and reversals.",
+      "Traditionally attributed to Moses; composition and development are debated."],
+
+    ["Exodus",40,"Narrative; law; poetry",
+      "1–18: Deliverance from Egypt | 19–24: Sinai covenant | 25–31: Sanctuary instructions | 32–34: Covenant crisis and renewal | 35–40: Tabernacle construction",
+      "Deliverance, covenant, divine presence and worship.",
+      "Repetition, divine speeches, narrative contrasts and legal collections.",
+      "Traditional Mosaic attribution; literary composition is debated."],
+
+    ["Leviticus",27,"Priestly instruction; law; ritual",
+      "1–7: Offerings | 8–10: Priesthood | 11–15: Purity | 16: Atonement | 17–26: Holiness instructions | 27: Vows",
+      "Holiness, sacrifice, purification and covenant obligations.",
+      "Classification, repeated formulas and ritual sequences.",
+      "Traditionally Mosaic; scholarly discussion emphasizes priestly composition."],
+
+    ["Numbers",36,"Narrative; census; law; poetry",
+      "1–10: Sinai preparations | 11–20: Wilderness struggles | 21–36: Approach to Canaan",
+      "Wilderness testing, rebellion, judgment and continuity.",
+      "Census lists, travel notices, complaints and poetic oracles.",
+      "Traditional Mosaic attribution; compositional history remains debated."],
+
+    ["Deuteronomy",34,"Covenant discourse; law; poetry",
+      "1–4: Historical review | 5–11: Covenant exhortation | 12–26: Laws | 27–30: Covenant consequences | 31–34: Moses' final days",
+      "Covenant loyalty, remembrance, obedience and succession.",
+      "Direct address, historical recollection, blessings and curses.",
+      "Presented largely as Moses' speeches; final literary formation is debated."],
+
+    ["Joshua",24,"Historical narrative",
+      "1–12: Entry and campaigns | 13–21: Land allotment | 22–24: Covenant and farewell",
+      "Land, covenant fidelity and communal identity.",
+      "Repeated fulfillment formulas, battle narratives and territorial lists.",
+      "Anonymous in its received form; traditional and critical accounts differ."],
+
+    ["Judges",21,"Historical narrative; poetry",
+      "1–2: Introduction | 3–16: Judges and deliverers | 17–21: Social and religious disorder",
+      "Leadership, apostasy, deliverance and moral deterioration.",
+      "Recurring cycles, irony, escalating conflict and repeated refrains.",
+      "Anonymous; associated in scholarship with Deuteronomistic traditions."],
+
+    ["Ruth",4,"Short narrative",
+      "1: Loss and loyalty | 2: Encounter with Boaz | 3: Threshing floor | 4: Redemption and genealogy",
+      "Loyalty, kinship, provision and restoration.",
+      "Dialogue, reversal, recurring vocabulary and genealogy.",
+      "Anonymous; date and historical setting of composition are debated."],
+
+    ["1 Samuel",31,"Historical narrative; poetry",
+      "1–7: Samuel | 8–15: Saul's kingship | 16–31: David and Saul",
+      "Kingship, obedience, divine election and leadership.",
+      "Character contrasts, speeches, songs and narrative anticipation.",
+      "Anonymous composite historical narrative."],
+
+    ["2 Samuel",24,"Historical narrative; poetry",
+      "1–10: David's reign and expansion | 11–20: Royal and family crises | 21–24: Concluding collection",
+      "Kingship, covenant, wrongdoing and consequences.",
+      "Lament, embedded stories, irony and narrative reversal.",
+      "Anonymous; literary sources and editorial development are debated."],
+
+    ["1 Kings",22,"Historical narrative; prophetic narrative",
+      "1–11: Solomon | 12–16: Divided monarchy | 17–22: Elijah and Ahab",
+      "Kingship, worship, covenant failure and prophetic authority.",
+      "Regnal formulas, speeches and prophetic fulfillment.",
+      "Anonymous; commonly studied within Deuteronomistic history."],
+
+    ["2 Kings",25,"Historical narrative",
+      "1–8: Elijah and Elisha | 9–17: Northern kingdom's decline | 18–25: Judah and exile",
+      "Judgment, reform, prophecy and national catastrophe.",
+      "Regnal evaluations, fulfillment notices and narrative contrasts.",
+      "Anonymous; composition and editorial stages are debated."],
+
+    ["1 Chronicles",29,"Genealogy; historical narrative",
+      "1–9: Genealogies | 10–29: David and worship preparations",
+      "Identity, Davidic kingship, temple and worship.",
+      "Genealogical organization, speeches and selective retelling.",
+      "Anonymous; commonly associated with the Chronicler."],
+
+    ["2 Chronicles",36,"Historical narrative",
+      "1–9: Solomon | 10–28: Judah's kings | 29–36: Reform, decline and exile",
+      "Temple, worship, reform and divine judgment.",
+      "Selective historical retelling, royal evaluations and speeches.",
+      "Anonymous; relationship to Ezra-Nehemiah is debated."],
+
+    ["Ezra",10,"Historical narrative; documents",
+      "1–6: Return and temple rebuilding | 7–10: Ezra's mission and reforms",
+      "Restoration, worship, law and community identity.",
+      "Lists, decrees, letters and first-person material.",
+      "Contains material associated with Ezra; final authorship uncertain."],
+
+    ["Nehemiah",13,"Memoir; historical narrative",
+      "1–7: Jerusalem's walls | 8–10: Covenant renewal | 11–13: Community organization and reform",
+      "Restoration, leadership, prayer and community boundaries.",
+      "First-person memoir, lists, prayers and public speeches.",
+      "Contains Nehemiah memoir material within an edited work."],
+
+    ["Esther",10,"Court narrative",
+      "1–2: Esther becomes queen | 3–7: Threat and reversal | 8–10: Deliverance and Purim",
+      "Survival, identity, reversal and political power.",
+      "Banquets, irony, delayed disclosure and reversals.",
+      "Anonymous; Hebrew and Greek forms differ substantially."],
+
+    ["Job",42,"Wisdom dialogue; poetry; prose",
+      "1–2: Prologue | 3–31: Dialogues | 32–37: Elihu | 38–41: Divine speeches | 42: Response and epilogue",
+      "Suffering, justice, wisdom and human limitations.",
+      "Poetic dialogue, disputation, irony and creation imagery.",
+      "Anonymous; composition and dating are debated."],
+
+    ["Psalms",150,"Poetry; prayer; song",
+      "1–41: Book I | 42–72: Book II | 73–89: Book III | 90–106: Book IV | 107–150: Book V",
+      "Praise, lament, trust, kingship and worship.",
+      "Parallelism, metaphor, refrains, acrostics and direct address.",
+      "Anthology with multiple attributed and anonymous compositions."],
+
+    ["Proverbs",31,"Wisdom instruction; poetry",
+      "1–9: Extended instruction | 10–22:16: Solomonic sayings | 22:17–24:34: Wisdom collections | 25–29: Additional sayings | 30–31: Final collections",
+      "Wisdom, discipline, justice, speech and conduct.",
+      "Contrast, comparison, numerical sayings and personification.",
+      "Several collections with different attributed contributors."],
+
+    ["Ecclesiastes",12,"Wisdom reflection",
+      "1–2: Investigation | 3–6: Time and human circumstances | 7–11: Wisdom and uncertainty | 12: Conclusion",
+      "Mortality, labor, enjoyment and limits of knowledge.",
+      "Refrains, observation, paradox and reflection.",
+      "Attributed to Qoheleth within the text; identification with Solomon is debated."],
+
+    ["Song of Solomon",8,"Love poetry",
+      "1–2: Desire and encounter | 3–5: Searching and celebration | 6–8: Love and mutual belonging",
+      "Love, desire, beauty and longing.",
+      "Gardens, repeated invitations, imagery and shifting speakers.",
+      "Superscription associates the work with Solomon; authorship and unity are debated."],
+
+    ["Isaiah",66,"Prophecy; poetry; narrative",
+      "1–39: Judgment and hope | 40–55: Consolation and restoration | 56–66: Renewed community and future hope",
+      "Holiness, judgment, redemption and restoration.",
+      "Oracles, symbolic imagery, servant passages and poetic contrasts.",
+      "Associated with Isaiah son of Amoz; compositional unity and development are debated."],
+
+    ["Jeremiah",52,"Prophecy; narrative; poetry",
+      "1–25: Prophetic warnings | 26–45: Narratives and restoration material | 46–51: National oracles | 52: Historical appendix",
+      "Judgment, covenant, exile and restoration.",
+      "Symbolic acts, laments, sermons and narrative framing.",
+      "Associated with Jeremiah and scribal traditions including Baruch; textual editions differ."],
+
+    ["Lamentations",5,"Lament poetry",
+      "1: Jerusalem's desolation | 2: Devastation | 3: Individual and communal suffering | 4: Reversal of fortunes | 5: Communal prayer",
+      "Grief, judgment, abandonment and hope.",
+      "Acrostic structures, personification and contrasting perspectives.",
+      "Anonymous in the Hebrew text; traditionally associated with Jeremiah."],
+
+    ["Ezekiel",48,"Prophecy; vision; symbolic action",
+      "1–24: Judgment against Judah | 25–32: National oracles | 33–39: Restoration | 40–48: Temple vision",
+      "Divine glory, responsibility, judgment and renewal.",
+      "Vision reports, symbolic actions, allegories and repeated formulas.",
+      "Associated with Ezekiel; literary development is debated."],
+
+    ["Daniel",12,"Court narrative; apocalypse",
+      "1–6: Court narratives | 7–12: Visions",
+      "Faithfulness, imperial power and divine sovereignty.",
+      "Dreams, symbolic beasts, numerical patterns and visions.",
+      "Traditional sixth-century attribution and critical second-century dating differ."],
+
+    ["Hosea",14,"Prophetic poetry",
+      "1–3: Marriage and family symbolism | 4–14: Accusation, judgment and restoration",
+      "Covenant infidelity, judgment and enduring divine love.",
+      "Marriage imagery, metaphor, accusation and poetic reversal.",
+      "Associated with Hosea; collection and editing are debated."],
+
+    ["Joel",3,"Prophetic poetry",
+      "1: Disaster and lament | 2: Day of the Lord and restoration | 3: Judgment and deliverance",
+      "Disaster, repentance, restoration and divine judgment.",
+      "Locust imagery, poetic summons and cosmic signs.",
+      "Associated with Joel son of Pethuel; date uncertain. Chapter numbering varies."],
+
+    ["Amos",9,"Prophetic poetry; visions",
+      "1–2: National oracles | 3–6: Accusations and warnings | 7–9: Visions and conclusion",
+      "Justice, worship, responsibility and judgment.",
+      "Numerical formulas, rhetorical questions, irony and visions.",
+      "Associated with Amos; editorial development is debated."],
+
+    ["Obadiah",1,"Prophetic oracle",
+      "1–14: Edom's wrongdoing | 15–21: Judgment and restoration",
+      "Pride, betrayal, accountability and divine rule.",
+      "Reversal, accusation and prophetic announcement.",
+      "Associated with Obadiah; identity and date uncertain."],
+
+    ["Jonah",4,"Prophetic narrative; prayer",
+      "1: Flight | 2: Prayer | 3: Nineveh's response | 4: Jonah's objection",
+      "Mercy, repentance, divine freedom and human resistance.",
+      "Irony, repetition, reversal and rhetorical questions.",
+      "Anonymous narrative about Jonah; historical and literary interpretations vary."],
+
+    ["Micah",7,"Prophetic poetry; disputation",
+      "1–3: Judgment and leadership failures | 4–5: Hope and restoration | 6–7: Accusation, lament and confidence",
+      "Justice, covenant responsibility, judgment and restoration.",
+      "Place-name wordplay, courtroom imagery, lament and poetic contrasts.",
+      "Associated with Micah of Moresheth; the book's compositional development is debated."],
+
+    ["Nahum",3,"Prophetic poetry",
+      "1: Divine judgment and refuge | 2: Nineveh's downfall | 3: Accusation and devastation",
+      "Judgment, imperial violence and the downfall of Nineveh.",
+      "Battle imagery, taunt, metaphor and rapid poetic movement.",
+      "Associated with Nahum the Elkoshite."],
+
+    ["Habakkuk",3,"Prophetic dialogue; prayer",
+      "1: Complaint and response | 2: Waiting and woes | 3: Prayer",
+      "Justice, violence, waiting and faithfulness.",
+      "Dialogue, woes, vision and poetic divine manifestation.",
+      "Associated with Habakkuk; relationship of chapter 3 to earlier material is debated."],
+
+    ["Zephaniah",3,"Prophetic poetry",
+      "1: Day of the Lord | 2: Nations and humility | 3: Jerusalem and restoration",
+      "Judgment, humility and renewal.",
+      "Universal imagery, prophetic summons and reversal.",
+      "Associated with Zephaniah in the reign of Josiah."],
+
+    ["Haggai",2,"Prophetic discourse",
+      "1: Temple rebuilding | 2: Encouragement and further oracles",
+      "Worship, priorities, restoration and divine presence.",
+      "Dated speeches, rhetorical questions and repeated exhortation.",
+      "Associated with Haggai's dated prophetic ministry."],
+
+    ["Zechariah",14,"Prophecy; visions",
+      "1–6: Night visions | 7–8: Worship and restoration | 9–14: Further prophetic oracles",
+      "Restoration, kingship, worship and future deliverance.",
+      "Symbolic visions, interpreting angels and poetic oracles.",
+      "Chapters 1–8 are associated with Zechariah; authorship of 9–14 is debated."],
+
+    ["Malachi",4,"Prophetic disputation",
+      "1: Worship and divine love | 2: Priests and covenant | 3–4: Judgment and restoration",
+      "Covenant fidelity, worship and accountability.",
+      "Questions and answers, accusation and disputation.",
+      "The name may be personal or titular; authorship uncertain. Numbering varies."],
+
+    ["Matthew",28,"Gospel; narrative; discourse",
+      "1–4: Origins and preparation | 5–7: Sermon on the Mount | 8–25: Ministry and teaching | 26–28: Passion and resurrection",
+      "Kingdom, fulfillment, discipleship and righteousness.",
+      "Fulfillment quotations, discourse blocks and parables.",
+      "Traditionally attributed to Matthew; internally anonymous."],
+
+    ["Mark",16,"Gospel narrative",
+      "1–8:26: Ministry | 8:27–10:52: Journey and discipleship | 11–16: Jerusalem, passion and resurrection",
+      "Messianic identity, suffering and discipleship.",
+      "Intercalation, rapid transitions, irony and misunderstanding.",
+      "Traditionally attributed to Mark; internally anonymous. Ending has textual variants."],
+
+    ["Luke",24,"Gospel narrative",
+      "1–2: Infancy narratives | 3–9:50: Preparation and Galilean ministry | 9:51–19:27: Journey | 19:28–24: Jerusalem and resurrection",
+      "Salvation, mercy, reversal and inclusion.",
+      "Parables, songs, journey framing and paired narratives.",
+      "Traditionally attributed to Luke; shares authorship with Acts."],
+
+    ["John",21,"Gospel; discourse",
+      "1: Prologue and opening testimony | 2–12: Signs and ministry | 13–17: Farewell | 18–20: Passion and resurrection | 21: Epilogue",
+      "Life, belief, revelation, love and divine identity.",
+      "Signs, symbolism, double meanings, misunderstanding and contrasts.",
+      "Traditionally attributed to John; relationship to the beloved disciple is debated."],
+
+    ["Acts",28,"Historical narrative; speeches",
+      "1–7: Jerusalem | 8–12: Expansion | 13–20: Missionary activity | 21–28: Arrest and Rome",
+      "Witness, Spirit, mission and expansion.",
+      "Speeches, travel narratives, summaries and parallels with Luke.",
+      "Anonymous companion work to Luke; traditionally attributed to Luke."],
+
+    ["Romans",16,"Epistle; theological argument",
+      "1–4: Sin and justification | 5–8: Life in Christ | 9–11: Israel | 12–15: Conduct and community | 16: Greetings",
+      "Righteousness, grace, faith and communal unity.",
+      "Rhetorical questions, objections, scriptural quotations and argument.",
+      "Widely accepted as authored by Paul."],
+
+    ["1 Corinthians",16,"Epistle; exhortation",
+      "1–4: Divisions | 5–7: Conduct and marriage | 8–14: Community and worship | 15: Resurrection | 16: Conclusion",
+      "Unity, holiness, love, worship and resurrection.",
+      "Reported questions, analogy, argument and rhetorical contrast.",
+      "Widely accepted as authored by Paul."],
+
+    ["2 Corinthians",13,"Epistle; defense; exhortation",
+      "1–7: Ministry and reconciliation | 8–9: Collection | 10–13: Defense of apostleship",
+      "Weakness, reconciliation, generosity and ministry.",
+      "Irony, autobiographical defense, contrasts and appeals.",
+      "Pauline authorship accepted; literary unity is debated."],
+
+    ["Galatians",6,"Epistle; polemic",
+      "1–2: Apostolic defense | 3–4: Faith and law | 5–6: Freedom and communal life",
+      "Faith, promise, freedom and life in the Spirit.",
+      "Autobiography, argument, allegory and exhortation.",
+      "Widely accepted as authored by Paul."],
+
+    ["Ephesians",6,"Epistle; theological exposition",
+      "1–3: Identity and unity | 4–6: Community conduct",
+      "Unity, reconciliation, new life and the church.",
+      "Extended blessings, body imagery and ethical exhortation.",
+      "Attributed to Paul; authorship disputed in modern scholarship."],
+
+    ["Philippians",4,"Epistle; encouragement",
+      "1: Gospel partnership | 2: Humility and service | 3: Identity and perseverance | 4: Appeals and gratitude",
+      "Joy, humility, perseverance and fellowship.",
+      "Exhortation, autobiography, contrasts and elevated Christological language.",
+      "Widely accepted as authored by Paul; unity debated by some scholars."],
+
+    ["Colossians",4,"Epistle",
+      "1–2: Christ and theological instruction | 3–4: Renewed life and final greetings",
+      "Christ's supremacy, maturity and renewed identity.",
+      "Cosmic imagery, contrast and ethical instructions.",
+      "Attributed to Paul; authorship debated."],
+
+    ["1 Thessalonians",5,"Epistle; encouragement",
+      "1–3: Relationship and thanksgiving | 4–5: Conduct, resurrection and expectation",
+      "Faithfulness, hope, holiness and communal encouragement.",
+      "Thanksgiving, remembrance, reassurance and exhortation.",
+      "Widely accepted as authored by Paul."],
+
+    ["2 Thessalonians",3,"Epistle",
+      "1: Encouragement | 2: Day of the Lord | 3: Conduct and conclusion",
+      "Perseverance, expectation and responsibility.",
+      "Eschatological argument, warning and exhortation.",
+      "Attributed to Paul; authorship debated."],
+
+    ["1 Timothy",6,"Pastoral epistle",
+      "1: Instruction | 2–3: Worship and leadership | 4–6: Ministry and community conduct",
+      "Teaching, leadership, piety and responsibility.",
+      "Instructions, qualifications, warnings and trustworthy sayings.",
+      "Attributed to Paul; authorship disputed."],
+
+    ["2 Timothy",4,"Pastoral epistle; farewell",
+      "1: Encouragement | 2: Faithful service | 3: Warnings and Scripture | 4: Final charge",
+      "Perseverance, faithful teaching and endurance.",
+      "Personal appeal, testimony, metaphors and farewell language.",
+      "Attributed to Paul; authorship disputed."],
+
+    ["Titus",3,"Pastoral epistle",
+      "1: Leadership | 2: Community instruction | 3: Conduct and conclusion",
+      "Sound teaching, grace and good works.",
+      "Ethical lists, instructions and theological motivation.",
+      "Attributed to Paul; authorship disputed."],
+
+    ["Philemon",1,"Personal epistle",
+      "1–7: Greeting and thanksgiving | 8–21: Appeal for Onesimus | 22–25: Conclusion",
+      "Reconciliation, kinship and Christian obligation.",
+      "Persuasive appeal, tact, wordplay and relational language.",
+      "Widely accepted as authored by Paul."],
+
+    ["Hebrews",13,"Homiletic discourse; exhortation",
+      "1–4: Christ and faithful response | 5–10: Priesthood and covenant | 11–13: Faith and endurance",
+      "Priesthood, covenant, sacrifice and perseverance.",
+      "Scriptural exposition, typology, contrasts and warnings.",
+      "Anonymous; traditional Pauline attribution is widely questioned."],
+
+    ["James",5,"Wisdom exhortation; epistle",
+      "1: Trials and obedience | 2: Favoritism and works | 3: Speech and wisdom | 4: Conflict | 5: Wealth, endurance and prayer",
+      "Practical wisdom, integrity, justice and active faith.",
+      "Metaphors, proverbial statements and direct exhortation.",
+      "Attributed to James; precise identity and authorship debated."],
+
+    ["1 Peter",5,"Epistle; exhortation",
+      "1–2: Identity and holiness | 3–4: Conduct and suffering | 5: Leadership and endurance",
+      "Hope, suffering, holiness and community identity.",
+      "Scriptural imagery, exhortation and household instructions.",
+      "Attributed to Peter; authorship debated."],
+
+    ["2 Peter",3,"Epistle; testamentary discourse",
+      "1: Growth and testimony | 2: False teachers | 3: Divine judgment and patience",
+      "Knowledge, faithfulness, judgment and expectation.",
+      "Warnings, historical examples and farewell motifs.",
+      "Attributed to Peter; authorship strongly disputed in modern scholarship."],
+
+    ["1 John",5,"Homiletic and epistolary discourse",
+      "1–2: Fellowship and obedience | 3–4: Love and discernment | 5: Faith and assurance",
+      "Love, truth, fellowship and assurance.",
+      "Recurring themes, contrasts and circular development.",
+      "Anonymous; traditionally associated with John and Johannine literature."],
+
+    ["2 John",1,"Short epistle",
+      "1–3: Greeting | 4–11: Truth, love and warning | 12–13: Conclusion",
+      "Truth, love and discernment.",
+      "Direct exhortation and contrasting conduct.",
+      "Sender identifies himself as the elder; identity debated."],
+
+    ["3 John",1,"Personal epistle",
+      "1–8: Gaius and hospitality | 9–12: Diotrephes and Demetrius | 13–15: Conclusion",
+      "Hospitality, authority and faithful conduct.",
+      "Personal commendation, contrast and criticism.",
+      "Sender identifies himself as the elder; identity debated. Verse numbering varies."],
+
+    ["Jude",1,"Epistle; warning",
+      "1–4: Purpose | 5–16: Examples and warnings | 17–25: Exhortation and doxology",
+      "Faithfulness, discernment and judgment.",
+      "Triads, vivid metaphors and Jewish traditional material.",
+      "Attributed to Jude, brother of James; identity and authorship debated."],
+
+    ["Revelation",22,"Apocalypse; prophecy; epistle",
+      "1–3: Opening vision and churches | 4–5: Heavenly throne | 6–16: Judgment visions | 17–20: Babylon and judgment | 21–22: New creation",
+      "Worship, endurance, judgment and divine victory.",
+      "Symbolic numbers, visions, recurring sequences and scriptural allusions.",
+      "Author identifies himself as John; identification with the apostle is debated."]
+  ].map((r,i)=>({
+    id:i,
+    name:r[0],
+    chapters:r[1],
+    genre:r[2],
+    outline:r[3],
+    themes:r[4],
+    technique:r[5],
+    authorship:r[6]
+  }));
+
+  const resources = [
+    ["Open Yale Courses — Hebrew Bible",
+     "Christine Hayes: historical, literary and canonical approaches.",
+     "https://oyc.yale.edu/religious-studies/rlst-145"],
+
+    ["Open Yale Courses — New Testament",
+     "Dale B. Martin: early Christian literature and historical interpretation.",
+     "https://oyc.yale.edu/religious-studies/rlst-152"],
+
+    ["Posen Library — Biblical Poetry",
+     "Hebrew poetic forms, imagery and parallel construction.",
+     "https://www.posenlibrary.com/guide/biblical-poetry"],
+
+    ["Oxford Handbook of Biblical Narrative",
+     "Tod Linafelt: Poetry and Biblical Narrative. Access may require a subscription.",
+     "https://doi.org/10.1093/oxfordhb/9780199967728.013.6"],
+
+    ["Unparalleled Poetry",
+     "Emmylou J. Grosser: biblical poetry and prose. Access may require a subscription.",
+     "https://doi.org/10.1093/oso/9780190902360.003.0008"],
+
+    ["American Bible Society — Literary Genres",
+     "Introductory discussion of different biblical literary forms.",
+     "https://www.americanbible.org/engage/bible-resources/articles/different-kinds-of-literature-in-the-bible/"],
+
+    ["Bible Odyssey",
+     "Biblical scholarship and educational research associated with the Society of Biblical Literature.",
+     "https://www.bibleodyssey.org/"],
+
+    ["STEP Bible",
+     "Original-language investigation and translation comparison.",
+     "https://www.stepbible.org/"],
+
+    ["Sefaria",
+     "Jewish textual traditions, Hebrew Scripture and commentary.",
+     "https://www.sefaria.org/"],
+
+    ["NET Bible",
+     "Translation notes and textual interpretation.",
+     "https://netbible.org/"],
+
+    ["BibleProject",
+     "Christian educational introductions to biblical literary design.",
+     "https://bibleproject.com/"],
+
+    ["World English Bible",
+     "Public-domain English Scripture translation.",
+     "https://worldenglish.bible/"]
+  ];
+
+  const devices = [
+    ["Parallelism","Poetry","Psalm 19:1",
+     "Corresponding lines develop related ideas.",
+     "The heavens and the firmament form corresponding subjects expressing divine glory.",
+     "Parallel lines may expand or intensify meaning rather than simply repeat it."],
+
+    ["Antithetical parallelism","Poetry","Proverbs 15:1",
+     "Corresponding expressions establish a contrast.",
+     "Gentle and harsh responses are associated with contrasting consequences.",
+     "A proverb expresses wisdom rather than an unconditional prediction."],
+
+    ["Progressive parallelism","Poetry","Psalm 29:1–2",
+     "Successive lines repeat and develop an expression.",
+     "Repeated calls to ascribe glory build toward worship.",
+     "Traditional parallelism categories are descriptive and can overlap."],
+
+    ["Acrostic","Poetry","Psalm 119",
+     "Successive units follow an alphabetic arrangement.",
+     "The Hebrew poem contains 22 alphabetic sections of eight verses each.",
+     "The Hebrew alphabetic pattern is usually obscured in translation."],
+
+    ["Metaphor","Figurative language","Psalm 23:1",
+     "One subject is understood through the imagery of another.",
+     "God is represented as a shepherd who provides and guides.",
+     "Not every characteristic of a shepherd is necessarily intended."],
+
+    ["Simile","Figurative language","Psalm 1:3",
+     "An explicit comparison between different subjects.",
+     "The righteous person is compared with a well-watered tree.",
+     "Interpret the comparison within the poem's wisdom framework."],
+
+    ["Personification","Figurative language","Isaiah 55:12",
+     "Nonhuman realities receive human-like actions.",
+     "Mountains sing and trees clap their hands in the restoration imagery.",
+     "Poetic imagery need not describe literal physical actions."],
+
+    ["Hyperbole","Figurative language","Matthew 7:3–5",
+     "Deliberate exaggeration emphasizes a point.",
+     "A beam in one's eye contrasts with a small object in another's eye.",
+     "The figurative contrast exposes disproportionate judgment."],
+
+    ["Metonymy","Figurative language","Luke 16:29",
+     "An associated expression stands for something related.",
+     "Moses and the prophets represent authoritative scriptural writings.",
+     "The intended association must be established from context."],
+
+    ["Synecdoche","Figurative language","Acts 27:37",
+     "A part or associated aspect represents the whole.",
+     "The Greek expression counting souls refers to persons aboard the ship.",
+     "Some classifications overlap with metonymy."],
+
+    ["Wordplay","Rhetoric","Micah 1:10–15",
+     "Similar sounds or meanings create literary associations.",
+     "Place names participate in prophetic announcements of disaster.",
+     "Several associations depend on Hebrew pronunciation and interpretation."],
+
+    ["Rhetorical question","Rhetoric","Amos 3:3–6",
+     "A question is used to advance an argument.",
+     "A sequence of questions prepares the prophetic explanation.",
+     "Examine the expected response rather than treating every question as information-seeking."],
+
+    ["Irony","Narrative","Jonah 1:5–16",
+     "A contrast emerges between expectation and actual conduct.",
+     "Foreign sailors respond with fear and concern while Jonah initially sleeps.",
+     "Irony is identified through narrative contrast, not assumed authorial sarcasm."],
+
+    ["Reversal","Narrative","Esther 7:9–10",
+     "An expected outcome is overturned.",
+     "Haman experiences the consequence intended for Mordecai.",
+     "Reversal describes the narrative arrangement, independently of historical verification."],
+
+    ["Foreshadowing","Narrative","Genesis 37:5–11",
+     "An earlier element anticipates later developments.",
+     "Joseph's dreams prepare for later scenes involving his brothers.",
+     "Distinguish literary anticipation from independently verified prediction."],
+
+    ["Intercalation","Narrative","Mark 5:21–43",
+     "One narrative is inserted within another.",
+     "The account of the woman with bleeding interrupts Jairus's story.",
+     "The relationship between the two stories is interpreted from their shared details."],
+
+    ["Inclusio","Structure","Psalm 8",
+     "Corresponding opening and closing material frames a unit.",
+     "The opening and ending expressions of praise enclose the central meditation.",
+     "A repeated phrase provides evidence for framing but not every proposed boundary."],
+
+    ["Chiasm","Structure","Mark 2:27",
+     "Corresponding elements appear in reversed order.",
+     "The relation between Sabbath and humanity is presented in reversed arrangement.",
+     "Large proposed chiastic structures require stronger evidence than superficial symmetry."],
+
+    ["Refrain","Structure","Psalm 136",
+     "A recurring expression organizes a composition.",
+     "Each verse repeats an affirmation of divine enduring love.",
+     "The refrain's wording varies between English translations."],
+
+    ["Anaphora","Rhetoric","Matthew 5:3–11",
+     "Successive statements begin with a repeated expression.",
+     "Repeated blessing formulas organize the Beatitudes.",
+     "The final blessing shifts toward direct address."],
+
+    ["Catalogue","Structure","Ecclesiastes 3:1–8",
+     "An organized series presents related examples.",
+     "Paired activities describe contrasting human circumstances.",
+     "The list is poetic and should not automatically be treated as moral endorsement."],
+
+    ["Numerical saying","Wisdom","Proverbs 30:18–19",
+     "Numbers introduce or arrange a series of observations.",
+     "A three-and-four formula introduces four remarkable things.",
+     "The formula is a literary convention rather than an arithmetic contradiction."],
+
+    ["Parable","Narrative","Luke 10:25–37",
+     "A comparative story invites judgment or understanding.",
+     "The Samaritan narrative redirects attention toward acting as a neighbor.",
+     "Distinguish contextual interpretation from unrelated allegorical additions."],
+
+    ["Allegory","Figurative language","Galatians 4:21–31",
+     "Narrative elements are explicitly related to another conceptual framework.",
+     "Paul interprets Sarah and Hagar through a covenantal contrast.",
+     "This is Paul's stated interpretive use, not a rule for allegorizing every narrative."],
+
+    ["Typology","Intertextuality","Romans 5:12–21",
+     "An earlier figure is related to a later figure through correspondence and contrast.",
+     "Paul relates Adam and Christ within his argument.",
+     "Distinguish explicit textual typology from later proposed correspondences."],
+
+    ["Quotation","Intertextuality","Matthew 2:5–6",
+     "A text incorporates identifiable earlier scriptural material.",
+     "Matthew invokes prophetic language concerning Bethlehem.",
+     "Compare the wording with Micah 5:2 and possible related scriptural formulations."],
+
+    ["Allusion","Intertextuality","Revelation 13:1–2",
+     "A text evokes an earlier passage without a formal quotation.",
+     "The beast imagery recalls motifs found in Daniel 7.",
+     "Allusions vary in strength and should be supported through specific parallels."],
+
+    ["Symbolic vision","Apocalyptic","Daniel 7:1–14",
+     "A reported vision communicates through symbolic imagery.",
+     "Beasts and heavenly judgment structure the vision.",
+     "Read the interpretation in Daniel 7:15–28 before proposing further identifications."],
+
+    ["Apocalyptic imagery","Apocalyptic","Revelation 12",
+     "Cosmic and symbolic representations communicate conflict and divine action.",
+     "The woman, dragon and child participate in a visionary narrative.",
+     "Interpretations of individual symbols differ across traditions."],
+
+    ["Prophetic disputation","Prophecy","Malachi 1:2–5",
+     "Assertion and objection structure prophetic argument.",
+     "The declaration of divine love is followed by an anticipated question.",
+     "Distinguish the rhetorical representation of the audience from a historical transcript."],
+
+    ["Covenant lawsuit imagery","Prophecy","Micah 6:1–8",
+     "Legal imagery organizes an accusation or appeal.",
+     "Mountains are summoned as witnesses within the prophetic dispute.",
+     "The lawsuit model is a literary interpretation, not necessarily a literal trial."],
+
+    ["Woe oracle","Prophecy","Isaiah 5:8–23",
+     "Repeated declarations of woe introduce condemnation.",
+     "The sequence identifies destructive forms of social conduct.",
+     "Study each oracle within the wider prophetic collection."],
+
+    ["Lament","Poetry","Psalm 13",
+     "Complaint and petition express distress.",
+     "Repeated questions are followed by appeal and confidence.",
+     "Not all biblical laments follow an identical arrangement."],
+
+    ["Doxology","Rhetoric","Romans 11:33–36",
+     "An expression of praise concludes or interrupts discourse.",
+     "Paul's argument culminates in praise of divine wisdom.",
+     "Study its relationship to the preceding argument."],
+
+    ["Genealogy","Structure","Matthew 1:1–17",
+     "A structured list establishes ancestry and identity.",
+     "The genealogy organizes generations into three stated groups.",
+     "Genealogies may be selective; compare their literary purposes."],
+
+    ["Diatribe","Rhetoric","Romans 3:1–8",
+     "Argument proceeds through questions and imagined objections.",
+     "Paul introduces questions and responses concerning divine faithfulness.",
+     "The classification describes rhetorical technique rather than proving an actual dialogue."],
+
+    ["Ethical exhortation","Rhetoric","Romans 12:9–21",
+     "Direct instructions encourage particular conduct.",
+     "A sequence of appeals describes love and communal behavior.",
+     "Connect ethical instructions with the letter's preceding argument."],
+
+    ["Symbolic action","Prophecy","Ezekiel 4:1–3",
+     "A described action communicates a prophetic message.",
+     "The model of Jerusalem represents the city's threatened siege.",
+     "Distinguish the narrated symbolic act from its interpretation."],
+
+    ["Anthropomorphism","Figurative language","Isaiah 59:1",
+     "Human bodily language describes divine action or capacity.",
+     "The divine hand and ear represent ability to save and hear.",
+     "The imagery should not settle broader theological questions independently."],
+
+    ["Merism","Figurative language","Genesis 1:1",
+     "Complementary terms express a comprehensive whole.",
+     "Heaven and earth can function together as an expression of the created totality.",
+     "Interpret the expression within its immediate cosmological context."]
+  ];
+
+  const studies = [
+    {
+      book:"Genesis",
+      chapter:1,
+      title:"Creation and literary ordering",
+      units:[
+        ["1:1–2","Opening conditions"],
+        ["1:3–13","Days one through three"],
+        ["1:14–31","Days four through six"],
+        ["2:1–3","Completion and seventh day"]
+      ],
+      observations:[
+        "Recurring divine speech introduces creative acts.",
+        "Repeated evaluation and temporal formulas organize the account.",
+        "Correspondences between the first and second groups of three days are often identified."
+      ],
+      caution:"The literary arrangement does not by itself settle questions concerning chronology, historical interpretation or cosmology.",
+      source:resources[0][2]
+    },
+    {
+      book:"Exodus",
+      chapter:15,
+      title:"The Song of the Sea",
+      units:[
+        ["15:1–12","Celebration of deliverance"],
+        ["15:13–18","Guidance, expectation and reign"],
+        ["15:19–21","Narrative transition and Miriam"]
+      ],
+      observations:[
+        "Poetic language celebrates events narrated in Exodus 14.",
+        "Divine warrior imagery expresses victory.",
+        "Repeated vocabulary and parallel clauses intensify praise."
+      ],
+      caution:"The relationship between the poem's date and the surrounding narrative is debated.",
+      source:resources[2][2]
+    },
+    {
+      book:"Psalms",
+      chapter:23,
+      title:"Shepherd and host imagery",
+      units:[
+        ["23:1–3","Provision and guidance"],
+        ["23:4","Danger and divine presence"],
+        ["23:5–6","Hospitality and continuing confidence"]
+      ],
+      observations:[
+        "Shepherd imagery shapes the opening portion.",
+        "Direct address appears in the declaration of divine presence.",
+        "Hospitality imagery develops the theme of protection and provision."
+      ],
+      caution:"The proposed divisions are analytical rather than manuscript headings.",
+      source:resources[2][2]
+    },
+    {
+      book:"Micah",
+      chapter:1,
+      title:"Judgment, geography and prophetic wordplay",
+      units:[
+        ["1:1","Prophetic superscription"],
+        ["1:2–4","Universal summons and divine appearance"],
+        ["1:5–7","Accusation and judgment of Samaria"],
+        ["1:8–9","Prophetic lament and approaching disaster"],
+        ["1:10–15","Place-name wordplay and local catastrophe"],
+        ["1:16","Concluding summons to mourning"]
+      ],
+      observations:[
+        "The superscription locates the prophetic collection in relation to Judahite kings and the cities Samaria and Jerusalem.",
+        "The opening summons expands the audience beyond a single locality.",
+        "Mountain and valley imagery conveys the overwhelming character of divine judgment.",
+        "The accusation in verse 5 links the announced judgment to covenant wrongdoing.",
+        "Verse 8 introduces first-person lament, shifting from proclamation toward mourning.",
+        "The sequence of towns uses sound associations and wordplay that are difficult to reproduce fully in English.",
+        "In verse 10, the association between Beth-le-aphrah and dust contributes to the mourning imagery.",
+        "In verse 14, Achzib participates in imagery of deception or disappointment.",
+        "The final summons to mourning presents the loss of children through exile."
+      ],
+      caution:"Several Hebrew wordplays and site identifications are debated. The poetic sequence should not automatically be reconstructed as a precise military or travel itinerary.",
+      source:"https://oyc.yale.edu/religious-studies/rlst-145/lecture-18"
+    },
+    {
+      book:"Micah",
+      chapter:6,
+      title:"Covenant accusation and ethical response",
+      units:[
+        ["6:1–5","Dispute and historical recollection"],
+        ["6:6–8","Questions concerning worship and conduct"],
+        ["6:9–16","Accusation and consequences"]
+      ],
+      observations:[
+        "The opening employs legal imagery.",
+        "Historical recollection precedes questions about acceptable worship.",
+        "Increasingly extravagant offerings appear in the rhetorical sequence.",
+        "Verse 8 provides an ethical response centered on justice, kindness and humility."
+      ],
+      caution:"The passage's rhetorical critique should not be reduced to a universal rejection of Israelite ritual.",
+      source:resources[0][2]
+    },
+    {
+      book:"Jonah",
+      chapter:4,
+      title:"Irony and the concluding question",
+      units:[
+        ["4:1–4","Jonah's objection"],
+        ["4:5–8","Plant, worm and wind"],
+        ["4:9–11","Dialogue and final question"]
+      ],
+      observations:[
+        "Jonah's anger contrasts with Nineveh's deliverance.",
+        "The plant episode creates a comparison between Jonah's concern and divine concern.",
+        "The narrative concludes with a question rather than a reported response from Jonah."
+      ],
+      caution:"Genre and historical interpretation are debated; the narrative's rhetorical effects remain open to textual examination.",
+      source:resources[0][2]
+    },
+    {
+      book:"Matthew",
+      chapter:5,
+      title:"The opening of the Sermon on the Mount",
+      units:[
+        ["5:1–2","Narrative introduction"],
+        ["5:3–12","Beatitudes"],
+        ["5:13–16","Salt and light"],
+        ["5:17–20","Law and fulfillment"],
+        ["5:21–48","Instruction and contrasting formulations"]
+      ],
+      observations:[
+        "Recurring blessing formulas establish a recognizable pattern.",
+        "Salt and light provide images of discipleship.",
+        "Repeated formulations organize the ethical teaching."
+      ],
+      caution:"The relationship between Jesus' teaching and Torah requires attention to Jewish historical context and the Gospel's argument.",
+      source:resources[1][2]
+    },
+    {
+      book:"Mark",
+      chapter:5,
+      title:"Interwoven healing narratives",
+      units:[
+        ["5:1–20","Gerasene narrative"],
+        ["5:21–24","Jairus's request"],
+        ["5:25–34","The woman with bleeding"],
+        ["5:35–43","Return to Jairus's household"]
+      ],
+      observations:[
+        "The woman's narrative interrupts and delays the resolution of Jairus's request.",
+        "Both stories develop themes of fear, faith and restoration.",
+        "The repeated reference to twelve years connects the accounts."
+      ],
+      caution:"Literary correspondence does not establish that every narrative detail is symbolic.",
+      source:resources[1][2]
+    },
+    {
+      book:"Luke",
+      chapter:15,
+      title:"Loss, recovery and celebration",
+      units:[
+        ["15:1–2","Narrative setting"],
+        ["15:3–7","Lost sheep"],
+        ["15:8–10","Lost coin"],
+        ["15:11–32","Father and two sons"]
+      ],
+      observations:[
+        "Three narratives develop recurring motifs of loss and recovery.",
+        "Celebration accompanies recovery.",
+        "The final narrative introduces the older son's resistance and an unresolved appeal."
+      ],
+      caution:"The introductory criticism of Jesus provides essential context for the parables.",
+      source:resources[1][2]
+    },
+    {
+      book:"John",
+      chapter:1,
+      title:"The prologue and testimony",
+      units:[
+        ["1:1–5","Word, creation and life"],
+        ["1:6–13","Witness and reception"],
+        ["1:14–18","Incarnation and revelation"],
+        ["1:19–34","John's testimony"],
+        ["1:35–51","Early disciples"]
+      ],
+      observations:[
+        "The opening language evokes Genesis.",
+        "Light and darkness establish recurring motifs.",
+        "The prologue introduces theological concepts developed throughout the Gospel.",
+        "Titles and testimonies shape the reader's understanding of Jesus."
+      ],
+      caution:"The poetic arrangement of the prologue and possible earlier compositional sources remain debated.",
+      source:resources[1][2]
+    },
+    {
+      book:"Romans",
+      chapter:8,
+      title:"Argument, assurance and rhetorical culmination",
+      units:[
+        ["8:1–11","Life in the Spirit"],
+        ["8:12–17","Adoption and inheritance"],
+        ["8:18–30","Suffering and hope"],
+        ["8:31–39","Concluding assurance"]
+      ],
+      observations:[
+        "Contrasts between flesh and Spirit contribute to the argument.",
+        "Family and inheritance language describes believers' relationship to God.",
+        "Creation is represented through the imagery of groaning.",
+        "Rhetorical questions lead toward the concluding assurance."
+      ],
+      caution:"Interpretation of individual theological terms requires the wider context of Romans 5–8.",
+      source:resources[1][2]
+    },
+    {
+      book:"1 Corinthians",
+      chapter:13,
+      title:"Love within Paul's discussion of spiritual gifts",
+      units:[
+        ["13:1–3","Gifts without love"],
+        ["13:4–7","Characteristics of love"],
+        ["13:8–13","Endurance and maturity"]
+      ],
+      observations:[
+        "Conditional statements expose the inadequacy of impressive actions without love.",
+        "A sequence of positive and negative descriptions defines love's conduct.",
+        "Childhood, maturity and imperfect perception function as comparative imagery."
+      ],
+      caution:"Chapters 12 and 14 establish the communal and spiritual-gifts context of this passage.",
+      source:resources[1][2]
+    },
+    {
+      book:"Revelation",
+      chapter:21,
+      title:"New creation and symbolic city",
+      units:[
+        ["21:1–8","New creation"],
+        ["21:9–21","Vision and description of the city"],
+        ["21:22–27","Divine presence and inhabitants"]
+      ],
+      observations:[
+        "New creation imagery recalls earlier prophetic traditions.",
+        "The city is introduced through bride imagery.",
+        "Measurements, precious materials and symbolic numbers contribute to the visionary description.",
+        "The absence of a temple emphasizes direct divine presence."
+      ],
+      caution:"Interpretations of the city's physical and symbolic characteristics vary among theological traditions.",
+      source:resources[1][2]
+    }
+  ];
+
+  const methods = [
+    ["Textual criticism",
+     "Investigate differences among textual witnesses before drawing conclusions from disputed wording."],
+
+    ["Source criticism",
+     "Examine possible written sources and compositional relationships. Reconstructed sources remain hypotheses."],
+
+    ["Form criticism",
+     "Identify smaller literary forms and investigate their possible historical or social functions."],
+
+    ["Redaction criticism",
+     "Study how inherited material may have been selected, arranged or modified."],
+
+    ["Narrative criticism",
+     "Examine plot, characterization, setting, perspective, conflict and reader expectations."],
+
+    ["Rhetorical criticism",
+     "Investigate how language, arrangement and argument persuade or influence an audience."],
+
+    ["Canonical criticism",
+     "Examine literary meaning within the received form and wider scriptural collection."],
+
+    ["Intertextual analysis",
+     "Investigate quotations, echoes, allusions and relationships between texts."],
+
+    ["Discourse analysis",
+     "Examine how clauses, sentences and larger units form coherent communication."],
+
+    ["Socio-literary analysis",
+     "Investigate relationships between literary representation and social or cultural settings."],
+
+    ["Reception history",
+     "Examine how readers and communities have interpreted the text across different periods."],
+
+    ["Close reading",
+     "Attend to actual wording, repetition, contrast, sequence and contextual relationships."]
+  ];
+
+  const root = document.createElement("div");
+
+  root.className = "dbla";
+
+  workspace.replaceChildren(root);
+
+  root.innerHTML = `
+  <style>
+    .dbla{
+      color:#f1efe7;
+      line-height:1.7;
+      font-size:15px;
+    }
+    .dbla *{box-sizing:border-box}
+    .dbla h2,.dbla h3,.dbla h4{
+      color:#e0c38a;
+      margin-top:0;
+    }
+    .dbla .laHero{
+      padding:30px;
+      border:1px solid #806944;
+      border-radius:18px;
+      background:radial-gradient(
+        ellipse at top right,
+        #96754155,transparent 65%
+      ),linear-gradient(135deg,#28261e,#141512);
+    }
+    .dbla .laHero h2{
+      font:clamp(32px,6vw,54px) Georgia,serif;
+      margin:12px 0;
+    }
+    .dbla .laEyebrow{
+      color:#c9aa70;
+      letter-spacing:3px;
+      font-size:11px;
+      text-transform:uppercase;
+    }
+    .dbla .laGrid{
+      display:grid;
+      grid-template-columns:repeat(
+        auto-fit,minmax(min(240px,100%),1fr)
+      );
+      gap:12px;
+      margin:15px 0;
+    }
+    .dbla .laStats{
+      display:grid;
+      grid-template-columns:repeat(
+        auto-fit,minmax(125px,1fr)
+      );
+      gap:10px;
+      margin-top:20px;
+    }
+    .dbla .laStat,.dbla .laCard{
+      background:#20211d;
+      border:1px solid #504633;
+      border-radius:12px;
+      padding:16px;
+      min-width:0;
+      overflow-wrap:anywhere;
+    }
+    .dbla .laStat strong{
+      display:block;
+      font-size:28px;
+      color:#e0c38a;
+    }
+    .dbla .laPanel{
+      margin-top:18px;
+      background:#191a17;
+      border:1px solid #34352e;
+      border-radius:14px;
+      padding:20px;
+    }
+    .dbla .laActions{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:9px;
+      margin:14px 0;
+    }
+    .dbla button,.dbla input,
+    .dbla select,.dbla textarea{
+      background:#27271f;
+      color:#f1efe7;
+      border:1px solid #5b503a;
+      border-radius:8px;
+      padding:10px 13px;
+      font:inherit;
+    }
+    .dbla input,.dbla textarea,.dbla select{
+      width:100%;
+    }
+    .dbla textarea{
+      min-height:200px;
+      resize:vertical;
+    }
+    .dbla button{cursor:pointer}
+    .dbla button:hover,.dbla button:focus-visible{
+      border-color:#e0c38a;
+      background:#403627;
+    }
+    .dbla button:disabled{
+      opacity:.4;
+      cursor:default;
+    }
+    .dbla .laActive{
+      background:#55452d;
+      border-color:#d5b77a;
+    }
+    .dbla .laMuted{color:#aaa99e}
+    .dbla .laTag{
+      display:inline-block;
+      color:#e0c38a;
+      background:#30291e;
+      border:1px solid #68583a;
+      border-radius:20px;
+      padding:4px 10px;
+      font-size:12px;
+      margin:3px;
+    }
+    .dbla .laWarning{
+      background:#332b20;
+      padding:13px;
+      border-left:3px solid #c9aa70;
+      border-radius:6px;
+      margin:15px 0;
+    }
+    .dbla .laVerse{
+      display:block;
+      width:100%;
+      text-align:left;
+      background:transparent;
+      border:0;
+      border-bottom:1px solid #34352e;
+      border-radius:0;
+      padding:12px 6px;
+      font-family:Georgia,serif;
+      font-size:17px;
+    }
+    .dbla .laVerse strong{
+      color:#c9aa70;
+      margin-right:10px;
+      font-size:12px;
+    }
+    .dbla .laSelected{
+      background:#453a27;
+      border-left:3px solid #c9aa70;
+      padding-left:10px;
+    }
+    .dbla .laUnit{
+      border-left:2px solid #c9aa70;
+      background:#24231d;
+      padding:12px 16px;
+      margin:10px 0;
+      border-radius:0 8px 8px 0;
+    }
+    .dbla .laUnit small{
+      color:#c9aa70;
+      display:block;
+      margin-bottom:4px;
+    }
+    .dbla .laText{
+      font:17px/1.85 Georgia,serif;
+    }
+    .dbla .laHighlight{
+      color:#151510;
+      background:#d5b77a;
+      border-radius:2px;
+    }
+    .dbla a{
+      color:#e0c38a;
+      overflow-wrap:anywhere;
+    }
+    .dbla label{
+      display:block;
+      font-size:12px;
+      color:#c9aa70;
+      margin-bottom:4px;
+    }
+    .dbla .laEntry{
+      padding:14px 0;
+      border-bottom:1px solid #34352e;
+    }
+    .dbla .laProgress{
+      height:7px;
+      background:#34352e;
+      border-radius:5px;
+      overflow:hidden;
+      margin:6px 0;
+    }
+    .dbla .laProgress div{
+      height:100%;
+      background:#c9aa70;
+    }
+    @media(max-width:650px){
+      .dbla .laHero{padding:20px 16px}
+      .dbla .laPanel{padding:13px}
+      .dbla .laGrid{grid-template-columns:1fr}
+    }
+  </style>
+
+  <section class="laHero">
+
+    <div class="laEyebrow">
+      DesertBible • Biblical Literary Studies
+    </div>
+
+    <h2>Literary Analysis</h2>
+
+    <p>
+      Investigate the literary architecture,
+      language, symbolism and rhetorical
+      design of Scripture.
+    </p>
+
+    <div class="laStats">
+
+      <div class="laStat">
+        <strong>66</strong>
+        Biblical books
+      </div>
+
+      <div class="laStat">
+        <strong id="laChapterCount"></strong>
+        Accessible chapters
+      </div>
+
+      <div class="laStat">
+        <strong id="laDeviceCount"></strong>
+        Literary techniques
+      </div>
+
+      <div class="laStat">
+        <strong id="laStudyCount"></strong>
+        Detailed passage studies
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="laPanel">
+
+    <div class="laActions">
+
+      <button data-la-tab="reader">
+        Passage analysis
+      </button>
+
+      <button data-la-tab="books">
+        Book introductions
+      </button>
+
+      <button data-la-tab="genres">
+        Literary genres
+      </button>
+
+      <button data-la-tab="devices">
+        Literary techniques
+      </button>
+
+      <button data-la-tab="studies">
+        Detailed studies
+      </button>
+
+      <button data-la-tab="methods">
+        Research methodologies
+      </button>
+
+      <button data-la-tab="resources">
+        Academic resources
+      </button>
+
+      <button data-la-tab="saved">
+        Saved research
+      </button>
+
+      <button data-la-tab="notes">
+        Research notebook
+      </button>
+
+    </div>
+
+    <div id="laOutput"></div>
+
+  </section>
+
+  <section class="laPanel">
+
+    <h3>Research Integrity</h3>
+
+    <p>
+      Literary observations, historical claims,
+      proposed structures and theological
+      interpretations are distinct categories
+      of research.
+    </p>
+
+    <p class="laWarning">
+      Computational word counts do not establish
+      authorial intention. Literary symmetry,
+      symbolism and proposed intertextual
+      connections require contextual evidence.
+    </p>
+
+    <p class="laMuted">
+      Book outlines and passage studies are
+      DesertBible editorial analyses.
+      Scripture supplied through Bible API
+      using public-domain translations.
+    </p>
+
+    <button id="laClose">
+      Close Literary Analysis
+    </button>
+
+  </section>
+  `;
+
+  const $ = id => root.querySelector("#"+id);
+
+  const output = $("laOutput");
+
+  const storageKey =
+    "DesertBible.literaryAnalysis.v1";
+
+  let store = {
+    bookmarks:[],
+    notes:{}
+  };
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+
+    store.bookmarks =
+      Array.isArray(saved.bookmarks)
+      ? saved.bookmarks : [];
+
+    store.notes =
+      saved.notes &&
+      typeof saved.notes === "object"
+      ? saved.notes : {};
+
+  } catch(error) {
+    console.warn(error);
+  }
+
+  let tab = "reader";
+
+  let bookIndex = 32;
+
+  let chapter = 1;
+
+  let verse = 0;
+
+  let translation = "web";
+
+  let passage = [];
+
+  let loadedReference = "";
+
+  let highlight = "";
+
+  let loadSequence = 0;
+
+  let noteReference = "";
+
+  const cache = new Map();
+
+  const stopWords = new Set(
+    ("a an the and or but of to in on for " +
+    "with by from at is are was were be " +
+    "been being that this these those it " +
+    "its he she they them his her their " +
+    "we you your our i me my as so not " +
+    "have has had will shall would should " +
+    "can could which who what when where " +
+    "there then unto upon thy thee thou " +
+    "ye thine").split(/\s+/)
+  );
+
+  function el(tag,text="",cls=""){
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if(cls) node.className = cls;
+    return node;
+  }
+
+  function btn(text,action){
+    const node = el("button",text);
+    node.type = "button";
+    node.addEventListener("click",action);
+    return node;
+  }
+
+  function link(text,url){
+    const node = el("a",text);
+    node.href = url;
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
+    return node;
+  }
+
+  function option(value,text){
+    const node = el("option",text);
+    node.value = value;
+    return node;
+  }
+
+  function actions(parent,children){
+    const row = el("div","","laActions");
+    row.append(...children);
+    parent.appendChild(row);
+    return row;
+  }
+
+  function field(parent,title,value){
+    parent.append(
+      el("h4",title),
+      el("p",value)
+    );
+  }
+
+  function labeled(title,node){
+    const wrapper = el("div");
+    const label = el("label",title);
+    const id = "la-field-" +
+      Math.random().toString(36).slice(2);
+    node.id = id;
+    label.htmlFor = id;
+    wrapper.append(label,node);
+    return wrapper;
+  }
+
+  function currentBook(){
+    return books[bookIndex];
+  }
+
+  function reference(full=false){
+    return currentBook().name+" "+chapter+
+      (!full && verse ? ":"+verse : "");
+  }
+
+  function persist(){
+    try {
+      localStorage.setItem(
+        storageKey,JSON.stringify(store)
+      );
+      return true;
+    } catch(error){
+      return false;
+    }
+  }
+
+  function download(text,name){
+    const blob = new Blob(
+      [text],
+      {type:"text/plain;charset=utf-8"}
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(
+      ()=>URL.revokeObjectURL(url),1000
+    );
+  }
+
+  async function copy(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      alert("Research copied.");
+    }catch(error){
+      download(
+        text,
+        "DesertBible-literary-research.txt"
+      );
+    }
+  }
+
+  function saveResearch(title,text){
+    const id = title;
+
+    const existing = store.bookmarks.findIndex(
+      item=>item.id===id
+    );
+
+    if(existing>=0){
+      store.bookmarks[existing] = {
+        id,title,text
+      };
+    }else{
+      store.bookmarks.push({id,title,text});
+    }
+
+    alert(
+      persist()
+      ? "Research saved."
+      : "Browser storage unavailable. Export your research."
+    );
+  }
+
+  function bookSelect(){
+    const node = el("select");
+
+    books.forEach((book,index)=>{
+      node.appendChild(
+        option(String(index),book.name)
+      );
+    });
+
+    node.value = String(bookIndex);
+
+    return node;
+  }
+
+  function chapterSelect(){
+    const node = el("select");
+
+    for(let i=1;i<=currentBook().chapters;i++){
+      node.appendChild(
+        option(String(i),"Chapter "+i)
+      );
+    }
+
+    node.value = String(chapter);
+
+    return node;
+  }
+
+  function scriptureLink(ref){
+    return "https://www.biblegateway.com/passage/?search="+
+      encodeURIComponent(ref)+"&version=KJV";
+  }
+
+  function stepLink(ref){
+    return "https://www.stepbible.org/?q="+
+      encodeURIComponent("reference="+ref);
+  }
+
+  function tokenize(text){
+    return (
+      text.toLowerCase()
+      .match(/[a-z]+(?:'[a-z]+)?/g) || []
+    );
+  }
+
+  function frequencies(text){
+    const map = new Map();
+
+    tokenize(text).forEach(word=>{
+      if(word.length<3 || stopWords.has(word)){
+        return;
+      }
+      map.set(word,(map.get(word)||0)+1);
+    });
+
+    return [...map.entries()]
+      .sort((a,b)=>b[1]-a[1] ||
+        a[0].localeCompare(b[0]));
+  }
+
+  function repeatedPhrases(rows){
+    const counts = new Map();
+
+    rows.forEach(row=>{
+      const words = tokenize(row.text);
+
+      for(let i=0;i<=words.length-3;i++){
+        const parts = words.slice(i,i+3);
+
+        if(parts.every(
+          word=>stopWords.has(word)
+        )) continue;
+
+        const phrase = parts.join(" ");
+
+        if(!counts.has(phrase)){
+          counts.set(phrase,new Set());
+        }
+
+        counts.get(phrase).add(row.verse);
+      }
+    });
+
+    return [...counts.entries()]
+      .filter(([,refs])=>refs.size>1)
+      .sort((a,b)=>b[1].size-a[1].size)
+      .slice(0,12);
+  }
+
+  function renderHighlighted(parent,text,term){
+
+    if(!term){
+      parent.appendChild(
+        document.createTextNode(text)
+      );
+      return;
+    }
+
+    const safe = term.replace(
+      /[.*+?^\${}()|[\]\\]/g,"\\$&"
+    );
+
+    const regex = new RegExp(
+      "\\b("+safe+")\\b","gi"
+    );
+
+    const parts = text.split(regex);
+
+    parts.forEach((part,index)=>{
+
+      if(index%2===1){
+
+        parent.appendChild(
+          el("mark",part,"laHighlight")
+        );
+
+      }else{
+
+        parent.appendChild(
+          document.createTextNode(part)
+        );
+      }
+    });
+  }
+
+  async function getPassage(ref,edition){
+
+    const key = edition+":"+ref;
+
+    if(cache.has(key)){
+      return cache.get(key);
+    }
+
+    const controller =
+      new AbortController();
+
+    const timeout = setTimeout(
+      ()=>controller.abort(),20000
+    );
+
+    try{
+
+      const response = await fetch(
+        "https://bible-api.com/"+
+        encodeURIComponent(ref)+
+        "?translation="+edition,
+        {signal:controller.signal}
+      );
+
+      if(!response.ok){
+        throw new Error(
+          "Scripture service HTTP "+response.status
+        );
+      }
+
+      const data = await response.json();
+
+      if(!Array.isArray(data.verses) ||
+         !data.verses.length){
+        throw new Error(
+          "No Scripture verses returned"
+        );
+      }
+
+      const rows = data.verses.map(v=>({
+        verse:Number(v.verse),
+        text:String(v.text||"").trim()
+      }));
+
+      cache.set(key,rows);
+
+      return rows;
+
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+
+  function bookReport(book){
+    return [
+      "DESERTBIBLE — BOOK LITERARY ANALYSIS",
+      book.name,
+      "Genre: "+book.genre,
+      "Authorship: "+book.authorship,
+      "Outline: "+book.outline,
+      "Themes: "+book.themes,
+      "Techniques: "+book.technique,
+      "",
+      "Editorial outline; literary divisions are interpretive.",
+      "Research references:",
+      book.id<39
+        ? resources[0][2]
+        : resources[1][2]
+    ].join("\n");
+  }
+
+  function studyReport(study){
+    return [
+      "DESERTBIBLE — DETAILED LITERARY STUDY",
+      study.book+" "+study.chapter,
+      study.title,
+      "",
+      "PROPOSED LITERARY STRUCTURE",
+      ...study.units.map(
+        unit=>unit.join(" — ")
+      ),
+      "",
+      "TEXTUAL OBSERVATIONS",
+      ...study.observations.map(
+        (point,i)=>(i+1)+". "+point
+      ),
+      "",
+      "INTERPRETIVE LIMITATIONS",
+      study.caution,
+      "",
+      "Further research:",
+      study.source,
+      "Editorial analysis by DesertBible."
+    ].join("\n");
+  }
+
+  function addStudy(parent,study){
+
+    const card = el("article","","laCard");
+
+    card.append(
+      el("span",
+        study.book+" "+study.chapter,
+        "laTag"
+      ),
+      el("h3",study.title),
+      el("h4","Proposed literary structure")
+    );
+
+    study.units.forEach(([ref,title])=>{
+      const unit = el("div","","laUnit");
+      unit.append(
+        el("small",ref),
+        el("strong",title)
+      );
+      card.appendChild(unit);
+    });
+
+    card.appendChild(
+      el("h4","Close-reading observations")
+    );
+
+    const list = el("ol");
+
+    study.observations.forEach(point=>{
+      list.appendChild(el("li",point));
+    });
+
+    card.append(
+      list,
+      el("h4","Interpretive limitations"),
+      el("p",study.caution,"laWarning"),
+      link("Further scholarly research",study.source),
+      el("p","DesertBible editorial analysis.","laMuted")
+    );
+
+    const text = studyReport(study);
+
+    actions(card,[
+      btn("Save study",()=>saveResearch(
+        study.book+" "+study.chapter+
+        " — "+study.title,text
+      )),
+      btn("Copy study",()=>copy(text)),
+      btn("Download study",()=>download(
+        text,"DesertBible-literary-study.txt"
+      )),
+      btn("Read passage",()=>{
+        bookIndex = books.findIndex(
+          b=>b.name===study.book
+        );
+        chapter = study.chapter;
+        verse = 0;
+        tab = "reader";
+        render();
+      })
+    ]);
+
+    parent.appendChild(card);
+  }
+
+  async function renderReader(){
+
+    const sequence = ++loadSequence;
+
+    const book = currentBook();
+
+    const ref = reference(true);
+
+    output.append(
+      el("h3","Interactive Passage Analysis"),
+      el("p",
+        "Read Scripture, select individual verses, examine recurring language and investigate its literary context."
+      )
+    );
+
+    const b = bookSelect();
+
+    const c = chapterSelect();
+
+    const t = el("select");
+
+    [
+      ["web","World English Bible"],
+      ["kjv","King James Version"],
+      ["asv","American Standard Version"]
+    ].forEach(([value,title])=>{
+      t.appendChild(option(value,title));
+    });
+
+    t.value = translation;
+
+    const controls = el("div","","laGrid");
+
+    controls.append(
+      labeled("Biblical book",b),
+      labeled("Chapter",c),
+      labeled("Translation",t)
+    );
+
+    output.appendChild(controls);
+
+    b.addEventListener("change",()=>{
+      bookIndex = Number(b.value);
+      chapter = 1;
+      verse = 0;
+      highlight = "";
+      render();
+    });
+
+    c.addEventListener("change",()=>{
+      chapter = Number(c.value);
+      verse = 0;
+      highlight = "";
+      render();
+    });
+
+    t.addEventListener("change",()=>{
+      translation = t.value;
+      highlight = "";
+      render();
+    });
+
+    const previous = btn(
+      "Previous chapter",()=>{
+        if(chapter>1){
+          chapter--;
+        }else if(bookIndex>0){
+          bookIndex--;
+          chapter=currentBook().chapters;
+        }
+        verse=0;
+        highlight="";
+        render();
+      }
+    );
+
+    previous.disabled =
+      bookIndex===0 && chapter===1;
+
+    const next = btn(
+      "Next chapter",()=>{
+        if(chapter<currentBook().chapters){
+          chapter++;
+        }else if(bookIndex<books.length-1){
+          bookIndex++;
+          chapter=1;
+        }
+        verse=0;
+        highlight="";
+        render();
+      }
+    );
+
+    next.disabled =
+      bookIndex===books.length-1 &&
+      chapter===currentBook().chapters;
+
+    actions(output,[
+      previous,next,
+      link("Original-language research",
+        stepLink(ref)),
+      link("External Scripture reader",
+        scriptureLink(ref))
+    ]);
+
+    const reader = el("section","","laCard");
+
+    const heading = el("h2",ref);
+
+    const status = el(
+      "p","Loading Scripture…","laMuted"
+    );
+
+    status.setAttribute("role","status");
+
+    reader.append(heading,status);
+
+    output.appendChild(reader);
+
+    const analysis = el("section","","laPanel");
+
+    output.appendChild(analysis);
+
+    try{
+
+      const rows = await getPassage(
+        ref,translation
+      );
+
+      if(sequence!==loadSequence ||
+         !root.isConnected ||
+         !reader.isConnected) return;
+
+      passage = rows;
+
+      loadedReference = ref;
+
+      if(!rows.some(v=>v.verse===verse)){
+        verse=0;
+      }
+
+      status.textContent =
+        rows.length+" verses • "+
+
+        ({
+          web:"World English Bible",
+          kjv:"King James Version",
+          asv:"American Standard Version"
+        })[translation];
+
+      const verses = el("div");
+
+      reader.appendChild(verses);
+
+      const verseHeading = el("h3","");
+
+      const verseDetail = el("div");
+
+      const selectedPanel = el(
+        "section","","laPanel"
+      );
+
+      selectedPanel.append(
+        verseHeading,verseDetail
+      );
+
+      function drawVerses(){
+
+        verses.replaceChildren();
+
+        rows.forEach(row=>{
+
+          const button = btn("",()=>{
+            verse = row.verse;
+            drawVerses();
+            drawSelection();
+          });
+
+          button.className =
+            "laVerse"+
+            (row.verse===verse
+              ? " laSelected":"");
+
+          button.setAttribute(
+            "aria-pressed",
+            String(row.verse===verse)
+          );
+
+          button.appendChild(
+            el("strong",String(row.verse))
+          );
+
+          renderHighlighted(
+            button,row.text,highlight
+          );
+
+          verses.appendChild(button);
+        });
+      }
+
+      function drawSelection(){
+
+        verseHeading.textContent =
+          verse
+          ? ref+":"+verse
+          : ref+" — Selected passage";
+
+        verseDetail.replaceChildren();
+
+        const text = verse
+          ? rows.find(row=>row.verse===verse)?.text
+          : rows.map(row=>row.text).join(" ");
+
+        verseDetail.append(
+          el("p",text||"","laText"),
+          el("h4","Verse-level research questions"),
+          el("p",
+            "Who speaks? Who is addressed? What precedes and follows this statement? Is it narrative, poetry, argument or another literary form? What relationship does it have to the chapter's larger movement?"
+          )
+        );
+
+        const researchText = [
+          reference(),
+          "Translation: "+translation.toUpperCase(),
+          text,
+          "",
+          "Book context:",
+          book.themes,
+          "Literary techniques:",
+          book.technique,
+          "Read within surrounding context."
+        ].join("\n");
+
+        actions(verseDetail,[
+          btn("Whole chapter",()=>{
+            verse=0;
+            drawVerses();
+            drawSelection();
+          }),
+          btn("Bookmark passage",()=>{
+            saveResearch(
+              reference()+" — "+translation,
+              researchText
+            );
+          }),
+          btn("Copy passage",()=>copy(text||"")),
+          btn("Open research notebook",()=>{
+            noteReference=reference();
+            tab="notes";
+            render();
+          }),
+          link("Investigate original language",
+            stepLink(reference()))
+        ]);
+      }
+
+      drawVerses();
+
+      drawSelection();
+
+      reader.appendChild(selectedPanel);
+
+      analysis.append(
+        el("h3","Textual Pattern Explorer"),
+        el("p",
+          "These results are calculated from the selected English translation. They are observations about wording, not automatic identifications of literary devices.",
+          "laWarning"
+        )
+      );
+
+      const text = rows.map(
+        row=>row.text
+      ).join(" ");
+
+      const words = tokenize(text);
+
+      const counts = frequencies(text);
+
+      const unique = new Set(words).size;
+
+      const stats = el("div","","laStats");
+
+      [
+        [words.length,"Word tokens"],
+        [unique,"Distinct forms"],
+        [rows.length,"Verses"]
+      ].forEach(([value,label])=>{
+        const card = el("div","","laStat");
+        card.append(
+          el("strong",String(value)),
+          el("span",label)
+        );
+        stats.appendChild(card);
+      });
+
+      analysis.append(stats);
+
+      const search = el("input");
+
+      search.type="search";
+
+      search.value=highlight;
+
+      search.placeholder =
+        "Highlight a word or phrase in Scripture";
+
+      search.setAttribute(
+        "aria-label","Highlight Scripture text"
+      );
+
+      search.addEventListener("input",()=>{
+        highlight=search.value.trim();
+        drawVerses();
+      });
+
+      analysis.appendChild(search);
+
+      actions(analysis,[
+        btn("Clear highlighting",()=>{
+          highlight="";
+          search.value="";
+          drawVerses();
+        }),
+        btn("Return to Scripture",()=>{
+          reader.scrollIntoView({
+            behavior:"smooth",block:"start"
+          });
+        })
+      ]);
+
+      analysis.appendChild(
+        el("h4","Frequently occurring words")
+      );
+
+      const top = counts.slice(0,15);
+
+      const maximum = top[0]?.[1] || 1;
+
+      top.forEach(([word,count])=>{
+
+        const line = el("div","","laEntry");
+
+        const bar = el("div","","laProgress");
+
+        const fill = el("div");
+
+        fill.style.width =
+          (count/maximum*100)+"%";
+
+        bar.appendChild(fill);
+
+        line.append(
+          btn(word+" — "+count,()=>{
+            highlight=word;
+            search.value=word;
+            drawVerses();
+            reader.scrollIntoView({
+              behavior:"smooth",block:"start"
+            });
+          }),
+          bar
+        );
+
+        analysis.appendChild(line);
+      });
+
+      analysis.append(
+        el("h4","Recurring three-word sequences"),
+        el("p",
+          "Sequences occurring in more than one verse.",
+          "laMuted"
+        )
+      );
+
+      const phrases = repeatedPhrases(rows);
+
+      if(!phrases.length){
+        analysis.appendChild(
+          el("p","No repeated three-word sequences detected.")
+        );
+      }
+
+      phrases.forEach(([phrase,refs])=>{
+
+        const line = el("div","","laEntry");
+
+        line.append(
+          btn(phrase,()=>{
+            highlight=phrase;
+            search.value=phrase;
+            drawVerses();
+            reader.scrollIntoView({
+              behavior:"smooth",block:"start"
+            });
+          }),
+          el("p",
+            "Verses: "+[...refs].join(", "),
+            "laMuted"
+          )
+        );
+
+        analysis.appendChild(line);
+      });
+
+      const fullReport = [
+        "DESERTBIBLE — PASSAGE PATTERN ANALYSIS",
+        ref,
+        "Translation: "+translation.toUpperCase(),
+        ...rows.map(v=>v.verse+" "+v.text),
+        "",
+        "WORD FREQUENCY",
+        ...counts.map(
+          ([word,count])=>word+": "+count
+        ),
+        "",
+        "REPEATED PHRASES",
+        ...phrases.map(
+          ([phrase,refs])=>
+            phrase+" — verses "+[...refs].join(", ")
+        ),
+        "",
+        bookReport(book),
+        "",
+        "These computational observations do not establish literary intent."
+      ].join("\n");
+
+      actions(analysis,[
+        btn("Download passage analysis",()=>{
+          download(
+            fullReport,
+            "DesertBible-passage-analysis.txt"
+          );
+        }),
+        btn("Save passage analysis",()=>{
+          saveResearch(
+            ref+" — pattern analysis",
+            fullReport
+          );
+        })
+      ]);
+
+    }catch(error){
+
+      if(sequence!==loadSequence ||
+         !reader.isConnected) return;
+
+      passage=[];
+      loadedReference="";
+
+      status.textContent =
+        "Scripture could not be loaded. "+
+        "Editorial research remains accessible.";
+
+      actions(reader,[
+        btn("Retry Scripture",render),
+        link("Read external Scripture",
+          scriptureLink(ref))
+      ]);
+
+      analysis.appendChild(
+        el("p",
+          "Live pattern analysis requires a successful Scripture response.",
+          "laWarning"
+        )
+      );
+
+      console.warn(error);
+    }
+
+    if(sequence!==loadSequence ||
+       !root.isConnected ||
+       !analysis.isConnected) return;
+
+    const context = el("section","","laPanel");
+
+    context.append(
+      el("h3","Book-level literary context"),
+      el("span",book.genre,"laTag")
+    );
+
+    field(context,"Major themes",book.themes);
+
+    field(context,
+      "Recurring literary techniques",
+      book.technique
+    );
+
+    field(context,
+      "Authorship considerations",
+      book.authorship
+    );
+
+    context.appendChild(
+      el("h4","Proposed book structure")
+    );
+
+    book.outline.split("|").forEach(unit=>{
+      context.appendChild(
+        el("div",unit.trim(),"laUnit")
+      );
+    });
+
+    context.append(
+      link("Academic introduction",
+        book.id<39
+        ? resources[0][2]
+        : resources[1][2]
+      ),
+      el("p",
+        "Book-level techniques are not automatically present in every chapter.",
+        "laWarning"
+      )
+    );
+
+    output.appendChild(context);
+
+    const matching = studies.filter(
+      study=>study.book===book.name &&
+      study.chapter===chapter
+    );
+
+    if(matching.length){
+
+      output.appendChild(
+        el("h3","Curated chapter analysis")
+      );
+
+      matching.forEach(
+        study=>addStudy(output,study)
+      );
+
+    }else{
+
+      const panel = el(
+        "section","","laPanel"
+      );
+
+      panel.append(
+        el("h3","Guided close reading"),
+        el("p",
+          "This chapter has access to the Scripture reader, computational patterns and book context. A dedicated editorial chapter study has not yet been published."
+        )
+      );
+
+      [
+        "Identify the passage boundaries and literary genre.",
+        "Identify speakers, participants and changes of perspective.",
+        "Examine repeated words, expressions and contrasting ideas.",
+        "Investigate imagery in its historical and literary context.",
+        "Compare translations and original-language wording.",
+        "Distinguish direct observations from interpretive conclusions."
+      ].forEach(point=>{
+        panel.appendChild(
+          el("div",point,"laUnit")
+        );
+      });
+
+      actions(panel,[
+        btn("Record passage observations",()=>{
+          noteReference=ref;
+          tab="notes";
+          render();
+        })
+      ]);
+
+      output.appendChild(panel);
+    }
+  }
+
+  function renderBooks(){
+
+    output.append(
+      el("h3","Complete Biblical Book Library"),
+      el("p",
+        "Explore the dominant literary forms, composition questions, major themes and proposed structural divisions of every biblical book."
+      )
+    );
+
+    const search = el("input");
+
+    search.placeholder =
+      "Search books, genres or literary themes";
+
+    search.setAttribute(
+      "aria-label","Search biblical books"
+    );
+
+    const testament = el("select");
+
+    testament.append(
+      option("all","Entire Bible"),
+      option("ot","Old Testament"),
+      option("nt","New Testament")
+    );
+
+    testament.setAttribute(
+      "aria-label","Filter testament"
+    );
+
+    const grid = el("div","","laGrid");
+
+    grid.append(search,testament);
+
+    output.appendChild(grid);
+
+    const results = el("div");
+
+    output.appendChild(results);
+
+    let page = 1;
+
+    function draw(){
+
+      results.replaceChildren();
+
+      const term = search.value
+        .trim().toLowerCase();
+
+      const matches = books.filter(book=>
+        Object.values(book).join(" ")
+          .toLowerCase().includes(term) &&
+        (
+          testament.value==="all" ||
+          (testament.value==="ot" &&
+            book.id<39) ||
+          (testament.value==="nt" &&
+            book.id>=39)
+        )
+      );
+
+      const pages = Math.max(
+        1,Math.ceil(matches.length/6)
+      );
+
+      page=Math.min(page,pages);
+
+      results.appendChild(
+        el("p",
+          matches.length+" biblical books",
+          "laMuted"
+        )
+      );
+
+      const cards = el("div","","laGrid");
+
+      matches.slice(
+        (page-1)*6,page*6
+      ).forEach(book=>{
+
+        const card = el("article","","laCard");
+
+        card.append(
+          el("h3",book.name),
+          el("span",book.genre,"laTag"),
+          el("p",book.chapters+" chapters")
+        );
+
+        field(card,"Major themes",book.themes);
+
+        field(card,"Literary techniques",
+          book.technique);
+
+        field(card,"Authorship",
+          book.authorship);
+
+        const details = el("details");
+
+        details.appendChild(
+          el("summary","View literary structure")
+        );
+
+        book.outline.split("|").forEach(unit=>{
+          details.appendChild(
+            el("div",unit.trim(),"laUnit")
+          );
+        });
+
+        details.appendChild(
+          el("p",
+            "This outline is an editorial proposal.",
+            "laMuted"
+          )
+        );
+
+        card.appendChild(details);
+
+        actions(card,[
+          btn("Read and analyze",()=>{
+            bookIndex=book.id;
+            chapter=1;
+            verse=0;
+            highlight="";
+            tab="reader";
+            render();
+          }),
+          btn("Save introduction",()=>{
+            saveResearch(
+              book.name+" — introduction",
+              bookReport(book)
+            );
+          }),
+          btn("Download",()=>download(
+            bookReport(book),
+            book.name.replace(/\s+/g,"-")+
+              "-literary-analysis.txt"
+          ))
+        ]);
+
+        card.appendChild(
+          link("Academic research",
+            book.id<39
+            ? resources[0][2]
+            : resources[1][2]
+          )
+        );
+
+        cards.appendChild(card);
+      });
+
+      results.appendChild(cards);
+
+      if(!matches.length){
+        results.appendChild(
+          el("p","No matching biblical books.")
+        );
+      }
+
+      const previous=btn("Previous",()=>{
+        page--;
+        draw();
+      });
+
+      const next=btn("Next",()=>{
+        page++;
+        draw();
+      });
+
+      previous.disabled=page<=1;
+      next.disabled=page>=pages;
+
+      actions(results,[
+        previous,
+        el("span",
+          "Page "+page+" of "+pages
+        ),
+        next
+      ]);
+    }
+
+    search.addEventListener("input",()=>{
+      page=1;
+      draw();
+    });
+
+    testament.addEventListener("change",()=>{
+      page=1;
+      draw();
+    });
+
+    draw();
+  }
+
+  function renderGenres(){
+
+    const genres = [
+      ["Narrative","Genesis 37–50",
+       "Events are arranged through plot, characters, settings, conflicts and outcomes.",
+       "Identify the narrator, character development and turning points. Distinguish narration from a character's personal claims."],
+
+      ["Law","Exodus 20–23",
+       "Commands and case-based instructions regulate covenant and social responsibilities.",
+       "Distinguish unconditional commands from conditional cases and examine their historical setting."],
+
+      ["Poetry","Psalm 19",
+       "Language is organized through poetic lines, imagery and corresponding expressions.",
+       "Compare line relationships and semantic development without requiring English rhyme."],
+
+      ["Wisdom","Proverbs 10",
+       "Instruction and observation address wise living and human experience.",
+       "Distinguish general wisdom principles from promises without exceptions."],
+
+      ["Lament","Lamentations 3",
+       "Expressions of suffering may include complaint, petition, confession or confidence.",
+       "Identify the speaker, emotional development and communal setting."],
+
+      ["Prophecy","Micah 1",
+       "Prophetic discourse communicates accusation, warning, encouragement or announced divine action.",
+       "Identify the audience, historical setting and structure of the oracle."],
+
+      ["Apocalyptic literature","Daniel 7",
+       "Visionary revelation uses symbolic imagery and supernatural perspectives.",
+       "Read accompanying interpretations before assigning meanings to symbols."],
+
+      ["Gospel","Mark 1",
+       "Narratives present Jesus through accounts of deeds, teachings, death and resurrection.",
+       "Examine each evangelist's selection, arrangement and theological emphasis."],
+
+      ["Parable","Luke 15:11–32",
+       "A comparative narrative invites reflection and response.",
+       "Study the introductory situation and concluding emphasis."],
+
+      ["Epistle","Philippians 1",
+       "Written communication addresses particular communities or individuals.",
+       "Trace occasion, argument, audience and practical instructions."],
+
+      ["Genealogy","Matthew 1:1–17",
+       "Ancestral relationships are arranged to communicate descent and identity.",
+       "Investigate selection, grouping and the genealogy's literary function."],
+
+      ["Prayer","Daniel 9:4–19",
+       "Direct address to God expresses petition, confession, praise or thanksgiving.",
+       "Identify the occasion, repeated appeals and relationship to covenant tradition."],
+
+      ["Vision report","Ezekiel 1",
+       "A speaker reports revelatory experiences through descriptive and symbolic language.",
+       "Distinguish observed imagery, interpretation and narrative setting."],
+
+      ["Historical document","Ezra 4:11–22",
+       "Letters or administrative records are incorporated within a wider narrative.",
+       "Distinguish the apparent document form from questions about transmission and historical authenticity."],
+
+      ["Discourse and sermon","Matthew 5–7",
+       "Extended speech develops teaching or persuasive argument.",
+       "Trace transitions, repeated formulations and the relationship between successive claims."]
+    ];
+
+    output.append(
+      el("h3","Biblical Literary Genres"),
+      el("p",
+        "Genres are overlapping descriptive categories. One biblical book may contain several different forms."
+      )
+    );
+
+    const grid = el("div","","laGrid");
+
+    genres.forEach(([name,ref,definition,method])=>{
+
+      const card = el("article","","laCard");
+
+      card.append(
+        el("h3",name),
+        el("p",definition),
+        link(ref,scriptureLink(ref))
+      );
+
+      field(card,"How to investigate",method);
+
+      grid.appendChild(card);
+    });
+
+    output.append(
+      grid,
+      link("Further reading on literary forms",
+        resources[5][2])
+    );
+  }
+
+  function renderDevices(){
+
+    output.append(
+      el("h3","Literary Techniques Encyclopedia"),
+      el("p",
+        "Investigate definitions, textual examples, literary functions and interpretive limitations."
+      )
+    );
+
+    const search = el("input");
+
+    search.placeholder =
+      "Search chiasm, parallelism, symbolism…";
+
+    search.setAttribute(
+      "aria-label","Search literary devices"
+    );
+
+    const filter = el("select");
+
+    filter.appendChild(
+      option("all","All literary categories")
+    );
+
+    [...new Set(
+      devices.map(device=>device[1])
+    )].sort().forEach(type=>{
+      filter.appendChild(option(type,type));
+    });
+
+    filter.setAttribute(
+      "aria-label","Filter literary category"
+    );
+
+    const controls = el("div","","laGrid");
+
+    controls.append(search,filter);
+
+    output.appendChild(controls);
+
+    const results = el("div");
+
+    output.appendChild(results);
+
+    let page=1;
+
+    function draw(){
+
+      results.replaceChildren();
+
+      const term=search.value
+        .trim().toLowerCase();
+
+      const matches=devices.filter(device=>
+        device.join(" ").toLowerCase()
+          .includes(term) &&
+        (
+          filter.value==="all" ||
+          device[1]===filter.value
+        )
+      );
+
+      const pages=Math.max(
+        1,Math.ceil(matches.length/8)
+      );
+
+      page=Math.min(page,pages);
+
+      results.appendChild(
+        el("p",
+          matches.length+" literary techniques",
+          "laMuted"
+        )
+      );
+
+      const grid=el("div","","laGrid");
+
+      matches.slice(
+        (page-1)*8,page*8
+      ).forEach(device=>{
+
+        const [
+          name,type,ref,definition,
+          observation,caution
+        ]=device;
+
+        const card=el(
+          "article","","laCard"
+        );
+
+        card.append(
+          el("span",type,"laTag"),
+          el("h3",name),
+          el("p",definition),
+          link(ref,scriptureLink(ref))
+        );
+
+        field(card,
+          "Textual observation",observation);
+
+        card.append(
+          el("h4","Interpretive caution"),
+          el("p",caution,"laWarning")
+        );
+
+        const report=[
+          name,type,ref,definition,
+          observation,caution,
+          scriptureLink(ref),
+          "DesertBible editorial example."
+        ].join("\n\n");
+
+        actions(card,[
+          btn("Save technique",()=>{
+            saveResearch(
+              name+" — "+ref,report
+            );
+          }),
+          btn("Copy analysis",()=>copy(report)),
+          link("Original language",stepLink(ref))
+        ]);
+
+        grid.appendChild(card);
+      });
+
+      results.appendChild(grid);
+
+      if(!matches.length){
+        results.appendChild(
+          el("p","No matching literary techniques.")
+        );
+      }
+
+      const previous=btn("Previous",()=>{
+        page--;
+        draw();
+      });
+
+      const next=btn("Next",()=>{
+        page++;
+        draw();
+      });
+
+      previous.disabled=page<=1;
+      next.disabled=page>=pages;
+
+      actions(results,[
+        previous,
+        el("span",
+          "Page "+page+" of "+pages),
+        next
+      ]);
+    }
+
+    search.addEventListener("input",()=>{
+      page=1;
+      draw();
+    });
+
+    filter.addEventListener("change",()=>{
+      page=1;
+      draw();
+    });
+
+    draw();
+  }
+
+  function renderStudies(){
+
+    output.append(
+      el("h3","Detailed Literary Case Studies"),
+      el("p",
+        "Explore manually prepared passage studies with proposed structural divisions, specific textual observations and interpretive cautions."
+      )
+    );
+
+    const search=el("input");
+
+    search.placeholder=
+      "Search Micah, Psalms, Romans…";
+
+    search.setAttribute(
+      "aria-label","Search detailed studies"
+    );
+
+    output.appendChild(search);
+
+    const results=el("div");
+
+    output.appendChild(results);
+
+    function draw(){
+
+      results.replaceChildren();
+
+      const term=search.value
+        .toLowerCase().trim();
+
+      const matches=studies.filter(study=>
+        JSON.stringify(study)
+          .toLowerCase().includes(term)
+      );
+
+      results.appendChild(
+        el("p",
+          matches.length+" available studies",
+          "laMuted"
+        )
+      );
+
+      matches.forEach(study=>{
+        const section=el(
+          "section","","laPanel"
+        );
+
+        addStudy(section,study);
+
+        results.appendChild(section);
+      });
+
+      if(!matches.length){
+        results.appendChild(
+          el("p","No matching curated studies.")
+        );
+      }
+    }
+
+    search.addEventListener("input",draw);
+
+    draw();
+  }
+
+  function renderMethods(){
+
+    output.append(
+      el("h3","Literary Research Methodologies"),
+      el("p",
+        "Different methods investigate different questions. Their conclusions should be assessed using the evidence appropriate to each method."
+      )
+    );
+
+    methods.forEach(([name,description],i)=>{
+
+      const card=el("div","","laEntry");
+
+      card.append(
+        el("span",
+          String(i+1).padStart(2,"0"),
+          "laTag"
+        ),
+        el("h4",name),
+        el("p",description)
+      );
+
+      output.appendChild(card);
+    });
+
+    const panel=el(
+      "section","","laPanel"
+    );
+
+    panel.appendChild(
+      el("h3","Research verification checklist")
+    );
+
+    [
+      "Read the complete literary unit.",
+      "Compare multiple translations.",
+      "Consult the Hebrew or Greek text.",
+      "Check relevant textual variants.",
+      "Identify the genre and historical setting.",
+      "Document evidence for structural proposals.",
+      "Examine competing interpretations.",
+      "Distinguish observation from inference.",
+      "Record sources and precise references.",
+      "State unresolved questions clearly."
+    ].forEach(text=>{
+
+      const label=el("label");
+
+      label.style.fontSize="15px";
+
+      label.style.color="#f1efe7";
+
+      label.style.display="flex";
+
+      label.style.alignItems="center";
+
+      label.style.gap="10px";
+
+      label.style.padding="8px 0";
+
+      const check=document.createElement("input");
+
+      check.type="checkbox";
+
+      check.style.width="auto";
+
+      label.append(
+        check,
+        el("span",text)
+      );
+
+      panel.appendChild(label);
+    });
+
+    output.appendChild(panel);
+
+    actions(output,[
+      link("Hebrew Bible academic lectures",
+        resources[0][2]),
+      link("New Testament academic lectures",
+        resources[1][2])
+    ]);
+  }
+
+  function renderResources(){
+
+    output.append(
+      el("h3","Academic Research Library"),
+      el("p",
+        "Institutional lectures, scholarly publications, original-language resources and educational introductions."
+      )
+    );
+
+    const grid=el("div","","laGrid");
+
+    resources.forEach(([name,desc,url])=>{
+
+      const card=el(
+        "article","","laCard"
+      );
+
+      card.append(
+        el("h3",name),
+        el("p",desc),
+        link("Open research resource",url)
+      );
+
+      grid.appendChild(card);
+    });
+
+    output.append(
+      grid,
+      el("p",
+        "External publications represent their respective authors' methods and conclusions. Some academic publications require institutional access.",
+        "laMuted"
+      )
+    );
+  }
+
+  function renderSaved(){
+
+    output.append(
+      el("h3","Saved Literary Research")
+    );
+
+    if(!store.bookmarks.length){
+
+      output.appendChild(
+        el("p",
+          "Saved passages, introductions and literary studies will appear here."
+        )
+      );
+
+      return;
+    }
+
+    store.bookmarks.forEach(item=>{
+
+      const card=el(
+        "article","","laCard"
+      );
+
+      card.style.marginBottom="12px";
+
+      card.appendChild(
+        el("h3",item.title)
+      );
+
+      const details=el("details");
+
+      const text=el(
+        "p",item.text
+      );
+
+      text.style.whiteSpace="pre-wrap";
+
+      details.append(
+        el("summary","Read saved research"),
+        text
+      );
+
+      card.appendChild(details);
+
+      actions(card,[
+        btn("Copy",()=>copy(item.text)),
+        btn("Download",()=>download(
+          item.text,
+          "DesertBible-saved-literary-study.txt"
+        )),
+        btn("Remove",()=>{
+          store.bookmarks =
+            store.bookmarks.filter(
+              saved=>saved.id!==item.id
+            );
+
+          persist();
+
+          render();
+        })
+      ]);
+
+      output.appendChild(card);
+    });
+
+    actions(output,[
+      btn("Export all saved research",()=>{
+        download(
+          store.bookmarks.map(item=>item.text)
+            .join("\n\n================\n\n"),
+          "DesertBible-literary-library.txt"
+        );
+      })
+    ]);
+  }
+
+  function renderNotes(){
+
+    output.append(
+      el("h3","Literary Research Notebook"),
+      el("p",
+        "Maintain reference-specific observations, interpretive questions and research citations."
+      )
+    );
+
+    const ref=el("input");
+
+    ref.value =
+      noteReference || reference();
+
+    ref.placeholder="Biblical reference";
+
+    output.appendChild(
+      labeled("Study reference",ref)
+    );
+
+    let activeReference=ref.value.trim();
+
+    const textarea=el("textarea");
+
+    textarea.placeholder=
+      "Record literary observations, supporting references, competing interpretations and unresolved questions.";
+
+    textarea.setAttribute(
+      "aria-label","Literary research notes"
+    );
+
+    textarea.value=
+      store.notes[activeReference] || "";
+
+    output.appendChild(textarea);
+
+    const status=el("p","","laMuted");
+
+    status.setAttribute("role","status");
+
+    function saveNote(){
+
+      if(!activeReference) return;
+
+      store.notes[activeReference]=
+        textarea.value;
+
+      status.textContent=
+        persist()
+        ? "Research saved locally."
+        : "Storage unavailable. Export your notes.";
+    }
+
+    textarea.addEventListener(
+      "input",saveNote
+    );
+
+    function openNote(newReference){
+
+      saveNote();
+
+      activeReference=newReference.trim();
+
+      noteReference=activeReference;
+
+      ref.value=activeReference;
+
+      textarea.value=
+        store.notes[activeReference] || "";
+
+      status.textContent="";
+    }
+
+    ref.addEventListener("change",()=>{
+      openNote(ref.value);
+    });
+
+    actions(output,[
+      btn("Save notes",saveNote),
+
+      btn("Insert research framework",()=>{
+
+        textarea.value+=
+          (textarea.value?"\n\n":"")+
+          "TEXTUAL OBSERVATIONS\n\n"+
+          "LITERARY GENRE AND STRUCTURE\n\n"+
+          "ORIGINAL-LANGUAGE CONSIDERATIONS\n\n"+
+          "HISTORICAL CONTEXT\n\n"+
+          "COMPETING INTERPRETATIONS\n\n"+
+          "SUPPORTING SOURCES\n\n"+
+          "REMAINING QUESTIONS\n";
+
+        saveNote();
+      }),
+
+      btn("Copy notes",()=>{
+        copy(activeReference+"\n\n"+
+          textarea.value);
+      }),
+
+      btn("Download notes",()=>{
+        download(
+          activeReference+"\n\n"+
+          textarea.value,
+          "DesertBible-literary-notes.txt"
+        );
+      }),
+
+      btn("Export entire notebook",()=>{
+        saveNote();
+
+        download(
+          Object.entries(store.notes)
+            .map(([ref,note])=>
+              ref+"\n\n"+note)
+            .join("\n\n============\n\n"),
+          "DesertBible-literary-notebook.txt"
+        );
+      })
+    ]);
+
+    output.append(status);
+
+    const entries=Object.keys(store.notes)
+      .filter(key=>key.trim());
+
+    if(entries.length){
+
+      output.appendChild(
+        el("h4","Stored research references")
+      );
+
+      entries.forEach(key=>{
+
+        const row=el(
+          "div","","laActions"
+        );
+
+        row.append(
+          btn(key,()=>openNote(key)),
+
+          btn("Delete",()=>{
+
+            if(!confirm(
+              "Delete notes for "+key+"?"
+            )) return;
+
+            delete store.notes[key];
+
+            if(activeReference===key){
+              textarea.value="";
+              activeReference="";
+              noteReference="";
+            }
+
+            persist();
+
+            render();
+          })
+        );
+
+        output.appendChild(row);
+      });
+    }
+
+    output.appendChild(
+      el("p",
+        "Notes and bookmarks are stored in this browser, not a synchronized user account. Export important research for backup.",
+        "laMuted"
+      )
+    );
+  }
+
+  function render(){
+
+    loadSequence++;
+
+    output.replaceChildren();
+
+    root.querySelectorAll(
+      "[data-la-tab]"
+    ).forEach(button=>{
+
+      const active=
+        button.dataset.laTab===tab;
+
+      button.classList.toggle(
+        "laActive",active
+      );
+
+      button.setAttribute(
+        "aria-pressed",String(active)
+      );
+    });
+
+    const views={
+      reader:renderReader,
+      books:renderBooks,
+      genres:renderGenres,
+      devices:renderDevices,
+      studies:renderStudies,
+      methods:renderMethods,
+      resources:renderResources,
+      saved:renderSaved,
+      notes:renderNotes
+    };
+
+    views[tab]?.();
+  }
+
+  $("laChapterCount").textContent=
+    books.reduce(
+      (total,book)=>total+book.chapters,0
+    ).toLocaleString();
+
+  $("laDeviceCount").textContent=
+    devices.length;
+
+  $("laStudyCount").textContent=
+    studies.length;
+
+  root.querySelectorAll(
+    "[data-la-tab]"
+  ).forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+      tab=button.dataset.laTab;
+
+      render();
+    });
+  });
+
+  $("laClose").addEventListener("click",()=>{
+    loadSequence++;
+    workspace.remove();
+  });
+
+  render();
+
+  workspace.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+
 
