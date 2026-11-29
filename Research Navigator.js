@@ -978,145 +978,275 @@
       });
     }
 
-    function renderDiscover() {
-      const panel = card(content);
+   let conversation = [];
 
-      make("h3", "What would you like to investigate?", panel);
+function renderDiscover() {
+  const panel = card(content);
 
-      const query = input(
-        panel,
-        "Search Scripture, history, manuscripts, people...",
-        lastQuery
+  panel.style.padding = "clamp(20px, 5vw, 40px)";
+
+  const title = make(
+    "h2",
+    "What would you like to investigate?",
+    panel
+  );
+
+  title.style.textAlign = "center";
+  title.style.fontSize = "1.65em";
+
+  const subtitle = make(
+    "p",
+    "Explore Scripture. Discover evidence. Follow the sources.",
+    panel
+  );
+
+  subtitle.style.textAlign = "center";
+
+  const composer = make("div", null, panel);
+
+  composer.style.cssText = `
+    border: 1px solid #c9aa70;
+    border-radius: 22px;
+    padding: 15px;
+    margin: 24px 0;
+  `;
+
+  const query = make("textarea", null, composer);
+
+  query.placeholder =
+    "What would you like to investigate?";
+
+  query.setAttribute(
+    "aria-label",
+    "What would you like to investigate?"
+  );
+
+  query.style.cssText = `
+    width: 100%;
+    min-height: 100px;
+    border: none;
+    background: transparent;
+    resize: vertical;
+    outline: none;
+  `;
+
+  const actions = row(composer);
+
+  button(actions, "🎙 Voice", () => {
+    voiceSearch(query);
+  });
+
+  const submit = button(actions, "↑", () => {
+    investigate(query.value);
+  });
+
+  submit.className = "dbn-primary";
+
+  submit.style.cssText = `
+    margin-left: auto;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    padding: 0;
+  `;
+
+  query.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      investigate(query.value);
+    }
+  });
+
+  const shortcuts = make("div", null, panel);
+
+  shortcuts.className = "dbn-map";
+
+  [
+    ["📖 Explore Scripture", "Scripture & translations"],
+    ["🏛 Historical evidence", "Historical context"],
+    ["א Original languages", "Original languages"],
+    ["📜 Ancient documents", "Ancient documents"]
+  ].forEach(([label, category]) => {
+    button(shortcuts, label, () => {
+      openCategory(category);
+    });
+  });
+
+  button(shortcuts, "◎ Research connections", () => {
+    open("Connections");
+  });
+
+  button(shortcuts, "▤ My study workspace", () => {
+    open("Notebook");
+  });
+
+  const footer = make(
+    "small",
+    "All 66 books · Source-based discovery",
+    panel
+  );
+
+  footer.style.display = "block";
+  footer.style.textAlign = "center";
+
+  const integrity = make(
+    "p",
+    "Your research guide retrieves existing DesertBible material. It does not generate independent historical or theological conclusions.",
+    panel
+  );
+
+  integrity.style.fontSize = ".8em";
+  integrity.style.textAlign = "center";
+
+  conversation.forEach(message => {
+    const entry = card(content);
+
+    make(
+      "small",
+      message.role === "user"
+        ? "YOUR INVESTIGATION"
+        : "RESEARCH NAVIGATOR",
+      entry
+    );
+
+    make("p", message.text, entry);
+  });
+
+  if (lastQuery) {
+    const guide = card(content);
+
+    make("small", "RESEARCH NAVIGATOR", guide);
+
+    const reference =
+      findReference(lastQuery) || lastReference;
+
+    if (reference) {
+      make(
+        "h3",
+        `Investigate ${reference.title}`,
+        guide
       );
 
-      const actions = row(panel);
-
-      const searchButton = button(
-        actions,
-        "Discover research",
-        () => search(query.value)
+      make(
+        "p",
+        "Begin with the biblical passage itself, then examine the available research materials and their supporting sources.",
+        guide
       );
 
-      searchButton.className = "dbn-primary";
-
-      button(actions, "Voice search", () => {
-        voiceSearch(query);
+      button(guide, "Open " + reference.title, () => {
+        openScripture(reference);
       });
 
-      button(actions, "Clear", () => {
-        lastQuery = "";
-        lastReference = null;
-        results = [];
-        searchSequence++;
-        render();
-      });
-
-      query.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          search(query.value);
-        }
-      });
-
-      const reference =
-        findReference(lastQuery) || lastReference;
-
-      if (reference) {
-        const passage = card(content);
-
-        make("small", "Scripture destination", passage);
-        make("h3", reference.title, passage);
-
-        button(passage, "Read Scripture", () => {
-          openScripture(reference);
-        });
-
-        button(passage, "Read aloud", async () => {
-          try {
-            const response = await fetch(
-              `https://bible-api.com/${
-                encodeURIComponent(reference.title)
-              }?translation=web`
-            );
-
-            if (!response.ok) throw new Error();
-
-            const data = await response.json();
-
-            if (!data.text) throw new Error();
-
-            speak(data.text);
-          } catch {
-            say("Scripture text could not be retrieved.");
-          }
-        });
-
-        button(passage, "Save passage", () => {
-          saveBookmark({
-            id: reference.title,
-            title: reference.title,
-            text: reference.title,
-            reference,
-            kind: "Scripture"
-          });
-        });
-      }
-
-      if (!lastQuery) {
-        make("h3", "Explore the Bible", content);
-
-        const suggestions = row(content);
-
-        [
-          "Genesis 1",
-          "Exodus 12",
-          "Dead Sea Scrolls",
-          "Ancient Jerusalem",
-          "John 1",
-          "Romans 8",
-          "Revelation 22"
-        ].forEach(text => {
-          button(suggestions, text, () => search(text));
-        });
-      }
-
-      if (lastQuery && results.length) {
-        make(
-          "h3",
-          `${results.length} matching research excerpts`,
-          content
-        );
-
-        results.slice(0, visibleCount).forEach(item => {
-          renderResult(item, content);
-        });
-
-        if (results.length > visibleCount) {
-          button(content, "Show more research", () => {
-            visibleCount += 20;
-            render();
-          });
-        }
-      } else if (lastQuery) {
-        make(
-          "p",
-          "No matching indexed excerpts are currently displayed. Try a more specific term or explore the research categories below.",
-          content
-        );
-      }
-
-      make("h3", "Research destinations", content);
-
-      const destinations = make("div", null, content);
-      destinations.className = "dbn-map";
-
-      getCategories().forEach(item => {
-        button(destinations, item.title, () => {
-          openCategory(item.title);
+      button(guide, "Save passage", () => {
+        saveBookmark({
+          id: reference.title,
+          title: reference.title,
+          text: reference.title,
+          reference,
+          kind: "Scripture"
         });
       });
     }
 
+    if (results.length) {
+      make(
+        "p",
+        `I found ${results.length} matching excerpts in the existing research index. These are keyword matches, not independently verified answers. Examine the complete research records and citations before drawing conclusions.`,
+        guide
+      );
+
+      const groups = new Map();
+
+      results.forEach(item => {
+        if (!groups.has(item.category)) {
+          groups.set(item.category, []);
+        }
+
+        groups.get(item.category).push(item);
+      });
+
+      groups.forEach((items, category) => {
+        const destination = card(content);
+
+        make("h3", category, destination);
+
+        make(
+          "p",
+          `${items.length} matching excerpts`,
+          destination
+        );
+
+        button(destination, "Open research category", () => {
+          openCategory(category);
+        });
+      });
+
+      make("h3", "Retrieved research excerpts", content);
+
+      results.slice(0, visibleCount).forEach(item => {
+        renderResult(item, content);
+      });
+
+      if (results.length > visibleCount) {
+        button(content, "Explore more results", () => {
+          visibleCount += 20;
+          render();
+        });
+      }
+
+      const followups = card(content);
+
+      make(
+        "h3",
+        "Where would you like to investigate next?",
+        followups
+      );
+
+      [...groups.keys()].slice(0, 6).forEach(category => {
+        button(followups, category, () => {
+          investigate(
+            category + " " +
+            (lastReference?.title || lastQuery)
+          );
+        });
+      });
+
+    } else {
+      make(
+        "p",
+        "No matching excerpts are currently displayed. The research index may still be loading, or the requested material may not be indexed. I will not invent an answer to fill that gap.",
+        guide
+      );
+    }
+
+    button(content, "Start new investigation", () => {
+      conversation = [];
+      lastQuery = "";
+      lastReference = null;
+      results = [];
+      searchSequence++;
+      render();
+    });
+  }
+}
+
+function investigate(value) {
+  const question = String(value || "").trim();
+
+  if (!question) return;
+
+  conversation.push({
+    role: "user",
+    text: question
+  });
+
+  conversation = conversation.slice(-30);
+
+  results = [];
+
+  search(question);
+}
     function renderConnections() {
       make("h3", "Research connections", content);
 
@@ -1716,7 +1846,8 @@
       "Search DesertBible research"
     );
 
-    oldSearch.replaceWith(newSearch);
+  oldSearch.replaceWith(newSearch);
+toolbar.style.display = "none";
 
     newSearch.addEventListener("keydown", event => {
       if (event.key === "Enter") {
