@@ -1889,12 +1889,22 @@ toolbar.style.display = "none";
       }
     };
 
-    applySettings();
+       applySettings();
+    currentTab = "Discover";
+    root.hidden = false;
+    render();
+
+    const reopen = button(
+      document.querySelector(".nav-links"),
+      "Research Navigator",
+      () => open("Discover")
+    );
   };
 
-  if (document.readyState === "loading") {
+ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
   }
 })();
+
