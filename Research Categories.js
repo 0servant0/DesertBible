@@ -95,6 +95,10 @@ if (item[0].trim().toLowerCase() === "scholarly commentary") {
   openPlacesGeography(workspace);
   return;
 }
+    if (item[0].trim().toLowerCase() === "literary analysis") {
+  openLiteraryAnalysis(workspace);
+  return;
+}
   const passage = document.querySelector("#scripture h2").textContent;
 
   workspace.innerHTML = `
