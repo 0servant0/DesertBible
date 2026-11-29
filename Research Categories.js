@@ -99,7 +99,11 @@ if (item[0].trim().toLowerCase() === "scholarly commentary") {
   openLiteraryAnalysis(workspace);
   return;
 }
-  const passage = document.querySelector("#scripture h2").textContent;
+    if (item[0].trim().toLowerCase() === "historical context") {
+  openHistoricalContextResearch(workspace);
+  return;
+      
+}  const passage = document.querySelector("#scripture h2").textContent;
 
   workspace.innerHTML = `
     <div class="eyebrow">DESERTBIBLE RESEARCH</div>
