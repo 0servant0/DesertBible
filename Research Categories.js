@@ -2619,6 +2619,89 @@ function openCrossReferences(workspace) {
           retrieved: new Date().toISOString()
         };
 
+         // DESERTBIBLE — Unified Cross-References database
+
+        const database = window.DesertBibleDatabase;
+
+        if (database) {
+
+          for (const [code, connections] of bySource) {
+
+            const id = `XR-${code}`;
+
+            if (database.get(id)) continue;
+
+            const reference = humanReference(code);
+
+            const related = [...connections]
+              .sort((a, b) => b.score - a.score);
+
+            const passages = [...new Set([
+              reference,
+              ...related.map(edge =>
+                humanReference(edge.to)
+              )
+            ])];
+
+            database.register({
+              id,
+
+              title: `${reference} — Cross-references`,
+
+              category: "Cross-references",
+
+              description: [
+                `Primary passage: ${reference}`,
+
+                `Outgoing connections: ${related.length}`,
+
+                "Related biblical passages:",
+
+                ...related.map(edge =>
+                  `${humanReference(edge.to)} — Dataset score: ${edge.score}`
+                )
+              ].join("\n"),
+
+              provenance:
+                "OpenBible.info cross-reference dataset",
+
+              significance:
+                "Supports investigation of biblical parallels, quotations, recurring themes and related passages.",
+
+              limitations:
+                "Dataset scores represent relevance rankings, not probabilities of historical or theological accuracy. A suggested connection does not establish direct quotation, authorial intention or prophetic fulfillment.",
+
+              evidenceType:
+                "Indexed biblical cross-reference relationships",
+
+              passages,
+
+              citations: [
+                {
+                  title: "OpenBible.info Cross References",
+                  url: originalSource
+                },
+                {
+                  title: "Retrieved cross-reference dataset",
+                  url: sourceURL
+                },
+                {
+                  title: "Dataset repository",
+                  url: repository
+                },
+                {
+                  title: "Dataset licensing reference",
+                  url: license
+                }
+              ]
+            });
+
+          }
+
+        }
+
+        // END — Unified Cross-References database
+
         window.DesertBibleCrossReferenceIndex = index;
 
         return index;
