@@ -9939,6 +9939,67 @@ function openAncientDocuments(workspace) {
     links:row[13]
   }));
 
+   // DESERTBIBLE — Unified Ancient Documents database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    records.forEach(record => {
+      if (database.get(record.id)) return;
+
+      const citations = new Map();
+
+      function addCitation(title, url) {
+        if (!title || !url) return;
+
+        try {
+          const parsed = new URL(url);
+
+          if (parsed.protocol !== "https:") return;
+
+          citations.set(parsed.href, {
+            title,
+            url: parsed.href
+          });
+        } catch (_) {}
+      }
+
+      record.links.forEach(link => {
+        addCitation(link[0], link[1]);
+      });
+
+      record.collections.forEach(key => {
+        const collection = collections[key];
+
+        if (collection) {
+          addCitation(
+            collection[0],
+            collection[1]
+          );
+        }
+      });
+
+      database.register({
+        id: record.id,
+        title: record.title,
+        category: "Ancient documents",
+        description: record.description,
+        date: record.date,
+        provenance: record.origin,
+        significance: record.significance,
+        limitations: record.limitations,
+        evidenceType:
+          relations[record.relation] ||
+          record.relation,
+        passages: record.passages,
+        citations: Array.from(citations.values())
+      });
+    });
+  }
+
+  // END — Unified Ancient Documents database
+
+
   const bibleBooks = [
     "Genesis","Exodus","Leviticus","Numbers",
     "Deuteronomy","Joshua","Judges","Ruth",
