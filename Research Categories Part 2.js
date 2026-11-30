@@ -11939,6 +11939,46 @@ function openArchaeology(workspace) {
     imageQuery:row[13]
   }));
 
+   // DESERTBIBLE — Unified Archaeology database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    records.forEach(record => {
+      if (database.get(record.id)) return;
+
+      const citations = record.sources
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source[0],
+          url: source[1]
+        }));
+
+      database.register({
+        id: record.id,
+        title: record.title,
+        category: "Archaeology",
+        description: record.description,
+        date: record.date,
+        provenance: [
+          record.location,
+          record.region
+        ].filter(Boolean).join(" — "),
+        significance: record.significance,
+        limitations: record.limitations,
+        evidenceType:
+          evidence[record.evidence]?.title ||
+          record.evidence,
+        passages: record.references,
+        citations
+      });
+    });
+  }
+
+  // END — Unified Archaeology database
+
+
   const methods = [
     [
       "Stratigraphy",
