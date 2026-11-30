@@ -4027,6 +4027,88 @@ function openProphecyFulfillment(workspace) {
     ]
   ];
 
+    // DESERTBIBLE — Supplementary prophetic research
+
+  if (database) {
+
+    function pfSlug(value) {
+      return String(value)
+        .normalize("NFKD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function pfRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Prophecy & fulfillment",
+          ...record
+        });
+      }
+    }
+
+    // Historical timeline
+
+    historicalTimeline.forEach(event => {
+      pfRegister({
+        id: `PF-TIMELINE-${pfSlug(event[1])}`,
+        title: event[1],
+        date: event[0],
+        description: event[3],
+        passages: [event[2]],
+        evidenceType: "Prophetic historical context",
+        limitations:
+          "Historical context alone does not establish supernatural fulfillment.",
+        citations: []
+      });
+    });
+
+    // Supporting ancient documents
+
+    evidenceDocuments.forEach(document => {
+
+      const source = sources[document.source];
+
+      pfRegister({
+        id: `PF-EVIDENCE-${pfSlug(document.title)}`,
+        title: document.title,
+        date: document.date,
+        description: document.detail,
+        significance: document.detail,
+        limitations: document.limit,
+        evidenceType: document.type,
+        passages: [],
+        citations: source
+          ? [{
+              title: source[0],
+              url: source[1]
+            }]
+          : []
+      });
+
+    });
+
+    // Interpretive frameworks
+
+    frameworks.forEach(framework => {
+      pfRegister({
+        id: `PF-FRAMEWORK-${pfSlug(framework[0])}`,
+        title: framework[0],
+        description: framework[1],
+        evidenceType: "Prophetic interpretive framework",
+        limitations:
+          "An interpretive framework is not independent evidence that a prophecy has been fulfilled.",
+        passages: [],
+        citations: []
+      });
+    });
+
+  }
+
+  // END — Supplementary prophetic research
+
+
   const verificationQuestions = [
     "What does the passage actually say in its literary context?",
     "What historical circumstances confronted its original audience?",
