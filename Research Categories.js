@@ -6665,6 +6665,41 @@ function openHistoricalTimeline(workspace) {
 
   }));
 
+   // DESERTBIBLE — Unified Historical Timeline database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    data.forEach(event => {
+      if (database.get(event.id)) return;
+
+      const citations = event.sources
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source.name,
+          url: source.url
+        }));
+
+      database.register({
+        id: event.id,
+        title: event.title,
+        category: "Historical timeline",
+        description: event.description,
+        date: event.date,
+        provenance: event.location,
+        significance: periods[event.period],
+        limitations: event.limitation,
+        evidenceType: statusLabels[event.status],
+        passages: event.references,
+        citations
+      });
+    });
+  }
+
+  // END — Unified Historical Timeline database
+
+
   const root = document.createElement("div");
 
   workspace.replaceChildren(root);
