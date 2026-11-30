@@ -963,6 +963,82 @@ if (item[0].trim().toLowerCase() === "scholarly commentary") {
         retrieved: new Date().toISOString()
       };
 
+       // DESERTBIBLE — Unified Scripture & Translations database
+
+      const database = window.DesertBibleDatabase;
+
+      if (database) {
+
+        try {
+
+          const translationID = edition.id.toUpperCase();
+
+          for (const [number, text] of verses) {
+
+            const reference =
+              `${book[0]} ${chapter}:${number}`;
+
+            const recordID =
+              `ST-${translationID}-${book[1]}-${chapter}-${number}`;
+
+            if (database.get(recordID)) continue;
+
+            database.register({
+              id: recordID,
+
+              title: `${reference} — ${edition.short}`,
+
+              category: "Scripture & translations",
+
+              description: [
+                text,
+                `Translation: ${edition.name}`,
+                `Translation history: ${edition.history}`
+              ].join("\n\n"),
+
+              provenance: edition.name,
+
+              significance:
+                "Biblical passage for reading, translation comparison and contextual research.",
+
+              limitations: [
+                edition.rights,
+                "Verse numbering and textual readings may differ between editions.",
+                "Translation differences require contextual and original-language analysis."
+              ].join("\n\n"),
+
+              evidenceType:
+                "English biblical translation",
+
+              passages: [reference],
+
+              citations: [
+                {
+                  title: `${edition.name} — ${book[0]} ${chapter}`,
+                  url: result.url
+                },
+                {
+                  title: `${edition.name} — Edition resource`,
+                  url: edition.source
+                }
+              ]
+            });
+
+          }
+
+        } catch (error) {
+
+          console.error(
+            "DesertBible Scripture indexing failed:",
+            error
+          );
+
+        }
+
+      }
+
+      // END — Unified Scripture & Translations database
+
       cache.set(url, result);
       return result;
     }
