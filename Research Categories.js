@@ -4607,6 +4607,80 @@ function openPeopleFigures(workspace) {
       loadedSource = result.url;
       retrievedAt = result.retrieved;
 
+        // DESERTBIBLE — Unified Visual Exploration database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    records.forEach(record => {
+
+      if (database.get(record.id)) return;
+
+      const source = sources[record.source];
+      const citations = [];
+
+      if (record.direct) {
+        citations.push({
+          title: `${record.title} — Direct resource`,
+          url: record.direct
+        });
+      }
+
+      if (source) {
+        citations.push({
+          title: `${source.name} — Research collection`,
+          url: source.url
+        });
+      }
+
+      const coordinates =
+        Number.isFinite(record.lat) &&
+        Number.isFinite(record.lon)
+          ? `Representative coordinates: ${record.lat}, ${record.lon}`
+          : "";
+
+      database.register({
+        id: record.id,
+        title: record.title,
+        category: "Visual exploration",
+
+        description: [
+          record.description,
+          `Visual classification: ${record.type}`,
+          `Historical region: ${record.region}`,
+          coordinates
+        ].filter(Boolean).join("\n\n"),
+
+        date: record.date,
+        provenance: record.region,
+        significance: record.significance,
+
+        limitations: [
+          record.limitation,
+          record.type === "Reconstructions"
+            ? "Modern reconstructions must not be confused with surviving ancient evidence."
+            : "",
+          "Collection links are research resources and do not necessarily identify a specific artifact or image."
+        ].filter(Boolean).join("\n\n"),
+
+        evidenceType:
+          record.type === "Reconstructions"
+            ? "Modern historical reconstruction"
+            : `Visual research — ${record.type}`,
+
+        passages: record.scripture
+          .split(";")
+          .map(reference => reference.trim())
+          .filter(Boolean),
+
+        citations
+      });
+
+    });
+  }
+
+  // END — Unified Visual Exploration database
+
       $("pfCount").textContent =
         people.length.toLocaleString();
 
