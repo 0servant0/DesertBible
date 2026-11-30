@@ -15546,6 +15546,147 @@ function openTheology(workspace) {
 
   ];
 
+   // DESERTBIBLE — Unified Theology database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    function thCitations(keys) {
+      return [...new Set(keys)]
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source[0],
+          url: source[2]
+        }));
+    }
+
+    function thRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Theology",
+          ...record
+        });
+      }
+    }
+
+    function thSlug(value) {
+      return String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    // Biblical doctrines
+
+    doctrines.forEach(doctrine => {
+      thRegister({
+        id: doctrine.id,
+        title: doctrine.title,
+        description: doctrine.description,
+        significance: doctrine.significance,
+        limitations: doctrine.debate,
+        evidenceType:
+          `Theological interpretation — ${doctrine.discipline}`,
+        passages: doctrine.references,
+        citations: thCitations(doctrine.sources)
+      });
+    });
+
+    // Christian theological traditions
+
+    traditions.forEach(tradition => {
+      thRegister({
+        id: `TH-TRADITION-${thSlug(tradition[0])}`,
+        title: tradition[0],
+
+        description: [
+          `Authority: ${tradition[1]}`,
+          `Doctrinal emphasis: ${tradition[2]}`,
+          `Distinctive teachings: ${tradition[3]}`
+        ].join("\n\n"),
+
+        evidenceType: "Denominational theology",
+
+        limitations:
+          "General tradition overview. Individual churches and theologians may differ.",
+
+        passages: [],
+        citations: thCitations(tradition[4])
+      });
+    });
+
+    // Theological debates
+
+    debates.forEach(debate => {
+      thRegister({
+        id: `TH-DEBATE-${thSlug(debate.title)}`,
+        title: debate.title,
+
+        description: [
+          debate.question,
+          ...debate.views.map(view =>
+            `${view[0]}: ${view[1]}`
+          )
+        ].join("\n\n"),
+
+        evidenceType: "Comparative theology",
+
+        limitations:
+          "These are competing theological interpretations, not independently established historical conclusions.",
+
+        passages: debate.refs,
+
+        citations: thCitations(
+          debate.views.map(view => view[2])
+        )
+      });
+    });
+
+    // Historical theology
+
+    history.forEach(event => {
+      thRegister({
+        id: `TH-HISTORY-${thSlug(event[1])}`,
+        title: event[1],
+        date: event[0],
+        description: event[2],
+        evidenceType: "Historical theology",
+        passages: [],
+        citations: thCitations(event[3])
+      });
+    });
+
+    // Theologians and Christian scholars
+
+    thinkers.forEach(thinker => {
+      thRegister({
+        id: `TH-THINKER-${thSlug(thinker[0])}`,
+        title: thinker[0],
+        date: thinker[1],
+
+        description: [
+          `Representative work: ${thinker[2]}`,
+          `Research contributions: ${thinker[3]}`
+        ].join("\n\n"),
+
+        significance: thinker[3],
+        evidenceType: "Theologian profile",
+
+        limitations:
+          "Research profile, not a direct quotation or comprehensive account of the author's theology.",
+
+        passages: [],
+        citations: thCitations([thinker[4]])
+      });
+    });
+
+  }
+
+  // END — Unified Theology database
+
+  
   const disciplines = [...new Set(
     doctrines.map(d => d.discipline)
   )].sort();
