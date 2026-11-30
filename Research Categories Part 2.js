@@ -31495,6 +31495,138 @@ function openHistoricalContextResearch(workspace) {
     ["451 CE","Council of Chalcedon","Issued a major formulation concerning Christ's divinity and humanity.","ccel"]
   ];
 
+   // DESERTBIBLE — Unified Historical Context database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    function hcCitations(keys) {
+      return [...new Set(keys)]
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source[0],
+          url: source[2]
+        }));
+    }
+
+    function hcRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Historical context",
+          ...record
+        });
+      }
+    }
+
+    // Biblical book backgrounds
+
+    books.forEach(book => {
+      const period = periods.find(
+        item => item.id === book.period
+      );
+
+      hcRegister({
+        id: `HC-BOOK-${book.id + 1}`,
+        title: `${book.name} — Historical background`,
+        description: [
+          `Historical background: ${book.background}`,
+          `Audience: ${book.audience}`,
+          `Authorship: ${book.authorship}`
+        ].join("\n\n"),
+        date: book.date,
+        provenance: period?.region || "",
+        significance: period?.name || "",
+        limitations: period?.caution || "",
+        evidenceType: "Historical and literary overview",
+        passages: [book.name],
+        citations: hcCitations([book.source])
+      });
+    });
+
+    // Historical periods
+
+    periods.forEach(period => {
+      hcRegister({
+        id: `HC-PERIOD-${period.id}`,
+        title: period.name,
+        description: [
+          `Political setting: ${period.politics}`,
+          `Society: ${period.society}`,
+          `Religion: ${period.religion}`
+        ].join("\n\n"),
+        date: period.date,
+        provenance: period.region,
+        limitations: period.caution,
+        evidenceType: "Historical period overview",
+        passages: period.refs,
+        citations: hcCitations(period.sources)
+      });
+    });
+
+    // Historical evidence
+
+    evidence.forEach((record, index) => {
+      hcRegister({
+        id: `HC-EVIDENCE-${index + 1}`,
+        title: record[0],
+        description: record[4],
+        date: record[1],
+        evidenceType: record[2],
+        passages: record[3]
+          .split(";")
+          .map(value => value.trim())
+          .filter(Boolean),
+        limitations: record[5],
+        citations: hcCitations([record[6]])
+      });
+    });
+
+    // Passage-specific historical studies
+
+    studies.forEach(study => {
+      hcRegister({
+        id: `HC-STUDY-${study.book.replace(
+          /\s+/g, "-"
+        )}-${study.chapter}`,
+        title: `${study.book} ${study.chapter} — ${study.title}`,
+        description: [
+          `Historical setting: ${study.setting}`,
+          `Politics: ${study.politics}`,
+          `Society: ${study.society}`,
+          `Religion: ${study.religion}`,
+          `Related evidence: ${study.evidence.join("; ")}`
+        ].join("\n\n"),
+        date: study.date,
+        significance: study.points.join("\n"),
+        limitations: study.caution,
+        evidenceType: "Passage-specific historical study",
+        passages: [
+          `${study.book} ${study.chapter}`
+        ],
+        citations: hcCitations(study.sources)
+      });
+    });
+
+    // Church history and reception
+
+    reception.forEach((record, index) => {
+      hcRegister({
+        id: `HC-RECEPTION-${index + 1}`,
+        title: record[1],
+        description: record[2],
+        date: record[0],
+        evidenceType: "Church and reception history",
+        passages: [],
+        citations: hcCitations([record[3]])
+      });
+    });
+  }
+
+  // END — Unified Historical Context database
+
+
   const root = document.createElement("div");
 
   root.className = "dbhc";
