@@ -18837,6 +18837,51 @@ function openManuscripts(workspace) {
     archives:r[11]
   }));
 
+  // DESERTBIBLE — Unified Manuscripts database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    manuscripts.forEach(manuscript => {
+      if (database.get(manuscript.id)) return;
+
+      const citations = manuscript.archives
+        .map(key => archives[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source[0],
+          url: source[2]
+        }));
+
+      database.register({
+        id: manuscript.id,
+        title: manuscript.name,
+        category: "Manuscripts",
+
+        description: [
+          `Manuscript identifier: ${manuscript.identifier}`,
+          `Classification: ${manuscript.group}`,
+          `Language: ${manuscript.language}`,
+          `Material: ${manuscript.material}`,
+          `Preserved contents: ${manuscript.contents}`,
+          `Repository: ${manuscript.repository}`,
+          manuscript.significance
+        ].join("\n\n"),
+
+        date: manuscript.date,
+        provenance: manuscript.repository,
+        significance: manuscript.significance,
+        limitations: manuscript.limitation,
+        evidenceType: manuscript.group,
+        passages: [manuscript.contents],
+        citations
+      });
+    });
+  }
+
+  // END — Unified Manuscripts database
+
+
   const variants = [
 
     {
