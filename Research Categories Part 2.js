@@ -3727,6 +3727,65 @@ function openProphecyFulfillment(workspace) {
     fulfillment,evidence,alternatives,limits,sourceIds
   }));
 
+   // DESERTBIBLE — Unified Prophecy & Fulfillment database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    records.forEach(record => {
+
+      if (database.get(record.id)) return;
+
+      const citations = record.sourceIds
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: source[0],
+          url: source[1]
+        }));
+
+      database.register({
+        id: record.id,
+        title: record.title,
+        category: "Prophecy & fulfillment",
+
+        description: [
+          `Prophetic passage: ${record.prophecy}`,
+
+          `Original historical and literary context:\n${record.context}`,
+
+          `Fulfillment claim or later application:\n${record.fulfillment}`,
+
+          `Historical and textual evidence:\n${record.evidence}`,
+
+          `Alternative interpretations:\n${record.alternatives}`
+        ].join("\n\n"),
+
+        significance: record.fulfillment,
+
+        limitations: record.limits,
+
+        evidenceType:
+          classifications[record.category],
+
+        passages: [
+          ...new Set([
+            record.prophecy,
+            ...record.related
+          ])
+        ],
+
+        citations
+      });
+
+    });
+
+  }
+
+  // END — Unified Prophecy & Fulfillment database
+
+
   const historicalTimeline = [
     [
       "Approximately 734–732 BCE",
