@@ -881,6 +881,70 @@ function openCultureDailyLife(workspace) {
     id,title,category,era,text,context,evidence,limits,refs,sourceIds
   }));
 
+  // DESERTBIBLE — Unified Culture & Daily Life database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+    records.forEach(record => {
+
+      const id = `CL-${record.id}`;
+
+      if (database.get(id)) return;
+
+      const historicalPeriods = periods
+        .filter(period =>
+          record.era.includes(period[0])
+        );
+
+      const citations = record.sourceIds
+        .map(key => sources[key])
+        .filter(Boolean)
+        .map(source => ({
+          title: `${source.author} — ${source.title}`,
+          url: source.url
+        }));
+
+      database.register({
+        id,
+        title: record.title,
+        category: "Culture & daily life",
+
+        description: [
+          `Cultural classification: ${record.category}`,
+          `Biblical description: ${record.text}`,
+          `Historical context: ${record.context}`,
+          `Evidence to examine: ${record.evidence}`
+        ].join("\n\n"),
+
+        date: historicalPeriods
+          .map(period => period[2])
+          .join("; "),
+
+        provenance: historicalPeriods
+          .map(period => period[1])
+          .join("; "),
+
+        significance: record.context,
+
+        limitations: [
+          record.limits,
+          "Historical summaries are editorial syntheses. General collection links are research starting points rather than verified citations to individual artifacts."
+        ].join("\n\n"),
+
+        evidenceType:
+          "Historical and cultural synthesis",
+
+        passages: record.refs,
+
+        citations
+      });
+    });
+  }
+
+  // END — Unified Culture & Daily Life database
+
+  
   const books = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation".split("|");
 
   const chapterCounts = [
