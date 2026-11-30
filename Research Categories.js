@@ -12882,6 +12882,141 @@ function openScholarlyCommentary(workspace) {
 
   };
 
+ // DESERTBIBLE — Unified Scholarly Commentary database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    function scRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Scholarly commentary",
+          ...record
+        });
+      }
+    }
+
+    function scSlug(value) {
+      return String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function scCitation(title, url) {
+      return url ? [{ title, url }] : [];
+    }
+
+    // Historical commentary profiles
+
+    sources.forEach(source => {
+
+      const passages = books
+        .filter((book, index) => {
+          if (source.scope === "ot") return index < 39;
+          if (source.scope === "nt") return index >= 39;
+          return source.scope === "all";
+        })
+        .map(book => book[0]);
+
+      scRegister({
+        id: `SC-COMMENTARY-${source.id}`,
+        title: source.title,
+
+        description: [
+          `Author: ${source.author}`,
+          `Tradition: ${source.tradition}`,
+          `Coverage: ${source.coverage}`,
+          `Method: ${source.method}`,
+          source.importance
+        ].join("\n\n"),
+
+        date: source.date,
+        provenance: source.author,
+        significance: source.importance,
+        limitations: source.limitation,
+        evidenceType: source.group,
+        passages,
+        citations: scCitation(
+          source.title,
+          source.url
+        )
+      });
+    });
+
+    // Contemporary scholars and academic resources
+
+    academicResources.forEach(resource => {
+      scRegister({
+        id: `SC-RESOURCE-${scSlug(resource.title)}`,
+        title: resource.title,
+        description: resource.description,
+        provenance: resource.institution,
+        evidenceType: resource.type,
+
+        limitations:
+          "Resource profile, not an attributed quotation or independently verified scholarly conclusion.",
+
+        passages: [],
+        citations: scCitation(
+          resource.title,
+          resource.url
+        )
+      });
+    });
+
+    // Early Church Fathers
+
+    fathers.forEach(father => {
+      scRegister({
+        id: `SC-FATHER-${scSlug(father[0])}`,
+        title: `${father[0]} — ${father[2]}`,
+        description: father[3],
+        date: father[1],
+        provenance: father[0],
+        evidenceType: "Patristic interpretation",
+
+        limitations:
+          "Historical interpretation must be distinguished from the original biblical text and independently established historical evidence.",
+
+        passages: [],
+        citations: scCitation(
+          father[2],
+          father[4]
+        )
+      });
+    });
+
+    // Biblical book research guides
+
+    Object.entries(guides).forEach(
+      ([bookName, topics]) => {
+
+        scRegister({
+          id: `SC-GUIDE-${scSlug(bookName)}`,
+          title: `${bookName} — Research guide`,
+
+          description: topics
+            .map(topic => `• ${topic}`)
+            .join("\n"),
+
+          evidenceType: "Editorial research guide",
+
+          limitations:
+            "DesertBible study directions, not quotations or attributed scholar summaries.",
+
+          passages: [bookName],
+          citations: []
+        });
+
+      }
+    );
+  }
+
+  // END — Unified Scholarly Commentary database
+
+  
   const root = document.createElement("div");
 
   workspace.replaceChildren(root);
