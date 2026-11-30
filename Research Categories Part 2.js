@@ -8604,6 +8604,110 @@ function openOriginalLanguages(workspace) {
     "Specific theological formulations require analysis beyond dictionary definitions."]
   ];
 
+    // DESERTBIBLE — Unified Original Languages database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    function olRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Original languages",
+          ...record
+        });
+      }
+    }
+
+    function olSlug(value) {
+      return String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    // Hebrew and Greek vocabulary
+
+    vocabulary.forEach(entry => {
+
+      olRegister({
+        id: `OL-VOCAB-${entry[0]}`,
+        title: `${entry[2]} — ${entry[3]}`,
+
+        description: [
+          `Strong's identifier: ${entry[0]}`,
+          `Language: ${entry[1]}`,
+          `Original word: ${entry[2]}`,
+          `Transliteration: ${entry[3]}`,
+          `Semantic range: ${entry[4]}`
+        ].join("\n\n"),
+
+        significance: entry[4],
+        limitations: entry[6],
+
+        evidenceType:
+          `${entry[1]} lexical research`,
+
+        passages: entry[5]
+          .split(";")
+          .map(reference => reference.trim())
+          .filter(Boolean),
+
+        citations: []
+      });
+
+    });
+
+    // Hebrew and Greek grammatical research
+
+    grammar.forEach(entry => {
+
+      olRegister({
+        id: `OL-GRAMMAR-${olSlug(entry[0])}-${olSlug(entry[1])}`,
+        title: `${entry[0]} — ${entry[1]}`,
+
+        description: [
+          entry[2],
+          `Example: ${entry[3]}`
+        ].join("\n\n"),
+
+        significance: entry[2],
+        limitations: entry[4],
+        evidenceType: "Grammatical explanation",
+        passages: [],
+        citations: []
+      });
+
+    });
+
+    // Original-language research resources
+
+    resources.forEach(resource => {
+
+      olRegister({
+        id: `OL-RESOURCE-${olSlug(resource.name)}`,
+        title: resource.name,
+        description: resource.description,
+        evidenceType: resource.type,
+
+        limitations:
+          "Research resource. Consult the original edition, documentation and licensing terms before reproducing or interpreting its data.",
+
+        passages: [],
+
+        citations: [{
+          title: resource.name,
+          url: resource.url
+        }]
+      });
+
+    });
+
+  }
+
+  // END — Unified Original Languages database
+
+
   const root = document.createElement("div");
 
   root.className = "dbol";
@@ -10728,6 +10832,43 @@ function openOriginalLanguages(workspace) {
       ]
     ];
 
+  // DESERTBIBLE — Unified Textual Traditions
+
+    if (window.DesertBibleDatabase) {
+
+      traditions.forEach(entry => {
+
+        const id = "OL-TEXT-" +
+          entry[0].toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+        if (window.DesertBibleDatabase.get(id)) {
+          return;
+        }
+
+        window.DesertBibleDatabase.register({
+          id,
+          title: entry[0],
+          category: "Original languages",
+          description: entry[1],
+          limitations: entry[2],
+          evidenceType: "Biblical textual tradition",
+          passages: [],
+          citations: [{
+            title: `${entry[0]} — Research resource`,
+            url: entry[3]
+          }]
+        });
+
+      });
+
+    }
+
+    // END — Unified Textual Traditions
+
+
+    
     output.append(
       make("h3","Textual Traditions"),
 
