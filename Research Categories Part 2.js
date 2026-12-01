@@ -23527,6 +23527,64 @@ async function openPlacesGeography(workspace) {
 
   }));
 
+    // DESERTBIBLE — Unified Places & Geography database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    profiles.forEach(place => {
+
+      if (database.get(place.id)) return;
+
+      database.register({
+
+        id: place.id,
+        title: place.name,
+        category: "Places & geography",
+
+        description: [
+          place.history,
+          `Region: ${place.region}`,
+          `Classification: ${place.type}`,
+          `Modern identification: ${place.modern}`,
+          `Identification confidence: ${place.confidence}`,
+
+          Number.isFinite(place.lat) &&
+          Number.isFinite(place.lon)
+            ? `Representative coordinates: ${place.lat}, ${place.lon}`
+            : ""
+
+        ].filter(Boolean).join("\n\n"),
+
+        provenance: place.region,
+
+        significance: place.history,
+
+        limitations: [
+          place.limitation,
+          "Representative coordinates do not establish the exact boundaries of an ancient settlement."
+        ].filter(Boolean).join("\n\n"),
+
+        evidenceType:
+          `Historical geography — ${place.confidence}`,
+
+        passages: String(place.references || "")
+          .split(";")
+          .map(ref => ref.trim())
+          .filter(Boolean),
+
+        citations: []
+
+      });
+
+    });
+
+  }
+
+  // END — Unified Places & Geography database
+
+
   const journeys = [
 
     {
