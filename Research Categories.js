@@ -4766,6 +4766,123 @@ function openPeopleFigures(workspace) {
       loadedSource = result.url;
       retrievedAt = result.retrieved;
 
+        // DESERTBIBLE — Unified People & Figures database
+
+      const database = window.DesertBibleDatabase;
+
+      if (database) {
+
+        people.forEach(person => {
+
+          const id = `PERSON-${person.id}`;
+
+          if (database.get(id)) return;
+
+          const passages = person.references
+            .map(ref => ref.label)
+            .filter(Boolean);
+
+          const relationships = Object.entries(
+            person.raw.relations || {}
+          ).flatMap(([role, value]) => {
+
+            const entries = Array.isArray(value)
+              ? value : [value];
+
+            return entries.map(entry => {
+
+              const identifier =
+                typeof entry === "string"
+                  ? entry
+                  : entry?.id || entry?.name;
+
+              if (!identifier) return "";
+
+              const related = peopleMap.get(identifier);
+
+              return `${role.replace(/_/g, " ")}: ${
+                related
+                  ? `${related.name} (${related.id})`
+                  : identifier
+              }`;
+
+            }).filter(Boolean);
+
+          });
+
+          database.register({
+            id,
+            title: person.name,
+            category: "People & figures",
+
+            description: [
+              `Biblical identity: ${person.name}`,
+              `Identifier: ${person.id}`,
+              `Alternative names: ${person.variants.join(", ")}`,
+              `Scripture references: ${passages.join("; ")}`,
+              relationships.join("\n")
+            ].filter(Boolean).join("\n\n"),
+
+            provenance: "Retrieved biblical person dataset",
+
+            significance:
+              "Identifies biblical individuals and their recorded relationships.",
+
+            limitations:
+              "Dataset relationships and biblical references are not independent historical attestations.",
+
+            evidenceType: "Biblical identity dataset",
+
+            passages,
+
+            citations: [{
+              title: "Exact retrieved person dataset",
+              url: loadedSource
+            }]
+          });
+
+        });
+
+        evidence.forEach(record => {
+
+          const id = "PERSON-EVIDENCE-" +
+            record.name.toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-");
+
+          if (database.get(id)) return;
+
+          database.register({
+            id,
+            title: `${record.name} — Historical evidence`,
+            category: "People & figures",
+
+            description: [
+              `Historical role: ${record.role}`,
+              `Period: ${record.period}`,
+              `Biblical account: ${record.biblical}`,
+              `Associated artifact: ${record.object}`,
+              record.finding
+            ].join("\n\n"),
+
+            date: record.date,
+            significance: record.finding,
+            limitations: record.limitation,
+            evidenceType: record.status,
+            passages: record.passages,
+
+            citations: [{
+              title: record.institution,
+              url: record.url
+            }]
+          });
+
+        });
+
+      }
+
+      // END — Unified People & Figures database
+
+
        $("pfCount").textContent =
         people.length.toLocaleString();
 
