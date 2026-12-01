@@ -610,120 +610,53 @@
       return output;
     }
 
-    async function buildIndex() {
-      if (indexing) return indexing;
+     async function buildIndex() {
 
-      indexing = (async () => {
+      const database = window.DesertBibleDatabase;
+
+      if (!database) {
         records = [];
+        say("Research database unavailable.");
+        return records;
+      }
 
-        let loaded = 0;
-        let failed = 0;
+      say("Loading research records...");
 
-        say("Reading the existing research catalogue...");
+      if (window.DesertBibleIndex) {
+        await window.DesertBibleIndex.initialize();
+      }
 
-        const availableCategories =
-          getCategories().map(item => item.title);
+      const categories = getCategories();
 
-        for (const file of sourceFiles) {
-          try {
-            const response = await fetch(file, {
-              cache: "no-cache"
-            });
+      records = database.all().map(record => {
 
-            if (!response.ok) {
-              throw new Error("Source unavailable");
-            }
-
-            const source = await response.text();
-
-            const functions = [
-              ...source.matchAll(
-                /(?:async\s+)?function\s+(open\w+)\s*\(/g
-              )
-            ];
-
-            const strings = extractSourceStrings(source);
-
-            let functionIndex = -1;
-
-            for (const item of strings) {
-              while (
-                functionIndex + 1 < functions.length &&
-                functions[functionIndex + 1].index
-                  <= item.offset
-              ) {
-                functionIndex++;
-              }
-
-              if (functionIndex < 0) continue;
-
-              const functionName =
-                functions[functionIndex][1];
-
-              const category =
-                functionCategories[functionName];
-
-              if (
-                !category ||
-                !availableCategories.includes(category)
-              ) {
-                continue;
-              }
-
-              const text = item.text;
-
-              if (
-                text.length < 75 ||
-                text.length > 5000 ||
-                /^https?:\/\//i.test(text) ||
-                !/\s/.test(text)
-              ) {
-                continue;
-              }
-
-              records.push({
-                id: `${file}:${item.offset}`,
-                title: category,
-                category,
-                text,
-                file,
-                offset: item.offset,
-                kind: "Source excerpt"
-              });
-            }
-
-            loaded++;
-          } catch {
-            failed++;
-          }
-        }
-
-        const seen = new Set();
-
-        records = records.filter(item => {
-          const key =
-            item.category + normalize(item.text);
-
-          if (seen.has(key)) return false;
-
-          seen.add(key);
-          item.searchText = normalize(
-            item.category + " " + item.text
-          );
-
-          return true;
-        });
-
-        say(
-          `${records.length.toLocaleString()} searchable excerpts · ` +
-          `${loaded}/${sourceFiles.length} research files loaded` +
-          (failed ? " · Some sources unavailable" : "")
+        const category = categories.find(item =>
+          normalize(item.title) ===
+          normalize(record.category)
         );
 
-        return records;
-      })();
+        return {
+          ...record,
+          category: category
+            ? category.title
+            : record.category,
+          text: record.description,
+          kind: record.evidenceType ||
+            "Research record",
+          searchText: normalize(record.searchText)
+        };
 
-      return indexing;
+      });
+
+      const stats = database.statistics();
+
+      say(
+        `${stats.totalRecords.toLocaleString()} research records · ` +
+        `${stats.citedRecords.toLocaleString()} records with citations`
+      );
+
+      return records;
+
     }
 
     const stopWords = new Set([
@@ -748,30 +681,43 @@
       ];
     }
 
-    function rank(item, query) {
+   function rank(item, query) {
+
       const words = tokens(query);
 
-      const text = item.searchText ||
-        normalize(item.title + " " + item.text);
+      if (!words.length) return 0;
+
+      const title = normalize(item.title);
+      const text = normalize(item.searchText);
+      const passages = normalize(
+        (item.passages || []).join(" ")
+      );
 
       let score = 0;
+      let matched = 0;
 
       for (const word of words) {
+
+        if (
+          title.includes(word) ||
+          text.includes(word) ||
+          passages.includes(word)
+        ) matched++;
+
+        if (title.includes(word)) score += 12;
+        if (passages.includes(word)) score += 8;
         if (text.includes(word)) score += 3;
 
-        if (normalize(item.category).includes(word)) {
-          score += 2;
-        }
       }
 
-      if (
-        normalize(query).length > 3 &&
-        text.includes(normalize(query))
-      ) {
-        score += 12;
-      }
+      const phrase = normalize(query);
 
-      return score;
+      if (title.includes(phrase)) score += 35;
+      if (passages.includes(phrase)) score += 25;
+      if (text.includes(phrase)) score += 15;
+
+      return score * (matched / words.length);
+
     }
 
     let searchSequence = 0;
@@ -832,7 +778,7 @@
       render();
 
       say(
-        `${results.length.toLocaleString()} matching source excerpts. ` +
+        `${results.length.toLocaleString()} matching Research Records. ` +
         "Matches are search results, not verified conclusions."
       );
 
@@ -915,11 +861,58 @@
 
       const excerpt = make("p", item.text, panel);
 
+     const details = [
+        ["Historical date", item.date],
+        ["Provenance", item.provenance],
+        ["Significance", item.significance],
+        ["Evidence limitations", item.limitations],
+        ["Scripture references",
+          (item.passages || []).join("; ")]
+      ];
+
+      details.forEach(([label, value]) => {
+
+        if (!value) return;
+
+        make("h4", label, panel);
+        make("p", String(value), panel);
+
+      });
+
+      make("h4", "Sources & citations", panel);
+
+      if (item.citations?.length) {
+
+        item.citations.forEach(source => {
+
+          const entry = make("p", null, panel);
+
+          const link = make(
+            "a", source.title, entry
+          );
+
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+        });
+
+      } else {
+
+        make(
+          "p",
+          "No individual citation assigned to this record.",
+          panel
+        );
+
+      }
+
       make(
         "small",
-        "Retrieved from the existing DesertBible research code.",
+        "Research record — not independently reviewed.",
         panel
       );
+
 
       const actions = row(panel);
 
@@ -1152,7 +1145,7 @@ function renderDiscover() {
     if (results.length) {
       make(
         "p",
-        `I found ${results.length} matching excerpts in the existing research index. These are keyword matches, not independently verified answers. Examine the complete research records and citations before drawing conclusions.`,
+        `I found ${results.length} matching research records in the existing research index. These are keyword matches, not independently verified answers. Examine the complete research records and citations before drawing conclusions.`,
         guide
       );
 
@@ -1173,7 +1166,7 @@ function renderDiscover() {
 
         make(
           "p",
-          `${items.length} matching excerpts`,
+          `${items.length} matching research records`,
           destination
         );
 
@@ -1182,7 +1175,7 @@ function renderDiscover() {
         });
       });
 
-      make("h3", "Retrieved research excerpts", content);
+      make("h3", "Retrieved research records", content);
 
       results.slice(0, visibleCount).forEach(item => {
         renderResult(item, content);
@@ -1215,7 +1208,7 @@ function renderDiscover() {
     } else {
       make(
         "p",
-        "No matching excerpts are currently displayed. The research index may still be loading, or the requested material may not be indexed. I will not invent an answer to fill that gap.",
+        "No matching research records are currently displayed. The research index may still be loading, or the requested material may not be indexed. I will not invent an answer to fill that gap.",
         guide
       );
     }
