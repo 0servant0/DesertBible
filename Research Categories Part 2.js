@@ -957,6 +957,7 @@ function openCultureDailyLife(workspace) {
     3,5,1,1,1,22
   ];
 
+  if (workspace === null) return;
   const root = document.createElement("div");
 
   workspace.replaceChildren(root);
@@ -4140,6 +4141,7 @@ function openProphecyFulfillment(workspace) {
     "1 John|2 John|3 John|Jude|Revelation"
   ).split("|");
 
+  if (workspace === null) return;
   const root = document.createElement("div");
 
   workspace.replaceChildren(root);
@@ -6827,6 +6829,7 @@ function openVisualExploration(workspace) {
 
 
   const root = document.createElement("div");
+  if (workspace === null) return;
   root.className = "dbve";
 
   workspace.replaceChildren(root);
@@ -8709,7 +8712,7 @@ function openOriginalLanguages(workspace) {
 
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbol";
 
   workspace.replaceChildren(root);
@@ -12515,7 +12518,7 @@ function openArchaeology(workspace) {
   ];
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbar";
 
   workspace.replaceChildren(root);
@@ -16113,7 +16116,7 @@ function openTheology(workspace) {
   )].sort();
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbth";
 
   workspace.replaceChildren(root);
@@ -19915,6 +19918,7 @@ function openManuscripts(workspace) {
   ];
 
   const root = document.createElement("div");
+  if (workspace === null) return;
   root.className = "dbms";
   workspace.replaceChildren(root);
 
@@ -23754,7 +23758,7 @@ async function openPlacesGeography(workspace) {
   ];
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbgeo";
 
   workspace.replaceChildren(root);
@@ -29283,7 +29287,7 @@ function openLiteraryAnalysis(workspace) {
   // END — Unified Literary Analysis database
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbla";
 
   workspace.replaceChildren(root);
@@ -32489,7 +32493,7 @@ function openHistoricalContextResearch(workspace) {
   // END — Unified Historical Context database
 
   const root = document.createElement("div");
-
+if (workspace === null) return;
   root.className = "dbhc";
 
   workspace.replaceChildren(root);
