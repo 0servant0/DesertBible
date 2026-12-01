@@ -29067,6 +29067,163 @@ function openLiteraryAnalysis(workspace) {
      "Attend to actual wording, repetition, contrast, sequence and contextual relationships."]
   ];
 
+     // DESERTBIBLE — Unified Literary Analysis database
+
+  const database = window.DesertBibleDatabase;
+
+  if (database) {
+
+    function laRegister(record) {
+      if (!database.get(record.id)) {
+        database.register({
+          category: "Literary analysis",
+          ...record
+        });
+      }
+    }
+
+    function laSlug(value) {
+      return String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    // All 66 biblical book profiles
+
+    books.forEach(book => {
+      laRegister({
+        id: `LA-BOOK-${laSlug(book.name)}`,
+        title: `${book.name} — Literary analysis`,
+
+        description: [
+          `Chapters: ${book.chapters}`,
+          `Literary genres: ${book.genre}`,
+          `Book structure: ${book.outline}`,
+          `Major themes: ${book.themes}`,
+          `Literary techniques: ${book.technique}`,
+          `Authorship: ${book.authorship}`
+        ].join("\n\n"),
+
+        significance: book.themes,
+        limitations: book.authorship,
+        evidenceType: "Editorial literary analysis",
+        passages: [book.name],
+        citations: []
+      });
+    });
+
+    // Literary and rhetorical devices
+
+    devices.forEach(device => {
+      laRegister({
+        id: `LA-DEVICE-${laSlug(device[0])}`,
+        title: device[0],
+
+        description: [
+          `Classification: ${device[1]}`,
+          `Definition: ${device[3]}`,
+          `Biblical example: ${device[2]}`,
+          `Literary observation: ${device[4]}`
+        ].join("\n\n"),
+
+        significance: device[4],
+        limitations: device[5],
+        evidenceType: "Literary device",
+        passages: [device[2]],
+        citations: []
+      });
+    });
+
+    // Passage-specific literary studies
+
+    studies.forEach(study => {
+
+      const source = resources.find(
+        resource => resource[2] === study.source
+      );
+
+      laRegister({
+        id: `LA-STUDY-${laSlug(study.book)}-${study.chapter}`,
+
+        title: `${study.book} ${study.chapter} — ${study.title}`,
+
+        description: [
+          "Literary structure:",
+          ...study.units.map(unit =>
+            `${unit[0]} — ${unit[1]}`
+          ),
+          "",
+          "Literary observations:",
+          ...study.observations
+        ].join("\n"),
+
+        significance:
+          study.observations.join("\n"),
+
+        limitations: study.caution,
+        evidenceType: "Passage-specific literary analysis",
+
+        passages: [
+          `${study.book} ${study.chapter}`,
+          ...study.units.map(unit =>
+            `${study.book} ${unit[0]}`
+          )
+        ],
+
+        citations: source
+          ? [{
+              title: source[0],
+              url: source[2]
+            }]
+          : []
+      });
+    });
+
+    // Scholarly research methods
+
+    methods.forEach(method => {
+      laRegister({
+        id: `LA-METHOD-${laSlug(method[0])}`,
+        title: method[0],
+        description: method[1],
+
+        evidenceType: "Literary research methodology",
+
+        limitations:
+          "A research method is an analytical framework, not independent proof of a historical or theological conclusion.",
+
+        passages: [],
+        citations: []
+      });
+    });
+
+    // Scholarly resource directory
+
+    resources.forEach(resource => {
+      laRegister({
+        id: `LA-RESOURCE-${laSlug(resource[0])}`,
+        title: resource[0],
+        description: resource[1],
+
+        evidenceType: "Research resource",
+
+        limitations:
+          "A general research resource does not independently substantiate every literary interpretation.",
+
+        passages: [],
+
+        citations: [{
+          title: resource[0],
+          url: resource[2]
+        }]
+      });
+    });
+
+  }
+
+  // END — Unified Literary Analysis database
+
   const root = document.createElement("div");
 
   root.className = "dbla";
@@ -32272,164 +32429,6 @@ function openHistoricalContextResearch(workspace) {
   }
 
   // END — Unified Historical Context database
-
-   // DESERTBIBLE — Unified Literary Analysis database
-
-  const database = window.DesertBibleDatabase;
-
-  if (database) {
-
-    function laRegister(record) {
-      if (!database.get(record.id)) {
-        database.register({
-          category: "Literary analysis",
-          ...record
-        });
-      }
-    }
-
-    function laSlug(value) {
-      return String(value)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    // All 66 biblical book profiles
-
-    books.forEach(book => {
-      laRegister({
-        id: `LA-BOOK-${laSlug(book.name)}`,
-        title: `${book.name} — Literary analysis`,
-
-        description: [
-          `Chapters: ${book.chapters}`,
-          `Literary genres: ${book.genre}`,
-          `Book structure: ${book.outline}`,
-          `Major themes: ${book.themes}`,
-          `Literary techniques: ${book.technique}`,
-          `Authorship: ${book.authorship}`
-        ].join("\n\n"),
-
-        significance: book.themes,
-        limitations: book.authorship,
-        evidenceType: "Editorial literary analysis",
-        passages: [book.name],
-        citations: []
-      });
-    });
-
-    // Literary and rhetorical devices
-
-    devices.forEach(device => {
-      laRegister({
-        id: `LA-DEVICE-${laSlug(device[0])}`,
-        title: device[0],
-
-        description: [
-          `Classification: ${device[1]}`,
-          `Definition: ${device[3]}`,
-          `Biblical example: ${device[2]}`,
-          `Literary observation: ${device[4]}`
-        ].join("\n\n"),
-
-        significance: device[4],
-        limitations: device[5],
-        evidenceType: "Literary device",
-        passages: [device[2]],
-        citations: []
-      });
-    });
-
-    // Passage-specific literary studies
-
-    studies.forEach(study => {
-
-      const source = resources.find(
-        resource => resource[2] === study.source
-      );
-
-      laRegister({
-        id: `LA-STUDY-${laSlug(study.book)}-${study.chapter}`,
-
-        title: `${study.book} ${study.chapter} — ${study.title}`,
-
-        description: [
-          "Literary structure:",
-          ...study.units.map(unit =>
-            `${unit[0]} — ${unit[1]}`
-          ),
-          "",
-          "Literary observations:",
-          ...study.observations
-        ].join("\n"),
-
-        significance:
-          study.observations.join("\n"),
-
-        limitations: study.caution,
-        evidenceType: "Passage-specific literary analysis",
-
-        passages: [
-          `${study.book} ${study.chapter}`,
-          ...study.units.map(unit =>
-            `${study.book} ${unit[0]}`
-          )
-        ],
-
-        citations: source
-          ? [{
-              title: source[0],
-              url: source[2]
-            }]
-          : []
-      });
-    });
-
-    // Scholarly research methods
-
-    methods.forEach(method => {
-      laRegister({
-        id: `LA-METHOD-${laSlug(method[0])}`,
-        title: method[0],
-        description: method[1],
-
-        evidenceType: "Literary research methodology",
-
-        limitations:
-          "A research method is an analytical framework, not independent proof of a historical or theological conclusion.",
-
-        passages: [],
-        citations: []
-      });
-    });
-
-    // Scholarly resource directory
-
-    resources.forEach(resource => {
-      laRegister({
-        id: `LA-RESOURCE-${laSlug(resource[0])}`,
-        title: resource[0],
-        description: resource[1],
-
-        evidenceType: "Research resource",
-
-        limitations:
-          "A general research resource does not independently substantiate every literary interpretation.",
-
-        passages: [],
-
-        citations: [{
-          title: resource[0],
-          url: resource[2]
-        }]
-      });
-    });
-
-  }
-
-  // END — Unified Literary Analysis database
-
 
   const root = document.createElement("div");
 
