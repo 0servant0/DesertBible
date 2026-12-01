@@ -6975,6 +6975,7 @@ function openHistoricalTimeline(workspace) {
 
   // END — Unified Historical Timeline database
 
+  if (workspace === null) return;
 
   const root = document.createElement("div");
 
@@ -10309,7 +10310,8 @@ function openAncientDocuments(workspace) {
   }
 
   // END — Unified Ancient Documents database
-
+  
+if (workspace === null) return;
 
   const bibleBooks = [
     "Genesis","Exodus","Leviticus","Numbers",
@@ -13291,7 +13293,8 @@ function openScholarlyCommentary(workspace) {
   }
 
   // END — Unified Scholarly Commentary database
-
+  
+if (workspace === null) return;
   
   const root = document.createElement("div");
 
