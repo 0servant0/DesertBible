@@ -1102,8 +1102,181 @@ function renderDiscover() {
         : "RESEARCH NAVIGATOR",
       entry
     );
+const answerText = make(
+      "p",
+      message.text,
+      entry
+    );
 
-    make("p", message.text, entry);
+    answerText.style.whiteSpace = "pre-wrap";
+    answerText.style.lineHeight = "1.8";
+    answerText.style.overflowWrap = "anywhere";
+
+    if (message.role === "assistant") {
+
+      if (message.sources?.length) {
+
+        make("h3", "Research sources", entry);
+
+        message.sources.forEach(source => {
+
+          const evidence = make("div", null, entry);
+
+          evidence.style.cssText = `
+            border: 1px solid #34352e;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+          `;
+
+          make(
+            "h4",
+            `[${source.number}] ${source.title}`,
+            evidence
+          );
+
+          make(
+            "small",
+            source.category || "Research evidence",
+            evidence
+          );
+
+          if (source.date) {
+            make("p", source.date, evidence);
+          }
+
+          if (source.description) {
+            make("p", source.description, evidence);
+          }
+
+          if (source.limitations) {
+
+            make("h4", "Evidence limitations", evidence);
+
+            make(
+              "p",
+              source.limitations,
+              evidence
+            );
+
+          }
+
+          if (source.passages?.length) {
+
+            make("h4", "Scripture references", evidence);
+
+            source.passages.forEach(passage => {
+
+              const reference = findReference(
+                String(passage)
+              );
+
+              if (reference) {
+
+                button(
+                  evidence,
+                  String(passage),
+                  () => openScripture(reference)
+                );
+
+              } else {
+
+                make("p", String(passage), evidence);
+
+              }
+
+            });
+
+          }
+
+          if (source.citations?.length) {
+
+            make("h4", "Supporting sources", evidence);
+
+            source.citations.forEach(citation => {
+
+              try {
+
+                const url = new URL(citation.url);
+
+                if (url.protocol !== "https:") return;
+
+                const line = make("p", null, evidence);
+
+                const link = make(
+                  "a",
+                  citation.title || url.hostname,
+                  line
+                );
+
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+              } catch (_) {}
+
+            });
+
+          } else {
+
+            make(
+              "small",
+              "No individual citation assigned.",
+              evidence
+            );
+
+          }
+
+          const category = getCategories().find(item =>
+            item.title.toLowerCase() ===
+            String(source.category || "").toLowerCase()
+          );
+
+          if (category) {
+
+            button(
+              evidence,
+              "Explore research category",
+              () => openCategory(category.title)
+            );
+
+          }
+
+        });
+
+        make(
+          "small",
+          "AI-generated research synthesis. Verify claims against the supporting sources. Retrieved records are not necessarily independently reviewed.",
+          entry
+        );
+
+        button(
+          entry,
+          "Read answer aloud",
+          () => speak(message.text)
+        );
+
+        button(
+          entry,
+          "Save answer to notebook",
+          () => createNote(
+            "AI research — " +
+              message.text.slice(0, 60),
+            message.text + "\n\nSources:\n" +
+              message.sources.map(source =>
+                `[${source.number}] ${source.title}\n` +
+                (source.citations || []).map(citation =>
+                  citation.title + ": " + citation.url
+                ).join("\n")
+              ).join("\n\n")
+          )
+        );
+
+      }
+
+    }
+
+   
   });
 
   if (lastQuery) {
@@ -1224,10 +1397,41 @@ function renderDiscover() {
   }
 }
 
-function investigate(value) {
+let prototypeToken = "";
+let aiRequestSequence = 0;
+
+async function investigate(value) {
+
   const question = String(value || "").trim();
 
   if (!question) return;
+
+  if (question.length > 1500) {
+    say("Please keep your question under 1,500 characters.");
+    return;
+  }
+
+  if (!prototypeToken) {
+
+    prototypeToken = prompt(
+      "Enter your DesertBible prototype access password:"
+    ) || "";
+
+    if (!prototypeToken) return;
+
+  }
+
+  const requestId = ++aiRequestSequence;
+
+  const previousQuestion = [...conversation]
+    .reverse()
+    .find(message => message.role === "user");
+
+  const contextualQuestion =
+    previousQuestion &&
+    /\b(it|this|that|those|they|he|she|there)\b/i.test(question)
+      ? `Previous question: ${previousQuestion.text}\nFollow-up: ${question}`
+      : question;
 
   conversation.push({
     role: "user",
@@ -1238,7 +1442,83 @@ function investigate(value) {
 
   results = [];
 
-  search(question);
+  const pendingMessage = {
+    role: "assistant",
+    text: "Investigating Scripture and historical evidence..."
+  };
+
+  conversation.push(pendingMessage);
+
+  const searchTask = search(question).catch(error => {
+    console.error("Research search:", error);
+  });
+
+  const activeSearch = searchSequence;
+
+  try {
+
+    const response = await fetch(
+      "https://desertbible-ai.yesitsd.workers.dev/",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${prototypeToken}`
+        },
+
+        body: JSON.stringify({
+          question: contextualQuestion.slice(0, 1500)
+        })
+
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      prototypeToken = "";
+      throw new Error(
+        "Incorrect prototype password. Please try again."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Research service unavailable."
+      );
+    }
+
+    if (typeof data.answer !== "string") {
+      throw new Error("No valid answer was returned.");
+    }
+
+    pendingMessage.text = data.answer;
+
+    pendingMessage.sources =
+      Array.isArray(data.sources)
+        ? data.sources : [];
+
+  } catch (error) {
+
+    pendingMessage.text =
+      "Research request unsuccessful: " + error.message;
+
+    pendingMessage.sources = [];
+
+  }
+
+  await searchTask;
+
+  if (
+    requestId !== aiRequestSequence ||
+    activeSearch !== searchSequence
+  ) return;
+
+  if (currentTab === "Discover" && !root.hidden) {
+    render();
+  }
+
 }
     function renderConnections() {
       make("h3", "Research connections", content);
