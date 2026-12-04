@@ -1,0 +1,250 @@
+/* DesertBible — Premium Visual Identity */
+
+:root:root {
+  --bg: #101210;
+  --panel: #191c18;
+  --panel2: #22261f;
+  --text: #f2eee4;
+  --muted: #b0b3a8;
+  --gold: #c9aa70;
+  --line: #34392f;
+  --db-radius: 18px;
+  --db-interface: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --db-serif: Georgia, "Times New Roman", serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 100px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--db-interface);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+body > header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.db-brand .db-brand-name {
+  font-family: var(--db-serif);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+}
+
+.db-brand .db-brand-subtitle {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+}
+
+main h1,
+main h2 {
+  font-family: var(--db-serif);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+main h3,
+main h4 {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+main .panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--db-radius);
+  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+main button,
+main input,
+main select,
+main textarea {
+  font-family: var(--db-interface);
+  border-radius: 12px;
+  max-width: 100%;
+}
+
+main button {
+  min-height: 44px;
+  transition: background-color .2s ease,
+    border-color .2s ease,
+    color .2s ease;
+}
+
+main button:active {
+  filter: brightness(.94);
+}
+
+main input,
+main select,
+main textarea {
+  font-size: 16px;
+}
+
+main .category {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: left;
+}
+
+main .category:hover {
+  border-color: var(--gold);
+  background: var(--panel2);
+}
+
+main .category h3 {
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+main .category p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+#dbNavigator {
+  width: 100%;
+  min-width: 0;
+}
+
+#dbNavigator textarea {
+  line-height: 1.7;
+}
+
+#dbNavigator p,
+#researchDetails p {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+#chapterHeading {
+  font-family: var(--db-serif);
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 400;
+  letter-spacing: -1px;
+  margin: 24px 0;
+}
+
+#dbStudyReader #bibleVerses .verse {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 6px;
+  margin: 2px 0;
+}
+
+#dbStudyReader #bibleVerses .verse p {
+  font-family: var(--db-serif);
+  font-size: var(--db-reading-size, 20px);
+  line-height: 1.9;
+  font-weight: 400;
+  letter-spacing: .005em;
+}
+
+#dbStudyReader #bibleVerses .verse-num {
+  color: var(--gold);
+  font-family: var(--db-interface);
+  font-size: 10px;
+  font-weight: 500;
+  margin-right: 8px;
+  vertical-align: super;
+}
+
+#dbStudyReader #bibleVerses
+.verse[aria-pressed="true"] {
+  background: rgba(201,170,112,.07);
+  border-color: var(--gold);
+}
+
+#dbStudyResearch {
+  border-radius: var(--db-radius);
+}
+
+main img,
+main video,
+main iframe {
+  max-width: 100%;
+}
+
+::selection {
+  background: #c9aa70;
+  color: #101210;
+}
+
+@media (max-width: 720px) {
+
+  body > header {
+    padding: 16px 5%;
+  }
+
+  .db-brand .db-brand-name {
+    font-size: 24px;
+  }
+
+  main {
+    padding: 20px 4% 48px;
+  }
+
+  main .panel {
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+
+  main .category {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  main h1 {
+    font-size: 30px;
+  }
+
+  main h2 {
+    font-size: 25px;
+  }
+
+  #dbStudyReader #bibleVerses .verse {
+    padding: 9px 2px;
+  }
+
+  #dbStudyReader #bibleVerses .verse p {
+    line-height: 1.85;
+  }
+
+  #dbNavigator,
+  #researchDetails,
+  #dbStudyReader {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #researchDetails table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  main button,
+  main .category {
+    transition: none !important;
+  }
+}
