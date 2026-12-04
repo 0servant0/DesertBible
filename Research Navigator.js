@@ -971,430 +971,607 @@
       });
     }
 
-   let conversation = [];
+let conversation = [];
+let chatDraft = "";
+let chatScroll = 0;
+let chatFollowLatest = true;
 
-function renderDiscover() {
-  const panel = card(content);
+const scripturePreviewCache = new Map();
+const expandedEvidence = new Set();
 
-  panel.style.padding = "clamp(20px, 5vw, 40px)";
+function renderScriptureCard(passage, parent) {
+  const reference = findReference(String(passage));
 
-  const title = make(
-    "h2",
-    "What would you like to investigate?",
-    panel
-  );
+  const panel = make("div", null, parent);
+  panel.className = "db-chat-scripture";
 
-  title.style.textAlign = "center";
-  title.style.fontSize = "1.65em";
+  make("small", "READ THE SCRIPTURE", panel);
+  make("h4", String(passage), panel);
 
-  const subtitle = make(
-    "p",
-    "Explore Scripture. Discover evidence. Follow the sources.",
-    panel
-  );
+  if (!reference) return;
 
-  subtitle.style.textAlign = "center";
+  const preview = make("div", null, panel);
+  preview.className = "db-chat-preview";
+  preview.hidden = true;
 
-  const composer = make("div", null, panel);
+  let loading = false;
 
-  composer.style.cssText = `
-    border: 1px solid #c9aa70;
-    border-radius: 22px;
-    padding: 15px;
-    margin: 24px 0;
-  `;
+  const actions = row(panel);
 
-  const query = make("textarea", null, composer);
+  const toggle = button(actions, "Read passage", async () => {
+    if (!preview.hidden) {
+      preview.hidden = true;
+      toggle.textContent = "Read passage";
+      return;
+    }
 
-  query.placeholder =
-    "What would you like to investigate?";
+    preview.hidden = false;
+    toggle.textContent = "Hide passage";
 
-  query.setAttribute(
-    "aria-label",
-    "What would you like to investigate?"
-  );
+    if (loading || preview.dataset.loaded) return;
 
-  query.style.cssText = `
-    width: 100%;
-    min-height: 100px;
-    border: none;
-    background: transparent;
-    resize: vertical;
-    outline: none;
-  `;
+    loading = true;
+    preview.textContent = "Opening Scripture…";
 
-  const actions = row(composer);
+    try {
+      const key = String(passage).trim();
 
-  button(actions, "🎙 Voice", () => {
-    voiceSearch(query);
-  });
+      let data = scripturePreviewCache.get(key);
 
-  const submit = button(actions, "↑", () => {
-    investigate(query.value);
-  });
+      if (!data) {
+        const response = await fetch(
+          `https://bible-api.com/${encodeURIComponent(key)}?translation=web`
+        );
 
-  submit.className = "dbn-primary";
+        if (!response.ok) {
+          throw new Error("Passage unavailable.");
+        }
 
-  submit.style.cssText = `
-    margin-left: auto;
-    border-radius: 50%;
-    width: 48px;
-    height: 48px;
-    font-size: 24px;
-    padding: 0;
-  `;
+        data = await response.json();
 
-  query.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      investigate(query.value);
+        if (!Array.isArray(data.verses) || !data.verses.length) {
+          throw new Error("No Scripture returned.");
+        }
+
+        scripturePreviewCache.set(key, data);
+      }
+
+      preview.replaceChildren();
+
+      make("small", data.reference || key, preview);
+
+      data.verses.forEach(item => {
+        const line = make("p", null, preview);
+
+        const number = make(
+          "sup",
+          `${item.chapter}:${item.verse} `,
+          line
+        );
+
+        number.style.color = "var(--dbn-gold)";
+
+        line.appendChild(
+          document.createTextNode(item.text.trim())
+        );
+      });
+
+      make("small", "World English Bible", preview);
+
+      preview.dataset.loaded = "true";
+
+    } catch (error) {
+      preview.textContent =
+        "The passage could not be loaded. Try again or open the Scripture reader.";
+    } finally {
+      loading = false;
     }
   });
 
-  const shortcuts = make("div", null, panel);
+  button(actions, "Read in context ↗", () => {
+    openScripture(reference);
+  });
 
-  shortcuts.className = "dbn-map";
+  button(actions, "Save passage", () => {
+    saveBookmark({
+      id: reference.title,
+      title: String(passage),
+      text: String(passage),
+      reference,
+      kind: "Scripture"
+    });
+  });
+}
+
+function renderEvidenceCard(source, parent, key) {
+  const details = make("details", null, parent);
+
+  details.className = "db-chat-evidence";
+  details.open = expandedEvidence.has(key);
+
+  details.addEventListener("toggle", () => {
+    if (details.open) {
+      expandedEvidence.add(key);
+    } else {
+      expandedEvidence.delete(key);
+    }
+  });
+
+  const summary = make("summary", null, details);
+
+  make(
+    "small",
+    source.category || "Research evidence",
+    summary
+  );
+
+  make(
+    "strong",
+    `[${source.number}] ${source.title}`,
+    summary
+  );
+
+  const body = make("div", null, details);
+  body.className = "db-chat-evidence-body";
+
+  const record =
+    window.DesertBibleDatabase?.get(source.id) || source;
 
   [
-    ["📖 Explore Scripture", "Scripture & translations"],
-    ["🏛 Historical evidence", "Historical context"],
-    ["א Original languages", "Original languages"],
-    ["📜 Ancient documents", "Ancient documents"]
-  ].forEach(([label, category]) => {
-    button(shortcuts, label, () => {
-      openCategory(category);
+    ["Historical date", record.date],
+    ["Research record", record.description],
+    ["Provenance", record.provenance],
+    ["Historical significance", record.significance],
+    ["Evidence limitations", record.limitations]
+  ].forEach(([label, value]) => {
+    if (!value) return;
+
+    make("h4", label, body);
+    make("p", String(value), body);
+  });
+
+  if (record.passages?.length) {
+    make("h4", "Investigate the Scripture", body);
+
+    record.passages.forEach(passage => {
+      renderScriptureCard(passage, body);
+    });
+  }
+
+  make("h4", "Supporting sources", body);
+
+  let validCitations = 0;
+
+  (record.citations || []).forEach(citation => {
+    try {
+      const url = new URL(citation.url);
+
+      if (url.protocol !== "https:") return;
+
+      validCitations++;
+
+      const link = make(
+        "a",
+        `${citation.title || url.hostname} ↗`,
+        body
+      );
+
+      link.className = "db-chat-source-link";
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+    } catch (_) {}
+  });
+
+  if (!validCitations) {
+    make(
+      "small",
+      "No individual citation assigned to this record.",
+      body
+    );
+  }
+
+  const actions = row(body);
+
+  button(actions, "Save research", () => {
+    createNote(
+      record.title,
+      [
+        record.description,
+        record.significance,
+        record.limitations,
+        ...(record.citations || []).map(c =>
+          `${c.title}: ${c.url}`
+        )
+      ].filter(Boolean).join("\n\n")
+    );
+  });
+
+  button(actions, "Bookmark", () => {
+    saveBookmark({
+      ...record,
+      id: record.id || key,
+      text: record.description || "",
+      kind: record.category || "Research"
     });
   });
 
-  button(shortcuts, "◎ Research connections", () => {
-    open("Connections");
-  });
+  const category = getCategories().find(item =>
+    normalize(item.title) === normalize(record.category)
+  );
 
-  button(shortcuts, "▤ My study workspace", () => {
-    open("Notebook");
-  });
+  if (category) {
+    button(actions, "Explore research library ↗", () => {
+      openCategory(category.title);
+    });
+  }
 
-  const footer = make(
+  make(
     "small",
-    "All 66 books · Source-based discovery",
-    panel
+    "Research record — not independently reviewed.",
+    body
   );
 
-  footer.style.display = "block";
-  footer.style.textAlign = "center";
+  return details;
+}
 
-  const integrity = make(
-    "p",
-    "Your research guide retrieves existing DesertBible material. It does not generate independent historical or theological conclusions.",
-    panel
-  );
+function renderDiscover() {
+  const panel = make("section", null, content);
+  panel.className = "db-chat-workspace";
 
-  integrity.style.fontSize = ".8em";
-  integrity.style.textAlign = "center";
+  const header = make("div", null, panel);
+  header.className = "db-chat-header";
 
-  conversation.forEach(message => {
-    const entry = card(content);
+  const branding = make("div", null, header);
+
+  make("small", "DESERTBIBLE", branding);
+  make("h3", "Research workspace", branding);
+
+  button(header, "New study", () => {
+    if (conversation.length &&
+        !confirm("Start a new investigation? Save any research you want to keep first.")) {
+      return;
+    }
+
+    aiRequestSequence++;
+    searchSequence++;
+
+    conversation = [];
+    results = [];
+    lastQuery = "";
+    lastReference = null;
+    chatDraft = "";
+    chatScroll = 0;
+    chatFollowLatest = true;
+
+    expandedEvidence.clear();
+
+    render();
+  });
+
+  const thread = make("div", null, panel);
+
+  thread.className = "db-chat-thread";
+  thread.setAttribute("aria-label", "Research conversation");
+  thread.tabIndex = 0;
+
+  thread.addEventListener("scroll", () => {
+    chatScroll = thread.scrollTop;
+
+    chatFollowLatest =
+      thread.scrollHeight -
+      thread.clientHeight -
+      thread.scrollTop < 80;
+  }, { passive: true });
+
+  if (!conversation.length && !lastQuery) {
+    const welcome = make("div", null, thread);
+    welcome.className = "db-chat-welcome";
+
+    make("small", "SCRIPTURE · HISTORY · EVIDENCE", welcome);
+
+    make("h2", "Go beyond the text.", welcome);
+
+    make(
+      "p",
+      "Ask a question. Examine the evidence. Discover Scripture for yourself.",
+      welcome
+    );
+
+    const shortcuts = make("div", null, welcome);
+    shortcuts.className = "db-chat-shortcuts";
+
+    [
+      ["Explore Scripture", "Scripture & translations"],
+      ["Historical evidence", "Historical context"],
+      ["Original languages", "Original languages"],
+      ["Ancient documents", "Ancient documents"]
+    ].forEach(([label, category]) => {
+      button(shortcuts, label, () => openCategory(category));
+    });
+
+    button(shortcuts, "Research connections", () => {
+      open("Connections");
+    });
+
+    button(shortcuts, "My study workspace", () => {
+      open("Notebook");
+    });
+  }
+
+  conversation.forEach((message, index) => {
+    const entry = make("article", null, thread);
+
+    entry.className = message.role === "user"
+      ? "db-chat-user"
+      : "db-chat-assistant";
 
     make(
       "small",
-      message.role === "user"
-        ? "YOUR INVESTIGATION"
-        : "RESEARCH NAVIGATOR",
-      entry
-    );
-const answerText = make(
-      "p",
-      message.text,
+      message.role === "user" ? "YOU" : "DESERTBIBLE",
       entry
     );
 
-    answerText.style.whiteSpace = "pre-wrap";
-    answerText.style.lineHeight = "1.8";
-    answerText.style.overflowWrap = "anywhere";
+    const answer = make("p", null, entry);
+    answer.className = "db-chat-answer";
 
-    if (message.role === "assistant") {
+    const sources = Array.isArray(message.sources)
+      ? message.sources
+      : [];
 
-      if (message.sources?.length) {
+    const cards = new Map();
 
-        make("h3", "Research sources", entry);
+    // Convert numbered AI citations into study links.
+    String(message.text || "")
+      .split(/(\[\d+\])/g)
+      .forEach(part => {
+        const match = part.match(/^\[(\d+)\]$/);
 
-        message.sources.forEach(source => {
+        const source = match
+          ? sources.find(item =>
+              Number(item.number) === Number(match[1])
+            )
+          : null;
 
-          const evidence = make("div", null, entry);
-
-          evidence.style.cssText = `
-            border: 1px solid #34352e;
-            border-radius: 12px;
-            padding: 16px;
-            margin: 12px 0;
-          `;
-
-          make(
-            "h4",
-            `[${source.number}] ${source.title}`,
-            evidence
-          );
-
-          make(
-            "small",
-            source.category || "Research evidence",
-            evidence
-          );
-
-          if (source.date) {
-            make("p", source.date, evidence);
-          }
-
-          if (source.description) {
-            make("p", source.description, evidence);
-          }
-
-          if (source.limitations) {
-
-            make("h4", "Evidence limitations", evidence);
-
-            make(
-              "p",
-              source.limitations,
-              evidence
-            );
-
-          }
-
-          if (source.passages?.length) {
-
-            make("h4", "Scripture references", evidence);
-
-            source.passages.forEach(passage => {
-
-              const reference = findReference(
-                String(passage)
-              );
-
-              if (reference) {
-
-                button(
-                  evidence,
-                  String(passage),
-                  () => openScripture(reference)
-                );
-
-              } else {
-
-                make("p", String(passage), evidence);
-
-              }
-
-            });
-
-          }
-
-          if (source.citations?.length) {
-
-            make("h4", "Supporting sources", evidence);
-
-            source.citations.forEach(citation => {
-
-              try {
-
-                const url = new URL(citation.url);
-
-                if (url.protocol !== "https:") return;
-
-                const line = make("p", null, evidence);
-
-                const link = make(
-                  "a",
-                  citation.title || url.hostname,
-                  line
-                );
-
-                link.href = url.href;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-
-              } catch (_) {}
-
-            });
-
-          } else {
-
-            make(
-              "small",
-              "No individual citation assigned.",
-              evidence
-            );
-
-          }
-
-          const category = getCategories().find(item =>
-            item.title.toLowerCase() ===
-            String(source.category || "").toLowerCase()
-          );
-
-          if (category) {
-
-            button(
-              evidence,
-              "Explore research category",
-              () => openCategory(category.title)
-            );
-
-          }
-
-        });
-
-        make(
-          "small",
-          "AI-generated research synthesis. Verify claims against the supporting sources. Retrieved records are not necessarily independently reviewed.",
-          entry
-        );
-
-        button(
-          entry,
-          "Read answer aloud",
-          () => speak(message.text)
-        );
-
-        button(
-          entry,
-          "Save answer to notebook",
-          () => createNote(
-            "AI research — " +
-              message.text.slice(0, 60),
-            message.text + "\n\nSources:\n" +
-              message.sources.map(source =>
-                `[${source.number}] ${source.title}\n` +
-                (source.citations || []).map(citation =>
-                  citation.title + ": " + citation.url
-                ).join("\n")
-              ).join("\n\n")
-          )
-        );
-
-      }
-
-    }
-
-   
-  });
-
-  if (lastQuery) {
-    const guide = card(content);
-
-    make("small", "RESEARCH NAVIGATOR", guide);
-
-    const reference =
-      findReference(lastQuery) || lastReference;
-
-    if (reference) {
-      make(
-        "h3",
-        `Investigate ${reference.title}`,
-        guide
-      );
-
-      make(
-        "p",
-        "Begin with the biblical passage itself, then examine the available research materials and their supporting sources.",
-        guide
-      );
-
-      button(guide, "Open " + reference.title, () => {
-        openScripture(reference);
-      });
-
-      button(guide, "Save passage", () => {
-        saveBookmark({
-          id: reference.title,
-          title: reference.title,
-          text: reference.title,
-          reference,
-          kind: "Scripture"
-        });
-      });
-    }
-
-    if (results.length) {
-      make(
-        "p",
-        `I found ${results.length} matching research records in the existing research index. These are keyword matches, not independently verified answers. Examine the complete research records and citations before drawing conclusions.`,
-        guide
-      );
-
-      const groups = new Map();
-
-      results.forEach(item => {
-        if (!groups.has(item.category)) {
-          groups.set(item.category, []);
+        if (!source) {
+          answer.appendChild(document.createTextNode(part));
+          return;
         }
 
-        groups.get(item.category).push(item);
-      });
+        const citation = button(answer, part, () => {
+          const target = cards.get(Number(source.number));
 
-      groups.forEach((items, category) => {
-        const destination = card(content);
+          if (target) {
+            target.open = true;
 
-        make("h3", category, destination);
+            target.scrollIntoView({
+              behavior: "auto",
+              block: "nearest"
+            });
+          }
+        });
 
-        make(
-          "p",
-          `${items.length} matching research records`,
-          destination
+        citation.className = "db-chat-citation";
+
+        citation.setAttribute(
+          "aria-label",
+          `Examine source ${source.number}: ${source.title}`
         );
-
-        button(destination, "Open research category", () => {
-          openCategory(category);
-        });
       });
 
-      make("h3", "Retrieved research records", content);
+    if (message.role !== "assistant") return;
 
-      results.slice(0, visibleCount).forEach(item => {
-        renderResult(item, content);
-      });
+    const pending =
+      message.text ===
+      "Investigating Scripture and historical evidence...";
 
-      if (results.length > visibleCount) {
-        button(content, "Explore more results", () => {
-          visibleCount += 20;
-          render();
-        });
-      }
-
-      const followups = card(content);
-
-      make(
-        "h3",
-        "Where would you like to investigate next?",
-        followups
-      );
-
-      [...groups.keys()].slice(0, 6).forEach(category => {
-        button(followups, category, () => {
-          investigate(
-            category + " " +
-            (lastReference?.title || lastQuery)
-          );
-        });
-      });
-
-    } else {
-      make(
-        "p",
-        "No matching research records are currently displayed. The research index may still be loading, or the requested material may not be indexed. I will not invent an answer to fill that gap.",
-        guide
-      );
+    if (pending) {
+      entry.classList.add("db-chat-pending");
+      return;
     }
 
-    button(content, "Start new investigation", () => {
-      conversation = [];
-      lastQuery = "";
-      lastReference = null;
-      results = [];
-      searchSequence++;
-      render();
+    const passages = new Set();
+
+    sources.forEach(source => {
+      (source.passages || []).forEach(passage => {
+        passages.add(String(passage));
+      });
     });
+
+    if (passages.size) {
+      make("h3", "Investigate the Scripture", entry);
+
+      const scripture = make("div", null, entry);
+      scripture.className = "db-chat-study-grid";
+
+      passages.forEach(passage => {
+        renderScriptureCard(passage, scripture);
+      });
+    }
+
+    if (sources.length) {
+      make("h3", "Examine the evidence", entry);
+
+      const evidence = make("div", null, entry);
+      evidence.className = "db-chat-study-grid";
+
+      sources.forEach(source => {
+        const target = renderEvidenceCard(
+          source,
+          evidence,
+          `${index}:${source.id || source.number}`
+        );
+
+        cards.set(Number(source.number), target);
+      });
+    }
+
+    const actions = row(entry);
+
+    button(actions, "Read aloud", () => speak(message.text));
+
+    button(actions, "Save answer", () => {
+      createNote(
+        "AI research — " + message.text.slice(0, 60),
+        message.text + "\n\nSources:\n" +
+        sources.map(source =>
+          `[${source.number}] ${source.title}\n` +
+          (source.citations || []).map(c =>
+            `${c.title}: ${c.url}`
+          ).join("\n")
+        ).join("\n\n")
+      );
+    });
+
+    button(actions, "Copy answer", async () => {
+      try {
+        await navigator.clipboard.writeText(message.text);
+        say("Answer copied.");
+      } catch (_) {
+        say("Copy unavailable. Select the text manually.");
+      }
+    });
+
+    make(
+      "small",
+      "AI-generated synthesis. Examine the original sources and evidence limitations before drawing conclusions.",
+      entry
+    );
+  });
+
+  // Preserve independent research search results.
+  if (lastQuery) {
+    const library = make("details", null, thread);
+    library.className = "db-chat-evidence";
+
+    make(
+      "summary",
+      `Research library · ${results.length} matching records`,
+      library
+    );
+
+    const body = make("div", null, library);
+    body.className = "db-chat-evidence-body";
+
+    const reference = findReference(lastQuery);
+
+    if (reference) {
+      renderScriptureCard(reference.title, body);
+    }
+
+    make(
+      "small",
+      "Keyword matches, not independently verified conclusions.",
+      body
+    );
+
+    results.slice(0, visibleCount).forEach(item => {
+      renderResult(item, body);
+    });
+
+    if (results.length > visibleCount) {
+      button(body, "Explore more results", () => {
+        visibleCount += 20;
+        render();
+      });
+    }
   }
+
+  const composer = make("div", null, panel);
+  composer.className = "db-chat-composer";
+
+  const query = make("textarea", null, composer);
+
+  query.value = chatDraft;
+
+  query.placeholder = conversation.length
+    ? "Continue your investigation…"
+    : "What would you like to investigate?";
+
+  query.setAttribute("aria-label", "Ask DesertBible");
+  query.maxLength = 1500;
+  query.rows = 2;
+
+  query.addEventListener("input", () => {
+    chatDraft = query.value;
+  });
+
+  const actions = row(composer);
+
+  function submitQuestion() {
+    const value = query.value.trim();
+
+    if (!value) return;
+
+    chatDraft = "";
+    query.value = "";
+    chatFollowLatest = true;
+
+    investigate(value);
+  }
+
+  button(actions, "🎙 Voice", () => {
+    const Recognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+      say("Voice input is unavailable in this browser.");
+      return;
+    }
+
+    try {
+      const recognition = new Recognition();
+
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+
+      recognition.onresult = event => {
+        query.value =
+          event.results[0][0].transcript.slice(0, 1500);
+
+        chatDraft = query.value;
+        query.focus();
+      };
+
+      recognition.onerror = () => {
+        say("Voice input could not be completed.");
+      };
+
+      recognition.start();
+    } catch (_) {
+      say("Microphone access is unavailable.");
+    }
+  });
+
+  const submit = button(actions, "↑", submitQuestion);
+
+  submit.className = "db-chat-send";
+  submit.setAttribute("aria-label", "Send research question");
+
+  query.addEventListener("keydown", event => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+      submitQuestion();
+    }
+  });
+
+  make(
+    "small",
+    "Study Scripture. Examine evidence. Follow the sources.",
+    composer
+  );
+
+  requestAnimationFrame(() => {
+    thread.scrollTop = chatFollowLatest
+      ? thread.scrollHeight
+      : chatScroll;
+  });
 }
 
 let prototypeToken = "";
