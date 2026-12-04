@@ -349,6 +349,276 @@
           );
         });
 
+        const gaps = make(
+        "details", null, panel
+      );
+
+      make(
+        "summary",
+        "Explore research coverage gaps",
+        gaps
+      );
+
+      make(
+        "p",
+        "Identify records requiring additional documentation, citations and scholarly review.",
+        gaps
+      );
+
+      const gapTypes = [
+        {
+          title: "Missing citations",
+          key: "citations",
+          description:
+            "Records requiring supporting source references."
+        },
+        {
+          title: "Missing provenance",
+          key: "provenance",
+          description:
+            "Records requiring documentation of their historical or material origin."
+        },
+        {
+          title: "Missing limitations",
+          key: "limitations",
+          description:
+            "Records requiring clarification of what their evidence can and cannot establish."
+        },
+        {
+          title: "Missing evidence classification",
+          key: "evidenceType",
+          description:
+            "Records requiring identification of their evidence type."
+        },
+        {
+          title: "Missing description",
+          key: "description",
+          description:
+            "Records requiring a documented explanation."
+        }
+      ];
+
+      const filter = make(
+        "select", null, gaps
+      );
+
+      filter.setAttribute(
+        "aria-label",
+        "Filter research documentation gaps"
+      );
+
+      filter.style.cssText = `
+        width: 100%;
+        padding: 12px;
+        margin: 12px 0;
+        background: #191c18;
+        color: #f2eee4;
+        border: 1px solid #34392f;
+        border-radius: 10px;
+      `;
+
+      gapTypes.forEach(type => {
+        const count = audit.records.filter(
+          record => record.checks[type.key] === false
+        ).length;
+
+        const option = make(
+          "option",
+          `${type.title} (${count})`,
+          filter
+        );
+
+        option.value = type.key;
+      });
+
+      const results = make(
+        "div", null, gaps
+      );
+
+      const pageSize = 20;
+      let currentPage = 0;
+
+      function renderGaps() {
+        results.replaceChildren();
+
+        const selected = gapTypes.find(
+          type => type.key === filter.value
+        );
+
+        if (!selected) return;
+
+        const missing = audit.records.filter(
+          record =>
+            record.checks[selected.key] === false
+        );
+
+        missing.sort((a, b) =>
+          String(a.title || "").localeCompare(
+            String(b.title || "")
+          )
+        );
+
+        const pages = Math.max(
+          1,
+          Math.ceil(missing.length / pageSize)
+        );
+
+        currentPage = Math.min(
+          currentPage, pages - 1
+        );
+
+        make(
+          "h3",
+          selected.title,
+          results
+        );
+
+        make(
+          "p",
+          selected.description,
+          results,
+          "integrity-muted"
+        );
+
+        make(
+          "p",
+          `${missing.length.toLocaleString()} affected research records`,
+          results
+        );
+
+        if (!missing.length) {
+          make(
+            "p",
+            "No missing fields of this type were detected. This does not establish factual accuracy.",
+            results,
+            "integrity-note"
+          );
+
+          return;
+        }
+
+        const start = currentPage * pageSize;
+
+        missing
+          .slice(start, start + pageSize)
+          .forEach(record => {
+            const entry = make(
+              "div",
+              null,
+              results,
+              "integrity-category"
+            );
+
+            make(
+              "strong",
+              record.title || "Untitled record",
+              entry
+            );
+
+            make(
+              "p",
+              record.category || "Unclassified",
+              entry,
+              "integrity-muted"
+            );
+
+            make(
+              "p",
+              `Missing documentation fields: ${
+                record.missing.length
+              }`,
+              entry,
+              "integrity-muted"
+            );
+
+            const detail = make(
+              "details", null, entry
+            );
+
+            make(
+              "summary",
+              "View documentation requirements",
+              detail
+            );
+
+            gapTypes
+              .filter(type =>
+                record.missing.includes(type.key)
+              )
+              .forEach(type => {
+                make(
+                  "p",
+                  type.description,
+                  detail
+                );
+              });
+
+            make(
+              "p",
+              "Review status: Not independently reviewed",
+              detail,
+              "integrity-muted"
+            );
+          });
+
+        const navigation = make(
+          "div", null, results
+        );
+
+        navigation.style.cssText = `
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 20px;
+        `;
+
+        const previous = make(
+          "button", "Previous", navigation
+        );
+
+        previous.type = "button";
+        previous.disabled = currentPage === 0;
+
+        previous.addEventListener("click", () => {
+          currentPage--;
+          renderGaps();
+        });
+
+        make(
+          "span",
+          `Page ${currentPage + 1} of ${pages}`,
+          navigation
+        );
+
+        const next = make(
+          "button", "Next", navigation
+        );
+
+        next.type = "button";
+        next.disabled = currentPage >= pages - 1;
+
+        next.addEventListener("click", () => {
+          currentPage++;
+          renderGaps();
+        });
+      }
+
+      filter.addEventListener("change", () => {
+        currentPage = 0;
+        renderGaps();
+      });
+
+      renderGaps();
+
+      make(
+        "p",
+        "Coverage gaps identify missing documentation within indexed records. They do not measure complete biblical coverage or determine whether a historical claim is true.",
+        gaps,
+        "integrity-note"
+      );
+
       const guide = make(
         "details", null, panel
       );
