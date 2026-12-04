@@ -950,88 +950,284 @@ function populateChapterOptions() {
 
 bibleBook.addEventListener("change", populateChapterOptions);
 
+let dbBookRequest = 0;
+let dbLoadedBook = "";
+const dbBookCache = new Map();
+
 async function loadBibleChapter() {
   const book = bibleBook.value;
   const chapter = Number(bibleChapter.value);
-  const reference = `${book} ${chapter}`;
+  const total = bibleChapterCounts[book];
+  const request = ++dbBookRequest;
 
-  bibleStatus.textContent = "Loading chapter…";
+  if (!total || chapter < 1 || chapter > total) {
+    bibleStatus.textContent = "Invalid passage.";
+    return;
+  }
+
+  function jumpToChapter() {
+    currentBibleReference = {
+      book,
+      chapter,
+      verse: null
+    };
+
+    bibleHeading.textContent = `${book} ${chapter}`;
+
+    const target = document.getElementById(
+      `db-book-chapter-${chapter}`
+    );
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "auto",
+        block: "start"
+      });
+    }
+  }
+
+  if (
+    dbLoadedBook === book &&
+    bibleVerses.querySelector(
+      `#db-book-chapter-${chapter}`
+    )
+  ) {
+    jumpToChapter();
+    return;
+  }
+
+  dbLoadedBook = "";
+  bibleStatus.textContent = `Loading ${book}…`;
   bibleVerses.replaceChildren();
+  chapterHeading.textContent = book;
 
-  try {
-    const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=web`;
-    const response = await fetch(url);
+  async function fetchPassage(reference) {
+    const url =
+      `https://bible-api.com/${encodeURIComponent(reference)}?translation=web`;
 
-    if (!response.ok) {
-      throw new Error(`The text service returned ${response.status}.`);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (request !== dbBookRequest) {
+        throw new Error("Request superseded.");
+      }
+
+      const response = await fetch(url);
+
+      if (response.status === 429) {
+        const delay = Number(
+          response.headers.get("Retry-After")
+        ) || 30;
+
+        await new Promise(resolve =>
+          setTimeout(resolve, delay * 1000)
+        );
+
+        continue;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          `Scripture service returned ${response.status}.`
+        );
+      }
+
+      const data = await response.json();
+
+      if (
+        !Array.isArray(data.verses) ||
+        !data.verses.length
+      ) {
+        throw new Error("Scripture text unavailable.");
+      }
+
+      return data.verses;
     }
 
-    const data = await response.json();
+    throw new Error(
+      "Scripture service is temporarily busy."
+    );
+  }
 
-    if (!Array.isArray(data.verses) || data.verses.length === 0) {
-      throw new Error("No verse text was returned for this chapter.");
-    }
+  function renderChapter(number, items) {
+    const section = document.createElement("section");
 
-    currentBibleReference = { book, chapter, verse: null };
-    bibleHeading.textContent = reference;
-    chapterHeading.textContent = reference;
-    bibleStatus.textContent =
-      `Loaded ${data.verses.length} verses. Select a verse to research.`;
+    section.className = "db-book-chapter";
+    section.id = `db-book-chapter-${number}`;
+    section.dataset.chapter = String(number);
 
-    data.verses.forEach(item => {
+    const marker = document.createElement("h2");
+
+    marker.className = "db-chapter-marker";
+    marker.textContent = `Chapter ${number}`;
+
+    section.appendChild(marker);
+
+    items.forEach(item => {
       const verse = document.createElement("div");
+
       verse.className = "verse";
       verse.tabIndex = 0;
+      verse.dataset.chapter = String(number);
+      verse.dataset.verse = String(item.verse);
+
       verse.setAttribute("role", "button");
+      verse.setAttribute("aria-pressed", "false");
+
       verse.setAttribute(
         "aria-label",
-        `${book} ${chapter}:${item.verse}. Open verse research`
+        `${book} ${number}:${item.verse}. Open verse research`
       );
 
-      const number = document.createElement("span");
-      number.className = "verse-num";
-      number.textContent = `${chapter}:${item.verse}`;
+      const label = document.createElement("span");
+
+      label.className = "verse-num";
+      label.textContent = `${number}:${item.verse}`;
 
       const text = document.createElement("p");
       text.textContent = item.text.trim();
 
-      verse.append(number, text);
+      verse.append(label, text);
 
-      const openResearch = () => {
+      function openResearch() {
         currentBibleReference = {
           book,
-          chapter,
+          chapter: number,
           verse: Number(item.verse)
         };
 
-        document.querySelectorAll("#bibleVerses .verse").forEach(node => {
+        bibleChapter.value = String(number);
+
+        bibleHeading.textContent =
+          `${book} ${number}:${item.verse}`;
+
+        bibleVerses.querySelectorAll(
+          '.verse[aria-pressed="true"]'
+        ).forEach(node => {
+          node.setAttribute("aria-pressed", "false");
           node.style.backgroundColor = "";
           node.style.borderLeft = "";
-          node.setAttribute("aria-pressed", "false");
         });
 
-        verse.style.backgroundColor = "#29291f";
-        verse.style.borderLeft = "4px solid #c9aa70";
         verse.setAttribute("aria-pressed", "true");
 
-        showBibleVerseResearch(currentBibleReference);
-      };
+        showBibleVerseResearch(
+          currentBibleReference
+        );
+      }
 
       verse.addEventListener("click", openResearch);
+
       verse.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
           event.preventDefault();
           openResearch();
         }
       });
 
-      bibleVerses.appendChild(verse);
+      section.appendChild(verse);
     });
-  } catch (error) {
+
+    bibleVerses.appendChild(section);
+  }
+
+  try {
+    let groups = dbBookCache.get(book);
+
+    if (!groups) {
+      groups = new Map();
+
+      // Attempt a complete book request first.
+      try {
+        const reference = total === 1
+          ? `${book} 1`
+          : `${book} 1-${total}`;
+
+        const items = await fetchPassage(reference);
+
+        items.forEach(item => {
+          const number = Number(item.chapter);
+
+          if (number >= 1 && number <= total) {
+            if (!groups.has(number)) {
+              groups.set(number, []);
+            }
+
+            groups.get(number).push(item);
+          }
+        });
+
+        // Use individual chapter requests if
+        // the service returns an incomplete book.
+        if (groups.size !== total) {
+          groups.clear();
+        }
+      } catch (error) {
+        if (request !== dbBookRequest) return;
+        groups.clear();
+      }
+
+      if (groups.size !== total) {
+        for (let number = 1; number <= total; number++) {
+          if (request !== dbBookRequest) return;
+
+          bibleStatus.textContent =
+            `Loading ${book} · ${number} of ${total} chapters`;
+
+          const items = await fetchPassage(
+            `${book} ${number}`
+          );
+
+          groups.set(number, items);
+
+          if (number < total) {
+            await new Promise(resolve =>
+              setTimeout(resolve, 2100)
+            );
+          }
+        }
+      }
+
+      if (request !== dbBookRequest) return;
+
+      dbBookCache.set(book, groups);
+
+      // Limit memory use on mobile devices.
+      if (dbBookCache.size > 3) {
+        dbBookCache.delete(
+          dbBookCache.keys().next().value
+        );
+      }
+    }
+
+    if (request !== dbBookRequest) return;
+
+    const fragment = document.createDocumentFragment();
+
+    for (let number = 1; number <= total; number++) {
+      renderChapter(number, groups.get(number));
+    }
+
+    dbLoadedBook = book;
+
+    chapterHeading.textContent = book;
+
     bibleStatus.textContent =
-      `Could not load the chapter. Check your connection and try again. Details: ${error.message}`;
+      `${total} ${total === 1 ? "chapter" : "chapters"} · World English Bible`;
+
+    jumpToChapter();
+
+  } catch (error) {
+    if (request !== dbBookRequest) return;
+
+    dbLoadedBook = "";
+
+    bibleStatus.textContent =
+      `Unable to load ${book}. Please retry. ${error.message}`;
   }
 }
+
 
 document.getElementById("loadBibleChapter")
   .addEventListener("click", loadBibleChapter);
