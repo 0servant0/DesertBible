@@ -908,3 +908,328 @@ main iframe {
     animation: none;
   }
 }
+
+/* STEP 6G.1 — Unified AI Research Workspace */
+
+#dbNavigator .db-chat-workspace {
+  display: flex;
+  flex-direction: column;
+  height: clamp(480px, 75vh, 900px);
+  height: clamp(480px, 75dvh, 900px);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--dbn-bg);
+  border: 1px solid var(--dbn-line);
+  border-radius: 24px;
+}
+
+#dbNavigator .db-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  background: var(--dbn-panel);
+  border-bottom: 1px solid var(--dbn-line);
+}
+
+#dbNavigator .db-chat-header small {
+  color: var(--dbn-gold);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+#dbNavigator .db-chat-header h3 {
+  font-family: var(--db-serif);
+  font-size: 21px;
+  font-weight: 400;
+  margin: 3px 0;
+}
+
+#dbNavigator .db-chat-header button {
+  font-size: 12px;
+  border-radius: 24px;
+}
+
+#dbNavigator .db-chat-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dbn-line) transparent;
+}
+
+#dbNavigator .db-chat-welcome {
+  padding: 28px 0;
+  text-align: center;
+}
+
+#dbNavigator .db-chat-welcome h2 {
+  font-family: var(--db-serif);
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 400;
+  margin: 20px 0 12px;
+}
+
+#dbNavigator .db-chat-welcome small {
+  color: var(--dbn-gold);
+  letter-spacing: 1.5px;
+  font-size: 10px;
+}
+
+#dbNavigator .db-chat-shortcuts,
+#dbNavigator .db-chat-study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+  align-items: start;
+}
+
+#dbNavigator .db-chat-shortcuts button {
+  min-height: 64px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+
+#dbNavigator .db-chat-user {
+  margin: 12px 0 24px auto;
+  padding: 14px 20px;
+  width: fit-content;
+  max-width: 85%;
+  background: var(--dbn-panel);
+  border: 1px solid var(--dbn-line);
+  border-radius: 20px 20px 4px 20px;
+}
+
+#dbNavigator .db-chat-assistant {
+  margin: 20px 0 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--dbn-line);
+}
+
+#dbNavigator .db-chat-user > small,
+#dbNavigator .db-chat-assistant > small:first-child {
+  color: var(--dbn-gold);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+#dbNavigator .db-chat-answer {
+  color: var(--dbn-text);
+  font-size: 15px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+
+#dbNavigator .db-chat-assistant h3 {
+  font-family: var(--db-serif);
+  font-size: 23px;
+  font-weight: 400;
+  margin: 26px 0 12px;
+}
+
+#dbNavigator button.db-chat-citation {
+  display: inline-flex;
+  min-height: 24px;
+  padding: 1px 6px;
+  margin: 0 2px;
+  background: var(--dbn-panel);
+  color: var(--dbn-gold);
+  border: 1px solid var(--dbn-line);
+  border-radius: 7px;
+  font-size: 11px;
+  vertical-align: baseline;
+}
+
+#dbNavigator .db-chat-scripture,
+#dbNavigator .db-chat-evidence {
+  min-width: 0;
+  background: var(--dbn-panel);
+  border: 1px solid var(--dbn-line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+#dbNavigator .db-chat-scripture {
+  padding: 16px;
+  border-left: 2px solid var(--dbn-gold);
+}
+
+#dbNavigator .db-chat-scripture > small,
+#dbNavigator .db-chat-evidence summary small {
+  color: var(--dbn-gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+#dbNavigator .db-chat-scripture h4 {
+  font-family: var(--db-serif);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+#dbNavigator .db-chat-preview {
+  padding: 14px 0;
+  border-top: 1px solid var(--dbn-line);
+  margin-top: 12px;
+}
+
+#dbNavigator .db-chat-preview p {
+  font-family: var(--db-serif);
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--dbn-text);
+}
+
+#dbNavigator .db-chat-evidence summary {
+  padding: 16px;
+  cursor: pointer;
+  color: var(--dbn-text);
+  line-height: 1.5;
+}
+
+#dbNavigator .db-chat-evidence summary small,
+#dbNavigator .db-chat-evidence summary strong {
+  display: block;
+  margin: 5px 0;
+}
+
+#dbNavigator .db-chat-evidence[open] {
+  border-color: var(--dbn-gold);
+}
+
+#dbNavigator .db-chat-evidence-body {
+  padding: 16px;
+  border-top: 1px solid var(--dbn-line);
+}
+
+#dbNavigator .db-chat-evidence-body p {
+  color: var(--dbn-text);
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+#dbNavigator .db-chat-evidence-body h4 {
+  font-size: 14px;
+  margin: 20px 0 8px;
+}
+
+#dbNavigator .db-chat-source-link {
+  display: block;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid var(--dbn-line);
+  border-radius: 10px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+#dbNavigator .db-chat-composer {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  background: var(--dbn-panel);
+  border-top: 1px solid var(--dbn-line);
+}
+
+#dbNavigator .db-chat-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 62px;
+  max-height: 150px;
+  padding: 10px;
+  background: var(--dbn-bg);
+  border: 1px solid var(--dbn-line);
+  border-radius: 16px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+#dbNavigator .db-chat-composer textarea:focus {
+  outline: 1px solid var(--dbn-gold);
+}
+
+#dbNavigator button.db-chat-send {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: var(--dbn-gold);
+  color: var(--dbn-bg);
+  border: none;
+  border-radius: 50%;
+  font-size: 25px;
+}
+
+#dbNavigator .db-chat-composer > small {
+  display: block;
+  text-align: center;
+  font-size: 10px;
+}
+
+#dbNavigator .db-chat-pending .db-chat-answer {
+  animation: dbChatPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dbChatPulse {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  #dbNavigator .db-chat-workspace {
+    height: clamp(360px, calc(100dvh - 230px), 800px);
+    border-radius: 18px;
+  }
+
+  #dbNavigator .db-chat-header {
+    padding: 12px 14px;
+  }
+
+  #dbNavigator .db-chat-header h3 {
+    font-size: 18px;
+  }
+
+  #dbNavigator .db-chat-thread {
+    padding: 16px;
+  }
+
+  #dbNavigator .db-chat-study-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #dbNavigator .db-chat-shortcuts {
+    gap: 8px;
+  }
+
+  #dbNavigator .db-chat-shortcuts button {
+    font-size: 12px;
+    padding: 10px;
+  }
+
+  #dbNavigator .db-chat-user {
+    max-width: 90%;
+    padding: 12px 16px;
+  }
+
+  #dbNavigator .db-chat-composer {
+    padding: 10px 12px;
+  }
+
+  #dbNavigator .db-chat-composer .dbn-row {
+    margin: 6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dbNavigator .db-chat-pending .db-chat-answer {
+    animation: none;
+  }
+}
+
