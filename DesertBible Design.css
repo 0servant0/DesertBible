@@ -485,3 +485,82 @@ main iframe {
   }
 
 }
+
+/* STEP 6C — Continuous Scripture Reading */
+
+#bibleVerses .db-book-chapter {
+  scroll-margin-top: 110px;
+  padding: 0 0 30px;
+  margin: 0;
+}
+
+#bibleVerses .db-chapter-marker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 38px 0 22px;
+  color: var(--gold);
+  font-family: var(--db-interface);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+#bibleVerses .db-chapter-marker::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+
+#dbStudyReader #bibleVerses .verse {
+  display: block;
+  padding: 5px 8px;
+  margin: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.95;
+}
+
+#dbStudyReader #bibleVerses .verse-num {
+  display: inline;
+  font-size: 10px;
+  color: var(--gold);
+  vertical-align: super;
+  margin-right: 7px;
+  white-space: nowrap;
+}
+
+#dbStudyReader #bibleVerses .verse p {
+  display: inline;
+  margin: 0;
+  font-family: var(--db-serif);
+  font-size: var(--db-reading-size, 20px);
+  line-height: 1.95;
+}
+
+#dbStudyReader #bibleVerses
+.verse[aria-pressed="true"] {
+  background: rgba(201,170,112,.08);
+  outline: 1px solid var(--gold);
+}
+
+@media (max-width: 720px) {
+  #bibleVerses .db-book-chapter {
+    scroll-margin-top: 90px;
+    padding-bottom: 20px;
+  }
+
+  #bibleVerses .db-chapter-marker {
+    margin: 30px 0 18px;
+  }
+
+  #dbStudyReader #bibleVerses .verse {
+    padding: 5px 2px;
+  }
+
+  #dbStudyReader #bibleVerses .verse p {
+    line-height: 1.85;
+  }
+}
