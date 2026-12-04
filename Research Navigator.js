@@ -1615,31 +1615,160 @@ function renderDiscover() {
       thread.scrollTop < 80;
   }, { passive: true });
 
-  if (!conversation.length && !lastQuery) {
+    if (!conversation.length && !lastQuery) {
     const welcome = make("div", null, thread);
-    welcome.className = "db-chat-welcome";
+    welcome.className = "db-discovery-home";
 
-    make("small", "SCRIPTURE · HISTORY · EVIDENCE", welcome);
+    const hero = make("section", null, welcome);
+    hero.className = "db-discovery-hero";
 
-    make("h2", "Go beyond the text.", welcome);
+    make(
+      "small",
+      "SCRIPTURE • HISTORY • DISCOVERY",
+      hero
+    );
+
+    make(
+      "h1",
+      "Discover the world behind Scripture.",
+      hero
+    );
 
     make(
       "p",
-      "Ask a question. Examine the evidence. Discover Scripture for yourself.",
-      welcome
+      "Explore ancient civilizations, investigate historical evidence, uncover the meaning of biblical languages, and experience Scripture through a deeper understanding of its world.",
+      hero
     );
 
-    const shortcuts = make("div", null, welcome);
-    shortcuts.className = "db-chat-shortcuts";
+    const actions = make("div", null, hero);
+    actions.className = "db-discovery-actions";
 
-    [
-      ["Explore Scripture", "Scripture & translations"],
-      ["Historical evidence", "Historical context"],
-      ["Original languages", "Original languages"],
-      ["Ancient documents", "Ancient documents"]
-    ].forEach(([label, category]) => {
-      button(shortcuts, label, () => openCategory(category));
+    button(actions, "Begin reading", () => {
+      openScripture({
+        book: "Genesis",
+        chapter: 1,
+        verse: 1
+      });
     });
+
+    button(actions, "Ask a research question", () => {
+      const composer = panel.querySelector(
+        "textarea, input"
+      );
+
+      if (composer) composer.focus();
+    });
+
+    const heading = make(
+      "div", null, welcome
+    );
+
+    heading.className = "db-discovery-heading";
+
+    make("small", "FOLLOW YOUR CURIOSITY", heading);
+    make("h2", "Where will you begin?", heading);
+
+    const grid = make("div", null, welcome);
+    grid.className = "db-discovery-grid";
+
+    const journeys = [
+      {
+        number: "01",
+        icon: "◈",
+        label: "ARCHAEOLOGY",
+        title: "Unearth the ancient world",
+        description:
+          "Investigate inscriptions, excavations, artifacts and the civilizations surrounding Scripture.",
+        question:
+          "What archaeological discoveries illuminate the historical world of the Bible, and what are their limitations?"
+      },
+      {
+        number: "02",
+        icon: "✦",
+        label: "THE LIFE OF JESUS",
+        title: "Investigate the historical Jesus",
+        description:
+          "Explore first-century Judea, Roman authority, ancient testimony and the Gospel accounts.",
+        question:
+          "What ancient sources discuss Jesus, and what can historians establish from them?"
+      },
+      {
+        number: "03",
+        icon: "א",
+        label: "ORIGINAL LANGUAGES",
+        title: "Beyond the translation",
+        description:
+          "Discover how Hebrew, Aramaic and Greek illuminate the meaning of biblical passages.",
+        question:
+          "How can biblical Hebrew and Greek help readers understand Scripture without misinterpreting word meanings?"
+      },
+      {
+        number: "04",
+        icon: "◷",
+        label: "ANCIENT HISTORY",
+        title: "Enter the biblical timeline",
+        description:
+          "Explore kingdoms, empires, historical events and the chronology of the biblical world.",
+        question:
+          "How do the Assyrian and Babylonian empires relate to the history of Israel and Judah?"
+      },
+      {
+        number: "05",
+        icon: "▤",
+        label: "MANUSCRIPTS",
+        title: "Trace the ancient text",
+        description:
+          "Investigate biblical manuscripts, textual transmission and the preservation of Scripture.",
+        question:
+          "What do the Dead Sea Scrolls reveal about the transmission of biblical texts?"
+      },
+      {
+        number: "06",
+        icon: "◎",
+        label: "CRITICAL INVESTIGATION",
+        title: "Examine the evidence",
+        description:
+          "Ask difficult questions, compare sources and distinguish historical evidence from interpretation.",
+        question:
+          "How should someone critically evaluate the historical reliability of biblical accounts?"
+      }
+    ];
+
+    journeys.forEach(journey => {
+      const tile = make("button", null, grid);
+
+      tile.type = "button";
+      tile.className = "db-discovery-tile";
+
+      const top = make("div", null, tile);
+      top.className = "db-discovery-tile-top";
+
+      make("span", journey.icon, top);
+      make("small", journey.number, top);
+
+      make("small", journey.label, tile);
+      make("h3", journey.title, tile);
+      make("p", journey.description, tile);
+
+      make(
+        "span",
+        "Begin investigation →",
+        tile
+      ).className = "db-discovery-link";
+
+      tile.addEventListener("click", () => {
+        investigate(journey.question);
+      });
+    });
+
+    const tools = make("section", null, welcome);
+    tools.className = "db-discovery-tools";
+
+    make("small", "YOUR RESEARCH TOOLS", tools);
+    make("h2", "Make discoveries your own.", tools);
+
+    const shortcuts = make("div", null, tools);
+    shortcuts.className = "db-discovery-actions";
 
     button(shortcuts, "Research connections", () => {
       open("Connections");
@@ -1648,8 +1777,41 @@ function renderDiscover() {
     button(shortcuts, "My study workspace", () => {
       open("Notebook");
     });
-  }
 
+    button(shortcuts, "Historical context", () => {
+      openCategory("Historical context");
+    });
+
+    button(shortcuts, "Ancient documents", () => {
+      openCategory("Ancient documents");
+    });
+
+    const standard = make(
+      "section", null, welcome
+    );
+
+    standard.className = "db-discovery-standard";
+
+    make("small", "THE DESERTBIBLE STANDARD", standard);
+
+    make(
+      "h3",
+      "Faith welcomes investigation.",
+      standard
+    );
+
+    make(
+      "p",
+      "Examine sources, acknowledge uncertainty, distinguish evidence from interpretation, and pursue a deeper understanding of Scripture.",
+      standard
+    );
+
+    make(
+      "p",
+      "Research prototype • Independent scholarly review remains ongoing.",
+      standard
+    );
+  }
   conversation.forEach((message, index) => {
     const entry = make("article", null, thread);
 
