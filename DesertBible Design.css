@@ -564,3 +564,65 @@ main iframe {
     line-height: 1.85;
   }
 }
+
+/* STEP 6C.1 — Progressive Scripture Loading */
+
+#bibleStatus.db-book-loading {
+  position: relative;
+  padding: 16px 0 20px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 1px;
+  overflow: hidden;
+}
+
+#bibleStatus.db-book-loading::before {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--line);
+  border-radius: 10px;
+}
+
+#bibleStatus.db-book-loading::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 35%;
+  height: 3px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold),
+    #f2eee4,
+    var(--gold),
+    transparent
+  );
+  animation: dbScriptureLoading 1.8s
+    ease-in-out infinite;
+}
+
+@keyframes dbScriptureLoading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(390%);
+  }
+}
+
+#bibleVerses {
+  overflow-anchor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bibleStatus.db-book-loading::after {
+    animation: none;
+    width: 100%;
+  }
+}
