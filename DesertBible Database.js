@@ -190,11 +190,95 @@
     };
   }
 
-  window.DesertBibleDatabase = Object.freeze({
+ function assessRecord(record) {
+    const citations = Array.isArray(record.citations)
+      ? record.citations
+      : [];
+
+    const checks = {
+      description: Boolean(record.description?.trim()),
+      citations: citations.length > 0,
+      provenance: Boolean(record.provenance?.trim()),
+      limitations: Boolean(record.limitations?.trim()),
+      evidenceType: Boolean(record.evidenceType?.trim())
+    };
+
+    const missing = Object.keys(checks)
+      .filter(key => !checks[key]);
+
+    return {
+      id: record.id,
+      title: record.title,
+      category: record.category,
+      citationCount: citations.length,
+      reviewStatus: "Not independently reviewed",
+      documentationStatus: missing.length === 0
+        ? "Documentation fields complete"
+        : "Documentation incomplete",
+      checks,
+      missing,
+      independentlyVerified: false
+    };
+  }
+
+  function integrity(id) {
+    const record = records.get(id);
+
+    return record
+      ? assessRecord(record)
+      : null;
+  }
+
+  function audit() {
+    const assessments = Array.from(
+      records.values(),
+      assessRecord
+    );
+
+    return {
+      totalRecords: assessments.length,
+
+      recordsWithCitations: assessments.filter(
+        item => item.checks.citations
+      ).length,
+
+      recordsWithoutCitations: assessments.filter(
+        item => !item.checks.citations
+      ).length,
+
+      recordsWithProvenance: assessments.filter(
+        item => item.checks.provenance
+      ).length,
+
+      recordsWithLimitations: assessments.filter(
+        item => item.checks.limitations
+      ).length,
+
+      documentedRecords: assessments.filter(
+        item => item.missing.length === 0
+      ).length,
+
+      independentlyVerifiedRecords: 0,
+
+      records: assessments
+    };
+  }  
+
+window.DesertBibleDatabase = Object.freeze({
     register,
     get,
     all,
     search,
-    statistics
+    statistics,
+    integrity,
+    audit
   });
 })();
+
+
+
+
+
+
+
+ 
