@@ -853,6 +853,114 @@
       say("Flashcard saved.");
     }
 
+function renderSourceClassification(source, parent) {
+  const types = {
+    primary: {
+      title: "Primary source",
+      description:
+        "Original evidence from the period or subject being investigated."
+    },
+    secondary: {
+      title: "Secondary source",
+      description:
+        "Research or interpretation based on primary evidence."
+    },
+    tertiary: {
+      title: "Tertiary source",
+      description:
+        "A reference work summarizing existing research."
+    },
+    unclassified: {
+      title: "Classification pending",
+      description:
+        "This source has not yet been individually classified."
+    }
+  };
+
+  const declaredType = String(
+    source.sourceType || ""
+  ).trim().toLowerCase();
+
+  const type = Object.prototype.hasOwnProperty.call(
+    types, declaredType
+  )
+    ? types[declaredType]
+    : types.unclassified;
+
+  const section = make("div", null, parent);
+
+  section.style.cssText = `
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px solid #34392f;
+    border-radius: 10px;
+    background: rgba(201,170,112,0.04);
+  `;
+
+  const label = make(
+    "strong", type.title, section
+  );
+
+  label.style.color = "#c9aa70";
+
+  make("p", type.description, section);
+
+  const metadata = [
+    ["Author", source.author],
+    ["Publication", source.publication],
+    ["Publication date", source.date],
+    ["Specific source location", source.locator],
+    ["Institution", source.institution],
+    ["Persistent identifier", source.doi]
+  ];
+
+  metadata.forEach(([name, value]) => {
+    const text = String(value || "").trim();
+
+    const line = make(
+      "p",
+      `${name}: ${text || "Not documented"}`,
+      section
+    );
+
+    line.style.cssText = `
+      font-size: 13px;
+      color: #b0b3a8;
+      margin: 6px 0;
+    `;
+  });
+
+  const review = make(
+    "details", null, section
+  );
+
+  make(
+    "summary",
+    "Evaluate this source",
+    review
+  );
+
+  const questions = [
+    "Who produced this source and when?",
+    "Does it provide original evidence or interpret existing evidence?",
+    "Can the specific passage, artifact or claim be located?",
+    "Does the source directly support the associated claim?",
+    "Are alternative interpretations acknowledged?",
+    "Has the evidence been independently examined?"
+  ];
+
+  const list = make("ul", null, review);
+
+  questions.forEach(question => {
+    make("li", question, list);
+  });
+
+  make(
+    "p",
+    "Source classification describes the nature of evidence. It does not establish its accuracy, authenticity or reliability.",
+    review
+  );
+}    
     function renderEvidenceIntegrity(item, parent) {
   const database = window.DesertBibleDatabase;
   const stored = database?.get(item.id);
@@ -1012,6 +1120,7 @@
       color: #b0b3a8;
       margin-top: 5px;
     `;
+    renderSourceClassification(source, entry);
   });
 
   if (!valid.length) {
