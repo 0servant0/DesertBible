@@ -853,6 +853,245 @@
       say("Flashcard saved.");
     }
 
+    function renderEvidenceIntegrity(item, parent) {
+  const database = window.DesertBibleDatabase;
+  const stored = database?.get(item.id);
+  const record = stored || item;
+
+  const panel = make("section", null, parent);
+
+  panel.style.cssText = `
+    padding: 16px;
+    margin: 16px 0;
+    background: rgba(201,170,112,0.045);
+    border: 1px solid #34392f;
+    border-radius: 14px;
+  `;
+
+  const heading = make(
+    "small",
+    "EVIDENCE TRANSPARENCY",
+    panel
+  );
+
+  heading.style.cssText = `
+    color: #c9aa70;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+  `;
+
+  const fields = [
+    [
+      "Evidence classification",
+      record.evidenceType ||
+        "Not yet classified"
+    ],
+    [
+      "Research category",
+      record.category ||
+        "Category not specified"
+    ],
+    [
+      "Review status",
+      "Not independently reviewed"
+    ],
+    [
+      "Database origin",
+      stored
+        ? "Matched to local research database"
+        : "Not matched to local research database"
+    ]
+  ];
+
+  fields.forEach(([label, value]) => {
+    const section = make("div", null, panel);
+
+    section.style.cssText = `
+      padding: 12px 0;
+      border-bottom: 1px solid #34392f;
+    `;
+
+    make("strong", label, section);
+    make("p", String(value), section);
+  });
+
+  const citations = Array.isArray(record.citations)
+    ? record.citations
+    : [];
+
+  const valid = citations.filter(source => {
+    try {
+      return Boolean(source.title) &&
+        new URL(source.url).protocol === "https:";
+    } catch (_) {
+      return false;
+    }
+  });
+
+  const checks = [
+    [
+      "Supporting citations",
+      valid.length > 0
+    ],
+    [
+      "Provenance documented",
+      Boolean(String(record.provenance || "").trim())
+    ],
+    [
+      "Evidence limitations documented",
+      Boolean(String(record.limitations || "").trim())
+    ],
+    [
+      "Evidence type documented",
+      Boolean(String(record.evidenceType || "").trim())
+    ]
+  ];
+
+  const details = make("details", null, panel);
+
+  const summary = make(
+    "summary",
+    "Inspect documentation",
+    details
+  );
+
+  summary.style.cssText = `
+    cursor: pointer;
+    color: #c9aa70;
+    padding: 14px 0;
+  `;
+
+  checks.forEach(([label, present]) => {
+    const line = make(
+      "p",
+      `${present ? "✓" : "○"} ${label}: ${
+        present ? "Present" : "Not documented"
+      }`,
+      details
+    );
+
+    line.style.color = present
+      ? "#a9c5a5"
+      : "#d8b47c";
+  });
+
+  make(
+    "p",
+    `${valid.length} supporting citation(s) listed.`,
+    details
+  );
+
+  valid.forEach(source => {
+    const entry = make("div", null, details);
+
+    entry.style.cssText = `
+      padding: 12px 0;
+      border-bottom: 1px solid #34392f;
+    `;
+
+    const url = new URL(source.url);
+
+    const link = make(
+      "a",
+      source.title,
+      entry
+    );
+
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    const domain = make(
+      "small",
+      url.hostname,
+      entry
+    );
+
+    domain.style.cssText = `
+      display: block;
+      color: #b0b3a8;
+      margin-top: 5px;
+    `;
+  });
+
+  if (!valid.length) {
+    make(
+      "p",
+      "No supporting citation is currently assigned to this record.",
+      details
+    );
+  }
+
+  const explanation = make(
+    "details",
+    null,
+    panel
+  );
+
+  const explanationSummary = make(
+    "summary",
+    "What does this evidence establish?",
+    explanation
+  );
+
+  explanationSummary.style.cssText = `
+    cursor: pointer;
+    color: #c9aa70;
+    padding: 14px 0;
+  `;
+
+  make(
+    "strong",
+    "Recorded significance",
+    explanation
+  );
+
+  make(
+    "p",
+    record.significance ||
+      "The significance of this evidence has not been documented separately.",
+    explanation
+  );
+
+  make(
+    "strong",
+    "Recorded limitations",
+    explanation
+  );
+
+  make(
+    "p",
+    record.limitations ||
+      "Specific limitations have not yet been documented. This does not mean the evidence has no limitations.",
+    explanation
+  );
+
+  make(
+    "strong",
+    "Research standard",
+    explanation
+  );
+
+  make(
+    "p",
+    "The existence of an artifact, manuscript, person or historical location does not automatically establish every event associated with it. Evaluate each claim against its supporting sources.",
+    explanation
+  );
+
+  const notice = make(
+    "small",
+    "Documentation presence does not establish historical accuracy or source reliability.",
+    panel
+  );
+
+  notice.style.cssText = `
+    display: block;
+    color: #b0b3a8;
+    line-height: 1.6;
+    margin-top: 12px;
+  `;
+}
+
     function renderResult(item, parent) {
       const panel = card(parent);
 
@@ -860,6 +1099,7 @@
       make("h3", item.title, panel);
 
       const excerpt = make("p", item.text, panel);
+      renderEvidenceIntegrity(item, panel);
 
      const details = [
         ["Historical date", item.date],
@@ -1116,6 +1356,7 @@ function renderEvidenceCard(source, parent, key) {
 
   const record =
     window.DesertBibleDatabase?.get(source.id) || source;
+  renderEvidenceIntegrity(record, body);
 
   [
     ["Historical date", record.date],
