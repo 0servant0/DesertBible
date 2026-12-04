@@ -248,3 +248,240 @@ main iframe {
     transition: none !important;
   }
 }
+
+/* STEP 6B — Mobile Navigation and Layout */
+
+@media (max-width: 720px) {
+
+  html {
+    scroll-padding-top: 85px;
+    scroll-padding-bottom: 100px;
+  }
+
+  body > header {
+    position: sticky !important;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    padding: 12px 18px !important;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  body > header .db-brand {
+    max-width: calc(100% - 65px);
+    min-height: 44px;
+  }
+
+  body > header .db-brand-name {
+    font-size: 23px;
+    letter-spacing: 1.5px;
+  }
+
+  body > header .db-brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+
+  body > header .db-main-navigation {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 150;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+    padding: 7px 8px
+      calc(7px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 30px rgba(0,0,0,.12);
+    box-sizing: border-box;
+  }
+
+  body > header .db-main-navigation button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 7px 2px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0;
+    line-height: 1;
+  }
+
+  body > header .db-main-navigation button::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: var(--db-icon) center / contain no-repeat;
+    mask: var(--db-icon) center / contain no-repeat;
+  }
+
+  body > header .db-main-navigation button::after {
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  /* Discover */
+
+  .db-main-navigation button:nth-child(1) {
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(1)::after {
+    content: "Discover";
+  }
+
+  /* Scripture */
+
+  .db-main-navigation button:nth-child(2) {
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 5C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 1Zm0 0v15'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(2)::after {
+    content: "Scripture";
+  }
+
+  /* Research */
+
+  .db-main-navigation button:nth-child(3) {
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5M8 10.5h5M10.5 8v5'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(3)::after {
+    content: "Research";
+  }
+
+  /* Studies */
+
+  .db-main-navigation button:nth-child(4) {
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='5' y='3' width='15' height='18' rx='2'/%3E%3Cpath d='M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6M10 16h4'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(4)::after {
+    content: "Studies";
+  }
+
+  /* Sources */
+
+  .db-main-navigation button:nth-child(5) {
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='m3 8 9-5 9 5H3ZM5 10v8M10 10v8M14 10v8M19 10v8M3 19h18M2 22h20'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(5)::after {
+    content: "Sources";
+  }
+
+  /* Settings — top right */
+
+  body > header .db-main-navigation button:nth-child(6) {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    --db-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3Ccircle cx='8' cy='6' r='2' fill='white'/%3E%3Ccircle cx='16' cy='12' r='2' fill='white'/%3E%3Ccircle cx='10' cy='18' r='2' fill='white'/%3E%3C/svg%3E");
+  }
+
+  .db-main-navigation button:nth-child(6)::after {
+    display: none;
+  }
+
+  body > header .db-main-navigation
+  button[aria-current="page"] {
+    color: var(--gold);
+    background: var(--panel2);
+    border-color: var(--line);
+  }
+
+  /* Remove duplicate sidebar navigation */
+
+  main > .layout > nav {
+    display: none !important;
+  }
+
+  main > .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  main > .layout > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Mobile content spacing */
+
+  body > main {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 18px 14px
+      calc(100px + env(safe-area-inset-bottom, 0px))
+      !important;
+  }
+
+  #dbNavigator {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #categoryGrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+  }
+
+  #categoryGrid .category {
+    width: 100%;
+    min-height: 90px;
+    padding: 18px;
+  }
+
+  #dbStudyWorkspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+  }
+
+  #dbStudyReader {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #dbStudyResearch.db-drawer-open {
+    z-index: 300;
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  body:has(#dbStudyResearch.db-drawer-open)
+  .db-main-navigation {
+    visibility: hidden;
+  }
+
+  body > footer {
+    padding-bottom:
+      calc(100px + env(safe-area-inset-bottom, 0px))
+      !important;
+  }
+
+}
