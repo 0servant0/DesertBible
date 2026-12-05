@@ -3155,15 +3155,94 @@ async function investigate(value) {
 
   const requestId = ++aiRequestSequence;
 
-  const previousQuestion = [...conversation]
-    .reverse()
-    .find(message => message.role === "user");
+const contextLimit = 1500;
 
-  const contextualQuestion =
-    previousQuestion &&
-    /\b(it|this|that|those|they|he|she|there)\b/i.test(question)
-      ? `Previous question: ${previousQuestion.text}\nFollow-up: ${question}`
-      : question;
+const historyBudget = Math.max(
+  0,
+  contextLimit - question.length - 180
+);
+
+const recentMessages = conversation
+  .filter(message =>
+    message &&
+    ["user", "assistant"].includes(message.role) &&
+    typeof message.text === "string" &&
+    message.text.trim() &&
+    !message.text.startsWith(
+      "Investigating Scripture and historical evidence"
+    ) &&
+    !message.text.startsWith(
+      "Research request unsuccessful:"
+    ) &&
+    !message.text.startsWith(
+      "This investigation was interrupted."
+    )
+  )
+  .slice(-10);
+
+const contextEntries = [];
+
+let remainingBudget = historyBudget;
+
+for (
+  let i = recentMessages.length - 1;
+  i >= 0;
+  i--
+) {
+  const message = recentMessages[i];
+
+  const label = message.role === "user"
+    ? "Earlier question"
+    : "Earlier AI answer (unverified)";
+
+  const prefix = `${label}: `;
+
+  if (remainingBudget <= prefix.length + 30) {
+    break;
+  }
+
+  const maximumLength = Math.min(
+    remainingBudget - prefix.length - 2,
+    message.role === "user" ? 300 : 420
+  );
+
+  const cleanText = message.text
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const excerpt =
+    cleanText.length > maximumLength
+      ? cleanText.slice(
+          0, maximumLength - 1
+        ) + "…"
+      : cleanText;
+
+  const entry = prefix + excerpt;
+
+  contextEntries.unshift(entry);
+
+  remainingBudget -= entry.length + 2;
+}
+
+const contextInstruction =
+  "Use prior discussion only when relevant. " +
+  "Earlier AI answers are not verified evidence. " +
+  "Evaluate the current question independently.";
+
+let contextualQuestion = question;
+
+if (contextEntries.length) {
+  const candidate = [
+    `Current question: ${question}`,
+    contextInstruction,
+    "Prior discussion:",
+    contextEntries.join("\n")
+  ].join("\n\n");
+
+  if (candidate.length <= contextLimit) {
+    contextualQuestion = candidate;
+  }
+}
 
   conversation.push({
     role: "user",
@@ -3183,7 +3262,26 @@ async function investigate(value) {
   
 saveConversation();
   
-  const searchTask = search(question).catch(error => {
+ const isFollowUp =
+  /^(and|but|what about|how about|why|how so|explain|elaborate|continue|tell me more)\b/i
+    .test(question) ||
+  /\b(it|this|that|those|these|they|them|he|she|there|the inscription|the manuscript|the artifact|the evidence)\b/i
+    .test(question);
+
+const previousTopic = recentMessages
+  .slice()
+  .reverse()
+  .find(message =>
+    message.role === "user" &&
+    message.text.length >= 25
+  );
+
+const contextualSearch =
+  isFollowUp && previousTopic
+    ? `${question} ${previousTopic.text.slice(0, 300)}`
+    : question;
+
+const searchTask = search(contextualSearch).catch(error => {
     console.error("Research search:", error);
   });
 
@@ -3202,7 +3300,7 @@ saveConversation();
         },
 
         body: JSON.stringify({
-          question: contextualQuestion.slice(0, 1500)
+          question: contextualQuestion
         })
 
       }
