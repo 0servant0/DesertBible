@@ -1659,6 +1659,222 @@ function renderDiscover() {
       if (composer) composer.focus();
     });
 
+    const featuredDiscoveries = [
+  {
+    category: "ARCHAEOLOGICAL INVESTIGATION",
+    title: "The stone that names Pontius Pilate",
+    date: "First century AD",
+    location: "Caesarea Maritima",
+    description:
+      "An ancient inscription preserves the name of Pontius Pilate. Investigate its historical significance and what it establishes independently of the Gospel accounts.",
+    reference: {
+      book: "John",
+      chapter: 18,
+      verse: 28
+    },
+    passage: "John 18:28",
+    question:
+      "Investigate the Pilate Stone, its discovery, surviving Latin inscription, historical significance, primary sources and limitations."
+  },
+  {
+    category: "MANUSCRIPT INVESTIGATION",
+    title: "Isaiah through the centuries",
+    date: "Approximately second century BC",
+    location: "Qumran",
+    description:
+      "Explore the Great Isaiah Scroll and discover how ancient manuscripts contribute to our understanding of biblical textual transmission.",
+    reference: {
+      book: "Isaiah",
+      chapter: 53,
+      verse: 1
+    },
+    passage: "Isaiah 53:1",
+    question:
+      "Investigate the Great Isaiah Scroll, manuscript 1QIsaᵃ, its dating, textual differences and significance for biblical textual transmission."
+  },
+  {
+    category: "ANCIENT HISTORY",
+    title: "The siege of Lachish",
+    date: "701 BC",
+    location: "Lachish, Judah",
+    description:
+      "Compare Assyrian royal reliefs, archaeological discoveries and biblical accounts to investigate Sennacherib's campaign against Judah.",
+    reference: {
+      book: "2 Kings",
+      chapter: 18,
+      verse: 13
+    },
+    passage: "2 Kings 18:13",
+    question:
+      "Investigate Sennacherib's siege of Lachish in 701 BC using Assyrian reliefs, archaeological evidence and biblical accounts. Distinguish established findings from interpretations."
+  },
+  {
+    category: "ANCIENT INSCRIPTIONS",
+    title: "The House of David",
+    date: "Approximately ninth century BC",
+    location: "Tel Dan",
+    description:
+      "Examine the fragmentary Aramaic inscription commonly known as the Tel Dan Stele and the scholarly interpretation of its reference to the House of David.",
+    reference: {
+      book: "2 Samuel",
+      chapter: 7,
+      verse: 16
+    },
+    passage: "2 Samuel 7:16",
+    question:
+      "Investigate the Tel Dan Stele, its archaeological context, Aramaic inscription, House of David reading, scholarly debates and historical limitations."
+  },
+  {
+    category: "ANCIENT ENGINEERING",
+    title: "Beneath ancient Jerusalem",
+    date: "Commonly dated to the late eighth century BC",
+    location: "Jerusalem",
+    description:
+      "Investigate the Siloam Inscription and Jerusalem's ancient water system, including the evidence connecting the tunnel with Hezekiah's reign.",
+    reference: {
+      book: "2 Kings",
+      chapter: 20,
+      verse: 20
+    },
+    passage: "2 Kings 20:20",
+    question:
+      "Investigate the Siloam Inscription and Hezekiah's Tunnel, their dating, archaeological context, biblical connections and uncertainties."
+  }
+];
+
+const featured = make(
+  "section", null, welcome
+);
+
+featured.className = "db-featured-discovery";
+
+const featuredHeader = make(
+  "div", null, featured
+);
+
+featuredHeader.className = "db-featured-header";
+
+make(
+  "small",
+  "FEATURED DISCOVERIES",
+  featuredHeader
+);
+
+const featuredCounter = make(
+  "span", "", featuredHeader
+);
+
+const featuredContent = make(
+  "div", null, featured
+);
+
+featuredContent.className =
+  "db-featured-content";
+
+featuredContent.setAttribute(
+  "aria-live", "polite"
+);
+
+const featuredNavigation = make(
+  "div", null, featured
+);
+
+featuredNavigation.className =
+  "db-featured-navigation";
+
+let featuredIndex = 0;
+
+function renderFeaturedDiscovery() {
+  featuredContent.replaceChildren();
+
+  const discovery =
+    featuredDiscoveries[featuredIndex];
+
+  featuredCounter.textContent =
+    `${featuredIndex + 1} / ${
+      featuredDiscoveries.length
+    }`;
+
+  make(
+    "small",
+    discovery.category,
+    featuredContent
+  );
+
+  make(
+    "h2",
+    discovery.title,
+    featuredContent
+  );
+
+  const metadata = make(
+    "div", null, featuredContent
+  );
+
+  metadata.className = "db-featured-metadata";
+
+  make("span", discovery.date, metadata);
+  make("span", discovery.location, metadata);
+
+  make(
+    "p",
+    discovery.description,
+    featuredContent
+  );
+
+  const actions = make(
+    "div", null, featuredContent
+  );
+
+  actions.className = "db-discovery-actions";
+
+  button(
+    actions,
+    "Investigate the evidence",
+    () => investigate(discovery.question)
+  );
+
+  button(
+    actions,
+    `Read ${discovery.passage}`,
+    () => openScripture(discovery.reference)
+  );
+
+  make(
+    "p",
+    "Explore the evidence, competing interpretations and historical limitations.",
+    featuredContent
+  ).className = "db-featured-note";
+}
+
+button(
+  featuredNavigation,
+  "← Previous discovery",
+  () => {
+    featuredIndex =
+      (
+        featuredIndex - 1 +
+        featuredDiscoveries.length
+      ) % featuredDiscoveries.length;
+
+    renderFeaturedDiscovery();
+  }
+);
+
+button(
+  featuredNavigation,
+  "Next discovery →",
+  () => {
+    featuredIndex =
+      (featuredIndex + 1) %
+      featuredDiscoveries.length;
+
+    renderFeaturedDiscovery();
+  }
+);
+
+renderFeaturedDiscovery();  
+
     const heading = make(
       "div", null, welcome
     );
