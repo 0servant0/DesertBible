@@ -1510,6 +1510,152 @@ button.db-discovery-tile:hover {
   }
 }
 
+/* DESERTBIBLE — VISUAL DISCOVERY CARDS */
+
+button.db-discovery-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 400px;
+  isolation: isolate;
+}
+
+.db-discovery-artwork {
+  position: relative;
+  width: calc(100% + 48px);
+  height: 185px;
+  flex-shrink: 0;
+  margin: -24px -24px 20px;
+  overflow: hidden;
+  border-bottom: 1px solid #45463a;
+  color: #c9aa70;
+}
+
+.db-discovery-artwork svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 15px;
+  opacity: 0.85;
+  transition: transform 500ms ease;
+}
+
+.db-discovery-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      transparent 65%,
+      rgba(16,18,16,0.45)
+    );
+}
+
+[data-journey="01"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at 80% 20%,
+      #665338,
+      transparent 65%
+    ),
+    #29271d;
+}
+
+[data-journey="02"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at 20% 15%,
+      #786044,
+      transparent 65%
+    ),
+    #30291f;
+}
+
+[data-journey="03"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #62563c,
+      transparent 80%
+    ),
+    #29251d;
+}
+
+[data-journey="04"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #485347,
+      transparent 80%
+    ),
+    #202920;
+}
+
+[data-journey="05"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #6a5035,
+      transparent 80%
+    ),
+    #2d251c;
+}
+
+[data-journey="06"] .db-discovery-artwork {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #414c51,
+      transparent 80%
+    ),
+    #20272a;
+}
+
+.db-discovery-tile:hover
+.db-discovery-artwork svg {
+  transform: scale(1.08);
+}
+
+.db-discovery-tile-top {
+  margin-bottom: 12px;
+}
+
+.db-discovery-tile-top > span {
+  font-size: 24px;
+}
+
+.db-discovery-link {
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid #34392f;
+}
+
+@media (max-width: 600px) {
+  button.db-discovery-tile {
+    min-height: 360px;
+  }
+
+  .db-discovery-artwork {
+    width: calc(100% + 44px);
+    height: 165px;
+    margin: -22px -22px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-discovery-artwork svg {
+    transition: none;
+  }
+
+  .db-discovery-tile:hover
+  .db-discovery-artwork svg {
+    transform: none;
+  }
+}
+
+
+
 
 
 
