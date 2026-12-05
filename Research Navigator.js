@@ -1711,7 +1711,13 @@ function renderDiscover() {
   }, { passive: true });
 
     if (!conversation.length && !lastQuery) {
-    const welcome = make("div", null, thread);
+      
+    const welcome = make("div", null, content);
+
+content.insertBefore(welcome, panel);
+
+panel.classList.add("db-home-search");
+      
     welcome.className = "db-discovery-home";
 
     const hero = make("section", null, welcome);
@@ -1747,9 +1753,9 @@ function renderDiscover() {
     });
 
     button(actions, "Ask a research question", () => {
-      const composer = panel.querySelector(
-        "textarea, input"
-      );
+     const composer = content.querySelector(
+  ".db-home-research textarea"
+);
 
       if (composer) composer.focus();
     });
@@ -3034,6 +3040,42 @@ artwork.innerHTML = `
   const composer = make("div", null, panel);
   composer.className = "db-chat-composer";
 
+  if (panel.classList.contains("db-home-search")) {
+  const homepage = content.querySelector(
+    ".db-discovery-home"
+  );
+
+  const heroSection = homepage?.querySelector(
+    ".db-discovery-hero"
+  );
+
+  if (heroSection) {
+    const searchSection = make(
+      "section", null, homepage
+    );
+
+    searchSection.className = "db-home-research";
+
+    heroSection.after(searchSection);
+
+    make(
+      "small",
+      "DESERTBIBLE RESEARCH INTELLIGENCE",
+      searchSection
+    );
+
+    make(
+      "h2",
+      "What would you like to discover?",
+      searchSection
+    );
+
+    searchSection.appendChild(composer);
+
+    panel.hidden = true;
+  }
+}
+
   const query = make("textarea", null, composer);
 
   query.value = chatDraft;
@@ -3878,6 +3920,16 @@ const searchTask = search(contextualSearch).catch(error => {
     function render() {
       navigation.replaceChildren();
       content.replaceChildren();
+
+      const isDiscoveryHome =
+  currentTab === "Discover" &&
+  !conversation.length &&
+  !lastQuery;
+
+root.classList.toggle(
+  "db-discover-mode",
+  isDiscoveryHome
+);
 
       tabs.forEach(tab => {
         const control = button(navigation, tab, () => {
