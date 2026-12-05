@@ -1320,10 +1320,103 @@ function renderSourceClassification(source, parent) {
       });
     }
 
+const conversationStorageKey =
+  "DesertBible.Conversation.v1";
+
+const pendingResearchText =
+  "Investigating Scripture and historical evidence...";
+
 let conversation = [];
 let chatDraft = "";
 let chatScroll = 0;
 let chatFollowLatest = true;
+
+function restoreConversation() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(
+        conversationStorageKey
+      ) || "null"
+    );
+
+    if (!saved || typeof saved !== "object") {
+      return;
+    }
+
+    if (Array.isArray(saved.messages)) {
+      conversation = saved.messages
+        .filter(message =>
+          message &&
+          ["user", "assistant"].includes(
+            message.role
+          ) &&
+          typeof message.text === "string"
+        )
+        .slice(-30)
+        .map(message => ({
+          role: message.role,
+          text:
+            message.text === pendingResearchText
+              ? "This investigation was interrupted. Submit your question again to continue."
+              : message.text,
+          sources: Array.isArray(message.sources)
+            ? message.sources.filter(source =>
+                source &&
+                typeof source === "object"
+              )
+            : []
+        }));
+    }
+
+    chatDraft =
+      typeof saved.draft === "string"
+        ? saved.draft.slice(0, 1500)
+        : "";
+
+  } catch (_) {
+    conversation = [];
+    chatDraft = "";
+  }
+}
+
+function saveConversation() {
+  try {
+    localStorage.setItem(
+      conversationStorageKey,
+      JSON.stringify({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        messages: conversation.slice(-30),
+        draft: chatDraft
+      })
+    );
+
+    return true;
+
+  } catch (_) {
+    say(
+      "Conversation could not be saved on this device."
+    );
+
+    return false;
+  }
+}
+
+restoreConversation();
+
+window.addEventListener(
+  "pagehide",
+  saveConversation
+);
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+    if (document.visibilityState === "hidden") {
+      saveConversation();
+    }
+  }
+);
 
 const scripturePreviewCache = new Map();
 const expandedEvidence = new Set();
@@ -1596,6 +1689,8 @@ function renderDiscover() {
     chatFollowLatest = true;
 
     expandedEvidence.clear();
+
+    saveConversation();
 
     render();
   });
@@ -2951,9 +3046,10 @@ artwork.innerHTML = `
   query.maxLength = 1500;
   query.rows = 2;
 
-  query.addEventListener("input", () => {
-    chatDraft = query.value;
-  });
+query.addEventListener("input", () => {
+  chatDraft = query.value;
+  saveConversation();
+});
 
   const actions = row(composer);
 
@@ -2990,7 +3086,8 @@ artwork.innerHTML = `
           event.results[0][0].transcript.slice(0, 1500);
 
         chatDraft = query.value;
-        query.focus();
+saveConversation();
+query.focus();
       };
 
       recognition.onerror = () => {
@@ -3021,7 +3118,7 @@ artwork.innerHTML = `
 
   make(
     "small",
-    "Study Scripture. Examine evidence. Follow the sources.",
+   "Conversations are saved on this device. Select New study to clear the saved conversation.",
     composer
   );
 
@@ -3083,7 +3180,9 @@ async function investigate(value) {
   };
 
   conversation.push(pendingMessage);
-
+  
+saveConversation();
+  
   const searchTask = search(question).catch(error => {
     console.error("Research search:", error);
   });
@@ -3143,6 +3242,10 @@ async function investigate(value) {
 
   }
 
+  if (requestId === aiRequestSequence) {
+  saveConversation();
+}
+  
   await searchTask;
 
   if (
