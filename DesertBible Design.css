@@ -1927,6 +1927,161 @@ button.db-answer-incorrect {
   }
 }
 
+/* DESERTBIBLE — DISCOVERY PROGRESS */
+
+.db-discovery-progress {
+  margin: 32px 0;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid #45463a;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(201,170,112,0.09),
+      transparent 70%
+    ),
+    #191c18;
+}
+
+.db-discovery-progress > p {
+  color: #b0b3a8;
+  line-height: 1.7;
+}
+
+.db-progress-metrics {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.db-progress-metric {
+  padding: 20px;
+  border: 1px solid #34392f;
+  border-radius: 14px;
+  background: #22261f;
+}
+
+.db-progress-metric strong {
+  display: block;
+  color: #c9aa70;
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 400;
+}
+
+.db-progress-metric span {
+  display: block;
+  margin-top: 8px;
+  color: #b0b3a8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.db-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #34392f;
+  margin: 14px 0 26px;
+}
+
+.db-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #c9aa70;
+  transition: width 300ms ease;
+}
+
+.db-progress-recommendation {
+  padding: 24px;
+  border: 1px solid #514936;
+  border-radius: 16px;
+  background: #25291f;
+}
+
+.db-progress-recommendation h3 {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+  margin: 14px 0;
+}
+
+.db-progress-recommendation p {
+  color: #b0b3a8;
+  line-height: 1.7;
+}
+
+.db-progress-recommendation button {
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 12px 20px;
+  border: 1px solid #c9aa70;
+  border-radius: 10px;
+  background: #c9aa70;
+  color: #101210;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.db-progress-recent {
+  padding: 18px 0;
+  border-bottom: 1px solid #34392f;
+}
+
+.db-progress-recent p {
+  color: #b0b3a8;
+  font-size: 13px;
+}
+
+.db-discovery-progress .db-progress-note {
+  margin-top: 24px;
+  font-size: 12px;
+  color: #b0b3a8;
+}
+
+.db-discovery-progress button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .db-progress-metrics {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .db-progress-metric {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .db-progress-metric span {
+    margin: 0;
+  }
+
+  .db-progress-recommendation {
+    padding: 18px;
+  }
+
+  .db-progress-recommendation button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-progress-fill {
+    transition: none;
+  }
+}
+
+
+
+
+
 
 
 
