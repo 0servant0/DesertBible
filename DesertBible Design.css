@@ -1654,6 +1654,136 @@ button.db-discovery-tile {
   }
 }
 
+/* DESERTBIBLE — FEATURED DISCOVERIES */
+
+.db-featured-discovery {
+  margin: 30px 0;
+  overflow: hidden;
+  border: 1px solid #514936;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(201,170,112,0.13),
+      transparent 65%
+    ),
+    #191c18;
+}
+
+.db-featured-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 28px;
+  border-bottom: 1px solid #34392f;
+}
+
+.db-featured-header > span {
+  color: #c9aa70;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-featured-content {
+  padding: clamp(24px, 5vw, 48px);
+  min-height: 320px;
+}
+
+.db-featured-content h2 {
+  max-width: 750px;
+  margin: 16px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.15;
+  font-weight: 400;
+}
+
+.db-featured-content > p {
+  max-width: 720px;
+  color: #b0b3a8;
+  line-height: 1.8;
+}
+
+.db-featured-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.db-featured-metadata span {
+  padding: 7px 12px;
+  border: 1px solid #514936;
+  border-radius: 30px;
+  color: #c9aa70;
+  font-size: 12px;
+}
+
+.db-featured-content
+.db-discovery-actions button:first-child {
+  background: #c9aa70;
+  border-color: #c9aa70;
+  color: #101210;
+  font-weight: 700;
+}
+
+.db-featured-content .db-featured-note {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #a5a99d;
+}
+
+.db-featured-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 28px;
+  border-top: 1px solid #34392f;
+}
+
+.db-featured-navigation button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #45463a;
+  border-radius: 9px;
+  background: transparent;
+  color: #c9aa70;
+  cursor: pointer;
+}
+
+.db-featured-navigation button:hover {
+  background: #30362a;
+}
+
+.db-featured-navigation button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .db-featured-header {
+    padding: 18px;
+  }
+
+  .db-featured-content {
+    padding: 24px 20px;
+    min-height: 0;
+  }
+
+  .db-featured-navigation {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .db-featured-navigation button {
+    flex: 1;
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+}
+
+
 
 
 
