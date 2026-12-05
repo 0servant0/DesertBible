@@ -1783,6 +1783,153 @@ button.db-discovery-tile {
   }
 }
 
+/* DESERTBIBLE — DAILY DISCOVERIES */
+
+.db-daily-discovery {
+  margin: 32px 0;
+}
+
+.db-daily-date {
+  color: #b0b3a8;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.db-daily-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.db-daily-card {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid #45463a;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(201,170,112,0.08),
+      transparent 65%
+    ),
+    #191c18;
+}
+
+.db-daily-card h3 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.3;
+  margin: 14px 0;
+}
+
+.db-daily-card p {
+  color: #b0b3a8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.db-daily-card > button,
+.db-challenge-feedback button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #514936;
+  border-radius: 10px;
+  background: #22261f;
+  color: #c9aa70;
+  cursor: pointer;
+}
+
+.db-daily-card > button:first-of-type {
+  background: #c9aa70;
+  color: #101210;
+  font-weight: 700;
+}
+
+.db-challenge-options {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+button.db-challenge-option {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.5;
+  border: 1px solid #45463a;
+  border-radius: 10px;
+  background: #22261f;
+  color: #f2eee4;
+  cursor: pointer;
+}
+
+button.db-challenge-option:hover:not(:disabled) {
+  border-color: #c9aa70;
+  background: #30362a;
+}
+
+button.db-challenge-option:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+button.db-answer-correct {
+  border-color: #73976d;
+  background: #253b27;
+  color: #c4e1bf;
+}
+
+button.db-answer-incorrect {
+  border-color: #a47760;
+  background: #382923;
+  color: #e6bda8;
+}
+
+.db-challenge-feedback {
+  padding: 18px;
+  margin-top: 18px;
+  border-left: 3px solid #c9aa70;
+  border-radius: 10px;
+  background: #22261f;
+}
+
+.db-challenge-feedback strong {
+  color: #c9aa70;
+}
+
+.db-daily-card .db-challenge-progress {
+  padding-top: 14px;
+  margin-top: 20px;
+  border-top: 1px solid #34392f;
+  color: #c9aa70;
+  font-size: 12px;
+}
+
+.db-daily-card button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+@media (max-width: 750px) {
+  .db-daily-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .db-daily-card {
+    padding: 20px;
+  }
+}
+
+
+
+
 
 
 
