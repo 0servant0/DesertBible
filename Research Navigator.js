@@ -1740,6 +1740,89 @@ function renderDiscover() {
       tile.type = "button";
       tile.className = "db-discovery-tile";
 
+      tile.dataset.journey = journey.number;
+
+const artwork = make("div", null, tile);
+
+artwork.className = "db-discovery-artwork";
+
+artwork.setAttribute("aria-hidden", "true");
+
+const illustration = {
+  "01": `
+    <path d="M20 145H300M40 145V90H105V145
+    M120 145V55H195V145M210 145V105H280V145"/>
+    <path d="M120 55L157 20L195 55
+    M137 145V85H178V145"/>
+    <path d="M35 165H285M60 180H260"/>
+    <circle cx="255" cy="38" r="22"/>
+  `,
+  "02": `
+    <path d="M10 160L85 95L145 140L220 65L310 160"/>
+    <path d="M105 160V100H145V160
+    M170 160V115H215V160
+    M235 160V95H275V160"/>
+    <path d="M80 160H300M40 180H280"/>
+    <circle cx="65" cy="40" r="24"/>
+  `,
+  "03": `
+    <rect x="45" y="25" width="230"
+    height="150" rx="8"/>
+    <path d="M160 25V175M65 145H140
+    M180 145H255M65 155H130M180 155H245"/>
+    <text x="102" y="112"
+    text-anchor="middle"
+    font-size="62" fill="currentColor"
+    stroke="none">א</text>
+    <text x="218" y="112"
+    text-anchor="middle"
+    font-size="62" fill="currentColor"
+    stroke="none">Ω</text>
+  `,
+  "04": `
+    <circle cx="160" cy="100" r="75"/>
+    <circle cx="160" cy="100" r="60"/>
+    <path d="M160 25V40M160 160V175
+    M85 100H100M220 100H235
+    M160 55V100L200 125"/>
+    <path d="M20 180H300"/>
+    <circle cx="160" cy="100" r="5"/>
+  `,
+  "05": `
+    <path d="M65 30H255V165H65Z"/>
+    <ellipse cx="65" cy="97" rx="14" ry="67"/>
+    <ellipse cx="255" cy="97" rx="14" ry="67"/>
+    <path d="M90 55H230M90 75H215
+    M90 95H235M90 115H210M90 135H230"/>
+  `,
+  "06": `
+    <circle cx="140" cy="85" r="55"/>
+    <circle cx="140" cy="85" r="43"/>
+    <path d="M180 125L250 180
+    M190 115L260 170
+    M250 180L260 170"/>
+    <path d="M110 70H170M110 85H160
+    M110 100H150"/>
+    <path d="M35 180H190"/>
+  `
+};
+
+artwork.innerHTML = `
+  <svg
+    viewBox="0 0 320 200"
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    focusable="false"
+    aria-hidden="true"
+  >
+    ${illustration[journey.number] || ""}
+  </svg>
+`;
+
       const top = make("div", null, tile);
       top.className = "db-discovery-tile-top";
 
