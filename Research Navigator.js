@@ -2225,6 +2225,303 @@ function renderDailyChallenge() {
 
 renderDailyChallenge();
 
+      const progressKey = "DesertBible.DiscoveryProgress.v1";
+
+let discoveryProgress = {
+  visited: {},
+  recent: []
+};
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(progressKey) || "null"
+  );
+
+  if (
+    saved &&
+    saved.visited &&
+    typeof saved.visited === "object" &&
+    Array.isArray(saved.recent)
+  ) {
+    discoveryProgress = saved;
+  }
+} catch (_) {}
+
+const progressSection = make(
+  "section", null, welcome
+);
+
+progressSection.className =
+  "db-discovery-progress";
+
+function saveDiscoveryProgress() {
+  try {
+    localStorage.setItem(
+      progressKey,
+      JSON.stringify(discoveryProgress)
+    );
+  } catch (_) {}
+}
+
+function trackDiscovery(discovery) {
+  const key = discovery.title;
+
+  discoveryProgress.visited[key] = {
+    title: discovery.title,
+    passage: discovery.passage,
+    date: new Date().toISOString()
+  };
+
+  discoveryProgress.recent =
+    discoveryProgress.recent.filter(
+      item => item !== key
+    );
+
+  discoveryProgress.recent.unshift(key);
+
+  discoveryProgress.recent =
+    discoveryProgress.recent.slice(0, 5);
+
+  saveDiscoveryProgress();
+  renderDiscoveryProgress();
+}
+
+function renderDiscoveryProgress() {
+  progressSection.replaceChildren();
+
+  make(
+    "small",
+    "YOUR DISCOVERY JOURNEY",
+    progressSection
+  );
+
+  make(
+    "h2",
+    "Every discovery takes you deeper.",
+    progressSection
+  );
+
+  make(
+    "p",
+    "Return to previous investigations, explore unfamiliar evidence and build your understanding at your own pace.",
+    progressSection
+  );
+
+  const visited = featuredDiscoveries.filter(
+    discovery =>
+      Object.prototype.hasOwnProperty.call(
+        discoveryProgress.visited,
+        discovery.title
+      )
+  );
+
+  const completed = visited.length;
+  const total = featuredDiscoveries.length;
+
+  const completedChallenges = Object.keys(
+    dailyHistory
+  ).filter(key =>
+    /^\d{4}-\d{2}-\d{2}$/.test(key) &&
+    Number.isInteger(dailyHistory[key])
+  ).length;
+
+  const metrics = make(
+    "div", null, progressSection
+  );
+
+  metrics.className = "db-progress-metrics";
+
+  [
+    [completed, "Featured discoveries opened"],
+    [completedChallenges, "Daily challenges answered"],
+    [total - completed, "Discoveries remaining"]
+  ].forEach(([value, label]) => {
+    const metric = make(
+      "div", null, metrics
+    );
+
+    metric.className = "db-progress-metric";
+
+    make("strong", String(value), metric);
+    make("span", label, metric);
+  });
+
+  make(
+    "p",
+    `${completed} of ${total} featured discoveries explored`,
+    progressSection
+  );
+
+  const track = make(
+    "div", null, progressSection
+  );
+
+  track.className = "db-progress-track";
+
+  track.setAttribute("role", "progressbar");
+
+  track.setAttribute(
+    "aria-label",
+    "Featured discoveries opened"
+  );
+
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute(
+    "aria-valuemax", String(total)
+  );
+  track.setAttribute(
+    "aria-valuenow", String(completed)
+  );
+
+  const fill = make(
+    "div", null, track
+  );
+
+  fill.className = "db-progress-fill";
+
+  fill.style.width =
+    `${total ? completed / total * 100 : 0}%`;
+
+  const nextDiscovery =
+    featuredDiscoveries.find(
+      discovery =>
+        !Object.prototype.hasOwnProperty.call(
+          discoveryProgress.visited,
+          discovery.title
+        )
+    );
+
+  if (nextDiscovery) {
+    const recommendation = make(
+      "article", null, progressSection
+    );
+
+    recommendation.className =
+      "db-progress-recommendation";
+
+    make(
+      "small",
+      "CONTINUE EXPLORING",
+      recommendation
+    );
+
+    make(
+      "h3",
+      nextDiscovery.title,
+      recommendation
+    );
+
+    make(
+      "p",
+      nextDiscovery.description,
+      recommendation
+    );
+
+    button(
+      recommendation,
+      "Begin investigation",
+      () => {
+        trackDiscovery(nextDiscovery);
+        investigate(nextDiscovery.question);
+      }
+    );
+  } else {
+    make(
+      "h3",
+      "You've opened every featured discovery.",
+      progressSection
+    );
+
+    make(
+      "p",
+      "Revisit an investigation, examine its sources or ask a new research question.",
+      progressSection
+    );
+  }
+
+  const recent = discoveryProgress.recent
+    .map(title =>
+      featuredDiscoveries.find(
+        discovery => discovery.title === title
+      )
+    )
+    .filter(Boolean);
+
+  if (recent.length) {
+    make(
+      "h3",
+      "Recently explored",
+      progressSection
+    );
+
+    recent.forEach(discovery => {
+      const entry = make(
+        "div", null, progressSection
+      );
+
+      entry.className = "db-progress-recent";
+
+      make("strong", discovery.title, entry);
+
+      make("p", discovery.passage, entry);
+
+      const actions = make(
+        "div", null, entry
+      );
+
+      actions.className =
+        "db-discovery-actions";
+
+      button(actions, "Revisit", () => {
+        trackDiscovery(discovery);
+        investigate(discovery.question);
+      });
+
+      button(actions, "Read Scripture", () => {
+        openScripture(discovery.reference);
+      });
+    });
+  }
+
+  make(
+    "p",
+    "Progress is stored on this device. Opening an investigation does not indicate mastery or independent verification.",
+    progressSection
+  ).className = "db-progress-note";
+}
+
+featured.addEventListener("click", event => {
+  const target = event.target.closest("button");
+
+  if (
+    target &&
+    target.textContent.trim() ===
+      "Investigate the evidence"
+  ) {
+    trackDiscovery(
+      featuredDiscoveries[featuredIndex]
+    );
+  }
+}, true);
+
+discoveryCard.addEventListener("click", event => {
+  const target = event.target.closest("button");
+
+  if (
+    target &&
+    target.textContent.trim() ===
+      "Explore today's discovery"
+  ) {
+    trackDiscovery(dailyDiscovery);
+  }
+}, true);
+
+challengeCard.addEventListener("click", () => {
+  renderDiscoveryProgress();
+});
+
+renderDiscoveryProgress();
+
     const heading = make(
       "div", null, welcome
     );
