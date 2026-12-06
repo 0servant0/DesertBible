@@ -1155,6 +1155,7 @@ function populateChapterOptions() {
   );
 }
 
+  bibleBook.addEventListener("change", populateChapterOptions);
 
 /* DESERTBIBLE — Scripture Reader v2 */
 
@@ -1255,8 +1256,8 @@ async function loadBibleChapter() {
         "db-book-loading"
       );
 
-      bibleStatus.textContent =
-        ${total} chapters · ${dbTranslationNames[translation]}
+    bibleStatus.textContent =
+  `${total} chapters · ${dbTranslationNames[translation]}`;
 
     } else {
       bibleStatus.textContent =
@@ -1480,7 +1481,7 @@ async function loadBibleChapter() {
       verse.append(label, text);
 
       function openResearch() {
-        if (dbLoadedBook !== bookkey) return;
+        if (dbLoadedBook !== bookKey) return;
 
         bibleBook.value = book;
 
