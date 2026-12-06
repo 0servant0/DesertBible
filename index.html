@@ -5501,18 +5501,180 @@ if (key === "Translation comparison") {
 
         // Explore the referenced verse directly.
 
-        actionButton(
-          card,
-          "Research This Scripture",
-          () => {
-            showBibleVerseResearch({
-              book: names[ref.book],
-              chapter: Number(ref.chapter),
-              verse: Number(ref.verse)
-            });
-          }
-        );
+  const connectionActions = make("div", null, card);
 
+connectionActions.className = "db-connection-actions";
+
+const destination = {
+  book: names[ref.book],
+  chapter: Number(ref.chapter),
+  verse: Number(ref.verse)
+};
+
+actionButton(
+  connectionActions,
+  "Open in Scripture Reader",
+  async () => {
+    const api = window.DesertBibleNavigator;
+
+    if (typeof api?.openScripture !== "function") {
+      connectionStatus.textContent =
+        "Scripture navigation is unavailable.";
+      return;
+    }
+
+    try {
+      await api.openScripture(destination);
+    } catch (_) {
+      connectionStatus.textContent =
+        "Unable to open this passage. Please retry.";
+    }
+  }
+);
+
+const comparison = make(
+  "details",
+  null,
+  card
+);
+
+comparison.className = "db-connection-comparison";
+
+make(
+  "summary",
+  "Explore the relationship",
+  comparison
+);
+
+const comparisonBody = make(
+  "div",
+  null,
+  comparison
+);
+
+comparisonBody.className = "db-connection-body";
+
+make(
+  "small",
+  "SCRIPTURE CONNECTION",
+  comparisonBody
+);
+
+const relationship = make(
+  "div",
+  null,
+  comparisonBody
+);
+
+relationship.className = "db-connection-relationship";
+
+make("strong", passageName, relationship);
+
+const connector = make(
+  "span",
+  "↕",
+  relationship
+);
+
+connector.setAttribute("aria-hidden", "true");
+
+make("strong", title, relationship);
+
+make(
+  "p",
+  "These passages are connected by the cross-reference dataset. The nature and significance of their relationship require contextual investigation.",
+  comparisonBody
+);
+
+const directions = [
+  {
+    label: "Why are these passages connected?",
+    instruction:
+      "Investigate the relationship between these passages. Identify whether the connection involves a direct quotation, possible allusion, shared theme, parallel account or another relationship. Do not assume a connection is intentional."
+  },
+  {
+    label: "Compare their original context",
+    instruction:
+      "Compare the literary setting, historical background, audience and purpose of both passages. Explain their similarities and differences."
+  },
+  {
+    label: "Compare Hebrew and Greek",
+    instruction:
+      "Examine relevant original-language terminology in both passages. Where applicable, consider the Septuagint and distinguish direct lexical correspondence from conceptual similarity."
+  },
+  {
+    label: "Explore prophecy and fulfillment",
+    instruction:
+      "Evaluate whether a prophetic relationship is supported. Distinguish explicit New Testament fulfillment claims, typological interpretations and proposed thematic connections. Do not assume every cross-reference represents prophecy."
+  },
+  {
+    label: "Compare scholarly interpretations",
+    instruction:
+      "Compare relevant scholarly and Christian theological interpretations of the relationship. Identify supporting evidence, disagreements and limitations."
+  },
+  {
+    label: "Discover related passages",
+    instruction:
+      "Identify additional relevant biblical passages. Explain each connection individually and distinguish explicit textual relationships from proposed thematic parallels."
+  }
+];
+
+const investigationGrid = make(
+  "div",
+  null,
+  comparisonBody
+);
+
+investigationGrid.className =
+  "db-connection-investigations";
+
+directions.forEach(direction => {
+  actionButton(
+    investigationGrid,
+    direction.label,
+    () => {
+      const api = window.DesertBibleNavigator;
+
+      if (typeof api?.investigate !== "function") {
+        connectionStatus.textContent =
+          "AI investigation is unavailable.";
+        return;
+      }
+
+      const question = [
+        `Compare ${passageName} with ${title}.`,
+        direction.instruction,
+        "Provide precise Scripture references and reliable scholarly sources where available.",
+        "Distinguish textual evidence from interpretation.",
+        "Do not invent citations or claim unsupported certainty."
+      ].join(" ");
+
+      document.querySelector(
+        "#dbStudyResearch .db-study-research-header button"
+      )?.click();
+
+      api.open("Discover");
+      api.investigate(question);
+    }
+  );
+});
+
+make(
+  "p",
+  "Research principle: Scripture should be interpreted within its literary and historical context. A cross-reference alone does not establish identical meaning or authorial intention.",
+  comparisonBody
+).className = "db-connection-principle";
+
+const connectionStatus = make(
+  "p",
+  "",
+  card
+);
+
+connectionStatus.setAttribute("role", "status");
+connectionStatus.setAttribute("aria-live", "polite");
+
+connectionStatus.className = "db-connection-status";
         actionButton(
           card,
           "Copy Scripture Reference",
