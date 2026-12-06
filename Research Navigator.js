@@ -4684,6 +4684,7 @@ toolbar.style.display = "none";
       });
 
     window.DesertBibleNavigator = {
+      investigate,
       open,
       search,
       refresh: () => {
