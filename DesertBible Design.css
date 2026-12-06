@@ -2523,6 +2523,174 @@ button.db-pathway-button:focus-visible {
   }
 }
 
+/* DESERTBIBLE — CLAIM LEVEL EVIDENCE REVIEW */
+
+.db-claim-review {
+  margin: 24px 0;
+  border: 1px solid #514936;
+  border-radius: 16px;
+  background: #191c18;
+  overflow: hidden;
+}
+
+.db-claim-review > summary {
+  padding: 18px;
+  color: #c9aa70;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.db-claim-body {
+  padding: 20px;
+  border-top: 1px solid #34392f;
+}
+
+.db-claim-body > small,
+.db-claim-item > small {
+  color: #c9aa70;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.db-claim-body h3 {
+  margin: 14px 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: #f2eee4;
+}
+
+.db-claim-body p {
+  color: #b0b3a8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.db-claim-item {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #34392f;
+  border-radius: 14px;
+  background: #22261f;
+}
+
+.db-claim-item blockquote {
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #c9aa70;
+  color: #f2eee4;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.db-claim-status {
+  margin: 12px 0;
+  padding: 10px;
+  background: rgba(201,170,112,0.08);
+  color: #d4b47d;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.db-claim-evidence {
+  margin: 12px 0;
+  padding: 14px;
+  background: #191c18;
+  border: 1px solid #45493e;
+  border-radius: 10px;
+}
+
+.db-claim-evidence summary {
+  cursor: pointer;
+  color: #f2eee4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.db-claim-evidence strong {
+  display: block;
+  margin-top: 16px;
+  color: #c9aa70;
+  font-size: 12px;
+}
+
+.db-claim-evidence a {
+  display: block;
+  padding: 10px 0;
+  color: #c9aa70;
+  font-size: 13px;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.db-claim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.db-claim-actions button {
+  flex: 1 1 180px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #514936;
+  border-radius: 10px;
+  background: #191c18;
+  color: #f2eee4;
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.db-claim-actions button:hover {
+  border-color: #c9aa70;
+  background: #30362a;
+}
+
+.db-claim-review summary:focus-visible,
+.db-claim-actions button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+.db-claim-body .db-claim-principle {
+  padding-top: 16px;
+  border-top: 1px solid #34392f;
+  color: #c9aa70;
+}
+
+@media (max-width: 600px) {
+  .db-claim-body {
+    padding: 14px;
+  }
+
+  .db-claim-item {
+    padding: 14px;
+  }
+
+  .db-claim-item blockquote {
+    font-size: 16px;
+  }
+
+  .db-claim-actions {
+    flex-direction: column;
+  }
+
+  .db-claim-actions button {
+    flex: auto;
+    width: 100%;
+  }
+}
+
+
+
 
 
 
