@@ -2233,6 +2233,20 @@ button.db-chat-send {
   }
 }
 
+/* FIX — CLOSE PASSAGE RESEARCH */
+
+#dbStudyWorkspace.db-research-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#dbStudyWorkspace #dbStudyResearch[hidden] {
+  display: none !important;
+}
+
+#dbStudyWorkspace.db-research-closed #dbStudyReader {
+  width: 100%;
+  min-width: 0;
+}
 
 
 
