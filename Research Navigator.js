@@ -2275,6 +2275,156 @@ function renderEvidenceCard(source, parent, key) {
   ).className = "db-pathway-note";
 }
 
+function renderInvestigationJourneys(parent) {
+  const section = make("section", null, parent);
+
+  section.className = "db-investigation-journeys";
+
+  make("small", "THE DISCOVERY SERIES", section);
+
+  make("h2", "Become an investigator", section);
+
+  make(
+    "p",
+    "Explore the world behind Scripture. Examine the evidence, question interpretations and discover what history reveals.",
+    section
+  );
+
+  const caseFile = make("details", null, section);
+
+  caseFile.className = "db-investigation-case";
+
+  const cover = make("summary", null, caseFile);
+
+  cover.className = "db-case-cover";
+
+  make("small", "CASE FILE 001 · ROMAN JUDAEA", cover);
+
+  make("h3", "The Pontius Pilate Case", cover);
+
+  make(
+    "p",
+    "What independent historical evidence exists for the Roman prefect who presided over the trial of Jesus?",
+    cover
+  );
+
+  make("span", "Open investigation →", cover);
+
+  const body = make("div", null, caseFile);
+
+  body.className = "db-case-body";
+
+  const stages = [
+    {
+      title: "The biblical account",
+      type: "BIBLICAL TESTIMONY",
+      description:
+        "John 18:28–19:16 describes Jesus appearing before Pontius Pilate. Begin by examining the narrative and Pilate's role within it.",
+      source: "John 18:28–19:16",
+      reference: {
+        book: "John",
+        chapter: 18,
+        verse: 28
+      },
+      question:
+        "Examine John 18:28–19:16 and compare the Gospel accounts of Jesus before Pontius Pilate. Distinguish narrative details from historical interpretation."
+    },
+    {
+      title: "An inscription in stone",
+      type: "ARCHAEOLOGICAL EVIDENCE",
+      description:
+        "Discovered at Caesarea Maritima in 1961, the Pilate Stone preserves part of a Latin inscription identifying Pontius Pilate as prefect of Judaea.",
+      source:
+        "Pilate inscription, Caesarea Maritima; AE 1963, 104.",
+      question:
+        "Investigate the Pilate Stone, its discovery, surviving Latin inscription, proposed reconstruction, archaeological context and historical significance. Distinguish surviving letters from reconstructed text."
+    },
+    {
+      title: "The Jewish historian",
+      type: "ANCIENT LITERARY SOURCE",
+      description:
+        "Flavius Josephus describes incidents involving Pilate and the population of Judaea, providing historical context for his administration.",
+      source:
+        "Josephus, Antiquities of the Jews 18.55–62.",
+      question:
+        "Examine Josephus, Antiquities 18.55–62, concerning Pontius Pilate. Explain the events, historical context, author's perspective and limitations."
+    },
+    {
+      title: "The Roman historian",
+      type: "ANCIENT LITERARY SOURCE",
+      description:
+        "Tacitus reports that Christus suffered execution during the reign of Tiberius under Pontius Pilate. His account was written decades after the events.",
+      source:
+        "Tacitus, Annals 15.44.",
+      question:
+        "Examine Tacitus, Annals 15.44, including its historical context, terminology, manuscript transmission and the limits of its testimony concerning Jesus and Pontius Pilate."
+    },
+    {
+      title: "Reach an evidence-based conclusion",
+      type: "HISTORICAL SYNTHESIS",
+      description:
+        "The inscription supports Pilate's historical existence and official position. Ancient literary sources provide additional context. These sources do not independently establish every detail of the Gospel narratives.",
+      source:
+        "Compare the inscription, Josephus, Tacitus and the Gospel accounts.",
+      question:
+        "Compare the Pilate inscription, Josephus Antiquities 18.55–62, Tacitus Annals 15.44 and the Gospel accounts. Identify independently corroborated facts, source limitations, disputed interpretations and conclusions that exceed the evidence."
+    }
+  ];
+
+  stages.forEach((stage, index) => {
+    const entry = make("details", null, body);
+
+    entry.className = "db-case-stage";
+
+    const heading = make("summary", null, entry);
+
+    make(
+      "small",
+      `EVIDENCE ${String(index + 1).padStart(2, "0")}`,
+      heading
+    );
+
+    make("strong", stage.title, heading);
+
+    const evidence = make("div", null, entry);
+
+    evidence.className = "db-case-evidence";
+
+    make("small", stage.type, evidence);
+
+    make("p", stage.description, evidence);
+
+    make("strong", "Source reference", evidence);
+
+    make("p", stage.source, evidence);
+
+    const actions = make("div", null, evidence);
+
+    actions.className = "db-case-actions";
+
+    if (stage.reference) {
+      button(actions, "Read Scripture", () => {
+        openScripture(stage.reference);
+      });
+    }
+
+    button(actions, "Investigate evidence", () => {
+      investigate(
+        stage.question +
+        " Provide precise source references. " +
+        "Do not invent quotations or citations. " +
+        "Distinguish evidence from interpretation."
+      );
+    });
+  });
+
+  make(
+    "p",
+    "Investigation standard: follow the evidence, examine original sources and distinguish historical conclusions from theological claims.",
+    body
+  ).className = "db-case-standard";
+}
+    
 function renderDiscover() {
   const panel = make("section", null, content);
   panel.className = "db-chat-workspace";
@@ -2941,6 +3091,8 @@ function renderDailyChallenge() {
 }
 
 renderDailyChallenge();
+
+      renderInvestigationJourneys(welcome);
 
       const progressKey = "DesertBible.DiscoveryProgress.v1";
 
