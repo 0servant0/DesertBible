@@ -208,6 +208,27 @@ footer {
     <h2 id="scriptureHeading">Read Scripture</h2>
     <p>Choose a book and chapter, then select any verse to open its research categories.</p>
 
+<label for="bibleTranslation">Bible Translation</label>
+
+<select id="bibleTranslation">
+  <option value="WEB" selected>
+    World English Bible (WEB)
+  </option>
+
+  <option value="BSB">
+    Berean Standard Bible (BSB)
+  </option>
+
+  <option value="LXX" disabled>
+    Brenton Septuagint (LXX)
+  </option>
+</select>
+
+<p id="dbTranslationNotice"
+   class="small"
+   role="status"
+   aria-live="polite"></p>
+    
     <label for="bibleBook">Book</label>
     <select id="bibleBook">
       <optgroup label="Old Testament">
@@ -242,7 +263,9 @@ footer {
     <label for="bibleChapter">Chapter</label>
     <select id="bibleChapter"></select>
     <button id="loadBibleChapter" type="button">Load chapter</button>
-    <p class="small">English text source: Bible API, World English Bible (WEB). This is not the WEB Updated Edition (WEBU).</p>
+    <p id="dbScriptureSource" class="small">
+  World English Bible (WEB) · Public domain
+</p>
     <p id="bibleStatus" role="status" aria-live="polite"></p>
   </div>
 
@@ -933,23 +956,205 @@ let currentBibleReference = {
   verse: null
 };
 
-function populateChapterOptions() {
+  const dbTranslationSelect =
+  document.getElementById("bibleTranslation");
+
+const dbTranslationNotice =
+  document.getElementById("dbTranslationNotice");
+
+const dbScriptureSource =
+  document.getElementById("dbScriptureSource");
+
+const dbTranslationAPI =
+  "https://bible.helloao.org/api";
+
+const dbTranslationNames = {
+  WEB: "World English Bible (WEB)",
+  BSB: "Berean Standard Bible (BSB)",
+  LXX: "Brenton English Septuagint (LXX)"
+};
+
+const dbBookCodes = Object.fromEntries(
+  Object.keys(bibleChapterCounts).map(
+    (name, index) => [
+      name,
+      (
+        "GEN EXO LEV NUM DEU JOS JDG RUT " +
+        "1SA 2SA 1KI 2KI 1CH 2CH EZR NEH " +
+        "EST JOB PSA PRO ECC SNG ISA JER " +
+        "LAM EZK DAN HOS JOL AMO OBA JON " +
+        "MIC NAM HAB ZEP HAG ZEC MAL MAT " +
+        "MRK LUK JHN ACT ROM 1CO 2CO GAL " +
+        "EPH PHP COL 1TH 2TH 1TI 2TI TIT " +
+        "PHM HEB JAS 1PE 2PE 1JN 2JN 3JN " +
+        "JUD REV"
+      ).split(" ")[index]
+    ]
+  )
+);
+
+let dbLxxEdition = null;
+let dbLxxBooks = new Map();
+
+function dbChapterCount(book) {
+  if (dbTranslationSelect.value === "LXX") {
+    return dbLxxBooks.get(
+      dbBookCodes[book]
+    ) || 0;
+  }
+
+  return bibleChapterCounts[book] || 0;
+}
+
+async function dbInitializeTranslations() {
+  const option =
+    dbTranslationSelect.querySelector(
+      'option[value="LXX"]'
+    );
+
+  try {
+    const response = await fetch(
+      `${dbTranslationAPI}/available_translations.json`,
+      { signal: AbortSignal.timeout(15000) }
+    );
+
+    if (!response.ok) {
+      throw new Error("Catalogue unavailable");
+    }
+
+    const data = await response.json();
+
+    const editions = data.translations.filter(
+      item =>
+        item.language === "eng" &&
+        /brenton.*septuagint/i.test(
+          (item.name || "") + " " +
+          (item.englishName || "")
+        )
+    );
+
+    const edition =
+      editions.find(item =>
+        /updated/i.test(
+          item.name || item.englishName || ""
+        )
+      ) || editions[0];
+
+    if (!edition) {
+      throw new Error("Septuagint unavailable");
+    }
+
+    const booksResponse = await fetch(
+      `${dbTranslationAPI}/${encodeURIComponent(
+        edition.id
+      )}/books.json`,
+      { signal: AbortSignal.timeout(15000) }
+    );
+
+    if (!booksResponse.ok) {
+      throw new Error("Book catalogue unavailable");
+    }
+
+    const booksData = await booksResponse.json();
+
+    dbLxxBooks = new Map(
+      booksData.books
+        .filter(item =>
+          Number(item.firstChapterNumber || 1) === 1
+        )
+        .map(item => [
+          item.id,
+          Number(item.lastChapterNumber ||
+                 item.numberOfChapters)
+        ])
+    );
+
+    dbLxxEdition = edition;
+
+    dbTranslationNames.LXX =
+      edition.englishName || edition.name;
+
+    option.disabled = false;
+
+    dbSyncTranslation();
+
+  } catch {
+    option.disabled = true;
+
+    option.textContent =
+      "Brenton Septuagint (unavailable)";
+  }
+}
+
+function dbSyncTranslation() {
   const book = bibleBook.value;
-  const count = bibleChapterCounts[book];
+
+  const lxxOption =
+    dbTranslationSelect.querySelector(
+      'option[value="LXX"]'
+    );
+
+  const supportsLxx =
+    Boolean(dbLxxEdition) &&
+    Boolean(dbLxxBooks.get(dbBookCodes[book]));
+
+  lxxOption.disabled = !supportsLxx;
+
+  if (
+    dbTranslationSelect.value === "LXX" &&
+    !supportsLxx
+  ) {
+    dbTranslationSelect.value = "WEB";
+  }
+
+  dbTranslationNotice.textContent =
+    dbTranslationSelect.value === "LXX"
+      ? "Ancient Greek Old Testament tradition. Chapter and verse numbering may differ from other editions."
+      : "";
+}
+
+dbTranslationSelect.addEventListener(
+  "change",
+  () => {
+    populateChapterOptions();
+
+    const research =
+      document.getElementById("verseResearch");
+
+    if (research) research.hidden = true;
+
+    loadBibleChapter();
+  }
+);
+
+void dbInitializeTranslations();
+
+function populateChapterOptions() {
+  const previous =
+    Number(bibleChapter.value) || 1;
+
+  dbSyncTranslation();
+
+  const count =
+    dbChapterCount(bibleBook.value);
 
   bibleChapter.replaceChildren();
 
   for (let chapter = 1; chapter <= count; chapter++) {
-    const option = document.createElement("option");
+    const option =
+      document.createElement("option");
+
     option.value = String(chapter);
     option.textContent = `Chapter ${chapter}`;
+
     bibleChapter.appendChild(option);
   }
 
-  if (book === "Micah") bibleChapter.value = "1";
+  bibleChapter.value = String(
+    Math.min(previous, count) || 1
+  );
 }
 
-bibleBook.addEventListener("change", populateChapterOptions);
 
 /* DESERTBIBLE — Scripture Reader v2 */
 
@@ -960,9 +1165,21 @@ let dbScriptureController = null;
 const dbBookCache = new Map();
 
 async function loadBibleChapter() {
+  dbSyncTranslation();
+
   const book = bibleBook.value;
   const chapter = Number(bibleChapter.value);
-  const total = bibleChapterCounts[book];
+  const translation = dbTranslationSelect.value;
+  const total = dbChapterCount(book);
+
+  const bookKey = `${translation}:${book}`;
+
+  const editionId = translation === "LXX"
+    ? dbLxxEdition?.id
+    : translation;
+
+  dbScriptureSource.textContent =
+    `${dbTranslationNames[translation]} · Public domain`;
 
   if (
     !total ||
@@ -989,14 +1206,14 @@ async function loadBibleChapter() {
   const active = () =>
     request === dbBookRequest && !signal.aborted;
 
-  let groups = dbBookCache.get(book);
+  let groups = dbBookCache.get(bookKey);
 
   if (!groups) {
     groups = new Map();
   }
 
-  dbBookCache.delete(book);
-  dbBookCache.set(book, groups);
+  dbBookCache.delete(bookKey);
+  dbBookCache.set(bookKey, groups);
 
   while (dbBookCache.size > 5) {
     dbBookCache.delete(
@@ -1004,9 +1221,9 @@ async function loadBibleChapter() {
     );
   }
 
-  if (dbLoadedBook !== book) {
+  if (dbLoadedBook !== bookKey) {
     bibleVerses.replaceChildren();
-    dbLoadedBook = book;
+    dbLoadedBook = bookKey;
   }
 
   chapterHeading.textContent = book;
@@ -1039,7 +1256,7 @@ async function loadBibleChapter() {
       );
 
       bibleStatus.textContent =
-        `${total} chapters · World English Bible`;
+        ${total} chapters · ${dbTranslationNames[translation]}
 
     } else {
       bibleStatus.textContent =
@@ -1051,6 +1268,71 @@ async function loadBibleChapter() {
     if (groups.has(number)) {
       return groups.get(number);
     }
+
+      if (translation !== "WEB") {
+
+      if (!editionId) {
+        throw new Error(
+          "Selected translation unavailable."
+        );
+      }
+
+      const endpoint =
+        `${dbTranslationAPI}/` +
+        `${encodeURIComponent(editionId)}/` +
+        `${dbBookCodes[book]}/` +
+        `${number}.simple.json`;
+
+      const response = await fetch(endpoint, {
+        signal
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "Translation text unavailable."
+        );
+      }
+
+      const data = await response.json();
+
+      if (!active()) {
+        throw new Error("Request superseded.");
+      }
+
+      const entries = data.chapter?.content;
+
+      if (!Array.isArray(entries)) {
+        throw new Error(
+          "Invalid translation data."
+        );
+      }
+
+      const verses = entries
+        .filter(entry =>
+          entry.type === "verse" &&
+          Number.isInteger(Number(entry.number)) &&
+          Number(entry.number) > 0 &&
+          typeof entry.text === "string" &&
+          entry.text.trim()
+        )
+        .map(entry => ({
+          chapter: number,
+          verse: Number(entry.number),
+          text: entry.text
+        }));
+
+      if (!verses.length) {
+        throw new Error(
+          "No readable verses returned."
+        );
+      }
+
+      groups.set(number, verses);
+
+      return verses;
+    }
+
+
 
     const reference = `${book} ${number}`;
 
@@ -1198,7 +1480,7 @@ async function loadBibleChapter() {
       verse.append(label, text);
 
       function openResearch() {
-        if (dbLoadedBook !== book) return;
+        if (dbLoadedBook !== bookkey) return;
 
         bibleBook.value = book;
 
