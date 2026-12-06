@@ -1659,6 +1659,253 @@ function renderEvidenceCard(source, parent, key) {
   return details;
 }
 
+    function renderCitationIntegrity(message, sources, parent) {
+  const answer = String(message.text || "");
+
+  if (
+    /^(Investigating Scripture and historical evidence|Research request unsuccessful|This investigation was interrupted)/i.test(answer)
+  ) return;
+
+  sources = Array.isArray(sources)
+    ? sources.filter(Boolean)
+    : [];
+
+  const database = window.DesertBibleDatabase;
+
+  const references = [...new Set(
+    Array.from(
+      answer.matchAll(/\[(\d+)\]/g),
+      match => Number(match[1])
+    )
+  )];
+
+  const assessments = sources.map(source => {
+    const number = Number(source.number);
+
+    const localRecord = source.id
+      ? database?.get(source.id)
+      : null;
+
+    const record = localRecord || source;
+
+    const citations = Array.isArray(record.citations)
+      ? record.citations.filter(citation => {
+          try {
+            const url = new URL(citation.url);
+
+            return (
+              url.protocol === "https:" &&
+              typeof citation.title === "string" &&
+              citation.title.trim().length > 0
+            );
+          } catch (_) {
+            return false;
+          }
+        })
+      : [];
+
+    const duplicate = sources.filter(
+      item => Number(item.number) === number
+    ).length > 1;
+
+    const validNumber =
+      Number.isSafeInteger(number) && number > 0;
+
+    const cited =
+      validNumber && references.includes(number);
+
+    const hasProvenance =
+      Boolean(String(record.provenance || "").trim());
+
+    const hasLimitations =
+      Boolean(String(record.limitations || "").trim());
+
+    const documented = Boolean(
+      localRecord &&
+      citations.length &&
+      hasProvenance &&
+      hasLimitations
+    );
+
+    return {
+      number,
+      title: record.title || "Untitled research record",
+      localRecord,
+      citations,
+      duplicate,
+      validNumber,
+      cited,
+      hasProvenance,
+      hasLimitations,
+      documented
+    };
+  });
+
+  const unresolved = references.filter(number =>
+    assessments.filter(item =>
+      item.number === number &&
+      item.validNumber
+    ).length !== 1
+  );
+
+  const matched = references.length - unresolved.length;
+
+  const localCount = assessments.filter(
+    item => item.localRecord
+  ).length;
+
+  const documentedCount = assessments.filter(
+    item => item.documented
+  ).length;
+
+  const section = make("section", null, parent);
+
+  section.className = "db-citation-integrity";
+
+  make("small", "RESEARCH TRANSPARENCY", section);
+
+  make("h3", "How is this answer supported?", section);
+
+  make(
+    "p",
+    "Citation matching and documentation checks help you evaluate the answer. They do not establish historical accuracy.",
+    section
+  );
+
+  const metrics = make("div", null, section);
+
+  metrics.className = "db-integrity-metrics";
+
+  [
+    [
+      `${matched}/${references.length}`,
+      "Numbered references matched"
+    ],
+    [
+      `${localCount}/${sources.length}`,
+      "Local database matches"
+    ],
+    [
+      `${documentedCount}/${sources.length}`,
+      "Documentation checks passed"
+    ]
+  ].forEach(([value, label]) => {
+    const metric = make("div", null, metrics);
+
+    make("strong", value, metric);
+    make("small", label, metric);
+  });
+
+  if (!references.length) {
+    make(
+      "p",
+      "No numbered citations were detected in this answer. Its factual claims require independent investigation.",
+      section
+    ).className = "db-integrity-warning";
+  }
+
+  if (unresolved.length) {
+    make(
+      "p",
+      "Missing or ambiguous references: " +
+      unresolved.map(number => `[${number}]`).join(", "),
+      section
+    ).className = "db-integrity-warning";
+  }
+
+  if (assessments.length) {
+    const report = make("details", null, section);
+
+    report.className = "db-integrity-report";
+
+    make("summary", "Inspect citation assessment", report);
+
+    assessments.forEach(item => {
+      const record = make("div", null, report);
+
+      record.className = "db-integrity-record";
+
+      make(
+        "h4",
+        `[${item.validNumber ? item.number : "?"}] ${item.title}`,
+        record
+      );
+
+      const checks = [
+        [
+          "Unique citation number",
+          item.validNumber && !item.duplicate
+        ],
+        [
+          "Referenced in the answer",
+          item.cited
+        ],
+        [
+          "Matching local research record",
+          Boolean(item.localRecord)
+        ],
+        [
+          "Named HTTPS source link",
+          item.citations.length > 0
+        ],
+        [
+          "Provenance documented",
+          item.hasProvenance
+        ],
+        [
+          "Evidence limitations documented",
+          item.hasLimitations
+        ]
+      ];
+
+      checks.forEach(([label, passed]) => {
+        const line = make(
+          "div",
+          `${passed ? "✓" : "○"} ${label}`,
+          record
+        );
+
+        line.className = passed
+          ? "db-integrity-pass"
+          : "db-integrity-missing";
+      });
+
+      if (item.citations.length) {
+        item.citations.forEach(citation => {
+          const link = make(
+            "a",
+            citation.title + " ↗",
+            record
+          );
+
+          link.href = new URL(citation.url).href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "db-integrity-source";
+        });
+      }
+
+      make(
+        "small",
+        "Independent scholarly verification: not established.",
+        record
+      );
+    });
+  }
+
+  const notice = make("div", null, section);
+
+  notice.className = "db-integrity-notice";
+
+  make("strong", "Research standard", notice);
+
+  make(
+    "p",
+    "A citation can exist without supporting the associated claim. Examine the original publication, historical context, competing interpretations and evidence limitations before accepting a conclusion.",
+    notice
+  );
+}
+
     function renderResearchPathways(
   message,
   sources,
@@ -3134,6 +3381,8 @@ artwork.innerHTML = `
         cards.set(Number(source.number), target);
       });
     }
+
+    renderCitationIntegrity(message, sources, entry);
 
     if (
   message.role === "assistant" &&
