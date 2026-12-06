@@ -4776,155 +4776,836 @@ const searchTask = search(contextualSearch).catch(error => {
       }
     }
 
-    function renderNotebook() {
-      make("h3", "Personal research notebook", content);
+   function renderNotebook() {
 
-      const controls = row(content);
+  const workspace = make("div", null, content);
+  workspace.id = "dbMyStudies";
 
-      button(controls, "New note", () => createNote());
+  const css = make("style", null, workspace);
 
-      button(controls, "Export notebook", () => {
-        download(
-          "DesertBible-Notebook.txt",
-          store.notes.map(note =>
-            `${note.title}\n${note.folder}\n${note.text}`
-          ).join("\n\n----------------\n\n")
-        );
-      });
+  css.textContent = `
+    #dbMyStudies {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
 
-      const filter = input(content, "Find saved notes");
+    #dbMyStudies .ms-hero {
+      background: linear-gradient(
+        135deg,
+        var(--dbn-panel),
+        var(--dbn-bg)
+      );
+      padding: clamp(20px, 4vw, 36px);
+      border: 1px solid var(--dbn-line);
+      border-radius: 22px;
+    }
 
-      const notesArea = make("div", null, content);
+    #dbMyStudies .ms-label {
+      color: var(--dbn-gold);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
 
-      function draw() {
-        notesArea.replaceChildren();
+    #dbMyStudies .ms-title {
+      font-family: Georgia, serif;
+      font-size: clamp(30px, 5vw, 46px);
+      margin: 8px 0;
+      line-height: 1.2;
+    }
 
-        store.notes
-          .filter(note =>
-            normalize(note.title + " " + note.text)
-              .includes(normalize(filter.value))
-          )
-          .forEach(note => {
-            const panel = card(notesArea);
+    #dbMyStudies .ms-muted {
+      color: var(--dbn-muted);
+      font-size: 14px;
+    }
 
-            const title = input(
-              panel,
-              "Note title",
-              note.title
-            );
+    #dbMyStudies .ms-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: 12px;
+    }
 
-            const text = make("textarea", null, panel);
+    #dbMyStudies .ms-card {
+      background: var(--dbn-panel);
+      border: 1px solid var(--dbn-line);
+      border-radius: 16px;
+      padding: 18px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
 
-            text.value = note.text;
-            text.setAttribute("aria-label", "Study note");
+    #dbMyStudies .ms-number {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--dbn-gold);
+    }
 
-            title.oninput = () => {
-              note.title = title.value;
-              persist();
-            };
+    #dbMyStudies .ms-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
 
-            text.oninput = () => {
-              note.text = text.value;
-              persist();
-            };
+    #dbMyStudies .ms-actions button {
+      min-height: 44px;
+    }
 
-            select(
-              panel,
-              store.folders,
-              note.folder,
-              value => {
-                note.folder = value;
-                persist();
-              }
-            );
+    #dbMyStudies .ms-notes {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 14px;
+    }
 
-            const actions = row(panel);
+    #dbMyStudies textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.8;
+      font-size: 16px;
+    }
 
-            button(actions, "Read aloud", () => {
-              speak(note.text);
-            });
+    #dbMyStudies input,
+    #dbMyStudies select {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+    }
 
-            button(actions, "Delete", () => {
-              if (!confirm("Delete this note?")) return;
+    #dbMyStudies button:focus-visible {
+      outline: 2px solid var(--dbn-gold);
+      outline-offset: 3px;
+    }
 
-              store.notes = store.notes.filter(
-                item => item.id !== note.id
-              );
+    #dbMyStudies .ms-progress {
+      height: 7px;
+      background: var(--dbn-line);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
 
-              persist();
-              draw();
-            });
-          });
+    #dbMyStudies .ms-progress-fill {
+      height: 100%;
+      background: var(--dbn-gold);
+      border-radius: 20px;
+      transition: width .3s ease;
+    }
+
+    @media (max-width: 600px) {
+      #dbMyStudies .ms-actions button {
+        flex: 1 1 auto;
       }
 
-      filter.oninput = draw;
-      draw();
+      #dbMyStudies .ms-card {
+        padding: 15px;
+      }
     }
 
-    function reopenSavedDiscovery(item) {
-
-  if (!item) {
-    say("This saved discovery is unavailable.");
-    return;
-  }
-
-  if (item.reference) {
-    openScripture(item.reference);
-    return;
-  }
-
-  const record =
-    window.DesertBibleDatabase?.get(item.id);
-
-  if (!record) {
-
-    if (item.category) {
-      openCategory(item.category);
-    } else {
-      say("The original research record is unavailable.");
+    @media (prefers-reduced-motion: reduce) {
+      #dbMyStudies * {
+        transition: none !important;
+      }
     }
+  `;
 
-    return;
+  function addCard(parent) {
+    const panel = make("div", null, parent);
+    panel.className = "ms-card";
+    return panel;
   }
 
-  open("Library");
+  function actions(parent) {
+    const area = make("div", null, parent);
+    area.className = "ms-actions";
+    return area;
+  }
 
-  const panel = card(content);
+  function primary(parent, label, action) {
+    const control = button(parent, label, action);
+    control.className = "dbn-primary";
+    return control;
+  }
 
-  make("small", "SAVED DISCOVERY", panel);
+  function muted(parent, text) {
+    const node = make("p", text, parent);
+    node.className = "ms-muted";
+    return node;
+  }
 
-  make("h3", record.title, panel);
+  const today = new Date();
 
-  const evidence = renderEvidenceCard(
-    {
-      ...record,
-      number: 1
-    },
-    panel,
-    `saved:${record.id}`
+  const dueCards = store.flashcards.filter(item =>
+    !item.nextReview ||
+    !Number.isFinite(Date.parse(item.nextReview)) ||
+    Date.parse(item.nextReview) <= Date.now()
   );
 
-  evidence.open = true;
+  const hero = make("div", null, workspace);
+  hero.className = "ms-hero";
 
-  const actions = row(panel);
+  const label = make(
+    "div",
+    "YOUR PERSONAL RESEARCH SPACE",
+    hero
+  );
 
-  button(actions, "Continue investigating", () => {
+  label.className = "ms-label";
 
-    investigate(
-      `Help me investigate ${record.title} further. ` +
-      "Guide me to relevant Scripture, documented evidence, " +
-      "original sources and the limitations of the evidence."
+  const title = make("h2", "My Studies", hero);
+  title.className = "ms-title";
+
+  muted(
+    hero,
+    today.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    })
+  );
+
+  make(
+    "p",
+    "Explore deeply. Ask better questions. Keep what you discover.",
+    hero
+  );
+
+  const heroActions = actions(hero);
+
+  primary(heroActions, "+ New study note", () => {
+    createNote();
+  });
+
+  button(heroActions, "Saved discoveries", () => {
+    open("Library");
+  });
+
+  button(heroActions, "Create flashcards", () => {
+    open("Learning");
+  });
+
+  button(heroActions, "Research history", () => {
+    open("History");
+  });
+
+  const stats = make("div", null, workspace);
+  stats.className = "ms-grid";
+
+  [
+    ["Study notes", store.notes.length],
+    ["Bookmarks", store.bookmarks.length],
+    ["Highlights", store.highlights.length],
+    ["Due for review", dueCards.length]
+  ].forEach(([name, count]) => {
+
+    const panel = addCard(stats);
+
+    const number = make(
+      "div",
+      String(count),
+      panel
+    );
+
+    number.className = "ms-number";
+
+    muted(panel, name);
+
+  });
+
+  // CONTINUE PREVIOUS RESEARCH
+
+  const journey = addCard(workspace);
+
+  make("h3", "Continue your journey", journey);
+
+  const recent = store.history[0];
+
+  if (recent && recent.query) {
+
+    make("h2", recent.query, journey);
+
+    muted(journey, "Resume your latest investigation.");
+
+    primary(
+      actions(journey),
+      "Continue investigation →",
+      () => search(recent.query)
+    );
+
+  } else {
+
+    make(
+      "p",
+      "Your investigations will appear here as you explore Scripture and its historical context.",
+      journey
+    );
+
+    primary(
+      actions(journey),
+      "Start exploring →",
+      () => open("Discover")
+    );
+
+  }
+
+  // PERSONAL RESEARCH COLLECTIONS
+
+  const collections = addCard(workspace);
+
+  make("h3", "Your collections", collections);
+
+  muted(
+    collections,
+    "Organize discoveries by subject, passage or research project."
+  );
+
+  let selectedFolder = "All collections";
+
+  const collectionGrid = make(
+    "div", null, collections
+  );
+
+  collectionGrid.className = "ms-grid";
+
+  let drawNotes = () => {};
+
+  function drawCollections() {
+
+    collectionGrid.replaceChildren();
+
+    store.folders.forEach(folder => {
+
+      const count =
+        store.notes.filter(n => n.folder === folder).length +
+        store.bookmarks.filter(n => n.folder === folder).length +
+        store.highlights.filter(n => n.folder === folder).length;
+
+      const panel = addCard(collectionGrid);
+
+      make("div", "📁", panel);
+      make("h3", folder, panel);
+      muted(panel, `${count} saved items`);
+
+      button(panel, "Open collection →", () => {
+
+        selectedFolder = folder;
+        activeFolder = folder;
+
+        folderFilter.value = folder;
+
+        drawNotes();
+
+        notesSection.scrollIntoView({
+          behavior: "auto",
+          block: "start"
+        });
+
+      });
+
+    });
+
+  }
+
+  drawCollections();
+
+  button(
+    actions(collections),
+    "+ New collection",
+    () => {
+
+      const name = prompt(
+        "Name your research collection"
+      )?.trim();
+
+      if (!name) return;
+
+      if (name === "All collections") {
+        say("Please choose another collection name.");
+        return;
+      }
+
+      if (!store.folders.includes(name)) {
+        store.folders.push(name);
+      }
+
+      activeFolder = name;
+
+      persist();
+      render();
+
+    }
+  );
+
+  // SPACED REVIEW
+
+  const review = addCard(workspace);
+
+  make("h3", "Today's review", review);
+
+  muted(
+    review,
+    "Strengthen your understanding by recalling previous discoveries."
+  );
+
+  const reviewArea = make("div", null, review);
+
+  let sessionReviewed = 0;
+
+  function drawReview() {
+
+    reviewArea.replaceChildren();
+
+    if (!dueCards.length) {
+
+      make(
+        "h3",
+        sessionReviewed
+          ? "✓ Review session complete"
+          : "You're all caught up",
+        reviewArea
+      );
+
+      make(
+        "p",
+        sessionReviewed
+          ? `${sessionReviewed} cards reviewed. Return when your next review is due.`
+          : "Create flashcards from your research to begin building your knowledge.",
+        reviewArea
+      );
+
+      button(
+        reviewArea,
+        "Manage flashcards",
+        () => open("Learning")
+      );
+
+      return;
+
+    }
+
+    const item = dueCards[0];
+
+    muted(
+      reviewArea,
+      `${dueCards.length} remaining in this session`
+    );
+
+    const progress = make(
+      "div", null, reviewArea
+    );
+
+    progress.className = "ms-progress";
+
+    const fill = make("div", null, progress);
+
+    fill.className = "ms-progress-fill";
+
+    fill.style.width =
+      `${sessionReviewed /
+        (sessionReviewed + dueCards.length) * 100}%`;
+
+    make("h2", item.question, reviewArea);
+
+    muted(
+      reviewArea,
+      "Try answering from memory before revealing the answer."
+    );
+
+    const answer = make(
+      "p",
+      item.answer,
+      reviewArea
+    );
+
+    answer.hidden = true;
+
+    const controls = actions(reviewArea);
+    const ratings = actions(reviewArea);
+
+    ratings.hidden = true;
+
+    const revealButton = primary(
+      controls,
+      "Reveal answer",
+      () => {
+
+        answer.hidden = false;
+        ratings.hidden = false;
+        revealButton.hidden = true;
+
+      }
+    );
+
+    function rate(remembered) {
+
+      item.reviewed =
+        (Number(item.reviewed) || 0) + 1;
+
+      item.correct =
+        (Number(item.correct) || 0) +
+        (remembered ? 1 : 0);
+
+      item.interval = remembered
+        ? Math.min(
+            30,
+            Math.max(
+              1,
+              (Number(item.interval) || 0) * 2
+            )
+          )
+        : 0;
+
+      const delay = remembered
+        ? item.interval * 86400000
+        : 600000;
+
+      item.nextReview =
+        new Date(Date.now() + delay)
+          .toISOString();
+
+      if (!persist()) return;
+
+      dueCards.shift();
+      sessionReviewed++;
+
+      drawReview();
+
+    }
+
+    button(
+      ratings,
+      "Review again",
+      () => rate(false)
+    );
+
+    primary(
+      ratings,
+      "I remembered",
+      () => rate(true)
+    );
+
+  }
+
+  drawReview();
+
+  // PERSONAL NOTEBOOK
+
+  const notesSection = addCard(workspace);
+
+  make("h3", "Research notebook", notesSection);
+
+  muted(
+    notesSection,
+    "Questions, observations, evidence and personal reflections."
+  );
+
+  const filter = input(
+    notesSection,
+    "Search your saved research..."
+  );
+
+  const folderFilter = select(
+    notesSection,
+    ["All collections", ...store.folders],
+    selectedFolder,
+    value => {
+
+      selectedFolder = value;
+      drawNotes();
+
+    }
+  );
+
+  folderFilter.setAttribute(
+    "aria-label",
+    "Filter by research collection"
+  );
+
+  const notesArea = make(
+    "div", null, notesSection
+  );
+
+  notesArea.className = "ms-notes";
+
+  drawNotes = function() {
+
+    notesArea.replaceChildren();
+
+    const query = normalize(filter.value);
+
+    const matches = item => {
+
+      const sameFolder =
+        selectedFolder === "All collections" ||
+        item.folder === selectedFolder;
+
+      const searchable = normalize(
+        `${item.title || ""} ${item.text || ""}`
+      );
+
+      return sameFolder &&
+        searchable.includes(query);
+
+    };
+
+    const notes = store.notes
+      .filter(matches)
+      .sort((a, b) =>
+        Number(Boolean(b.pinned)) -
+        Number(Boolean(a.pinned))
+      );
+
+    notes.forEach(note => {
+
+      const panel = addCard(notesArea);
+
+      muted(
+        panel,
+        note.pinned
+          ? "📌 Pinned study note"
+          : "STUDY NOTE"
+      );
+
+      const noteTitle = input(
+        panel,
+        "Note title",
+        note.title || ""
+      );
+
+      const text = make(
+        "textarea", null, panel
+      );
+
+      text.value = note.text || "";
+
+      text.placeholder =
+        "What did you discover? What questions remain?";
+
+      text.setAttribute(
+        "aria-label",
+        "Study note"
+      );
+
+      noteTitle.oninput = () => {
+
+        note.title = noteTitle.value;
+        persist();
+
+      };
+
+      text.oninput = () => {
+
+        note.text = text.value;
+        persist();
+
+      };
+
+      const folderSelect = select(
+        panel,
+        store.folders,
+        note.folder,
+        value => {
+
+          note.folder = value;
+          persist();
+          drawCollections();
+          drawNotes();
+
+        }
+      );
+
+      folderSelect.setAttribute(
+        "aria-label",
+        "Move note to collection"
+      );
+
+      const controls = actions(panel);
+
+      button(
+        controls,
+        note.pinned ? "Unpin" : "Pin note",
+        () => {
+
+          note.pinned = !note.pinned;
+          persist();
+          drawNotes();
+
+        }
+      );
+
+      button(
+        controls,
+        "Read aloud",
+        () => speak(note.text)
+      );
+
+      button(
+        controls,
+        "Delete",
+        () => {
+
+          if (!confirm("Delete this study note?")) {
+            return;
+          }
+
+          store.notes = store.notes.filter(
+            item => item.id !== note.id
+          );
+
+          persist();
+          render();
+
+        }
+      );
+
+    });
+
+    const bookmarks = store.bookmarks.filter(matches);
+
+    bookmarks.forEach(item => {
+
+      const panel = addCard(notesArea);
+
+      muted(panel, "🔖 SAVED DISCOVERY");
+
+      make("h3", item.title, panel);
+
+      make(
+        "p",
+        String(item.text || "").slice(0, 350),
+        panel
+      );
+
+      button(
+        actions(panel),
+        "Open research →",
+        () => {
+
+          if (item.reference) {
+            openScripture(item.reference);
+          } else {
+            openCategory(item.category);
+          }
+
+        }
+      );
+
+    });
+
+    const colors = {
+      Yellow: "#e9c85d",
+      Green: "#8ed0a0",
+      Blue: "#8bb8ed",
+      Pink: "#e8a3c4"
+    };
+
+    const highlights = store.highlights.filter(matches);
+
+    highlights.forEach(item => {
+
+      const panel = addCard(notesArea);
+
+      muted(panel, "HIGHLIGHTED DISCOVERY");
+
+      make("h3", item.title, panel);
+
+      const highlight = make(
+        "mark",
+        item.text,
+        panel
+      );
+
+      highlight.style.background =
+        colors[item.color] || colors.Yellow;
+
+      highlight.style.color = "#10110f";
+
+      button(
+        actions(panel),
+        "Open research →",
+        () => openCategory(item.category)
+      );
+
+    });
+
+    if (
+      !notes.length &&
+      !bookmarks.length &&
+      !highlights.length
+    ) {
+
+      const empty = addCard(notesArea);
+
+      make(
+        "h3",
+        "No discoveries here yet",
+        empty
+      );
+
+      muted(
+        empty,
+        "Save research, highlight meaningful information or create a study note."
+      );
+
+      primary(
+        empty,
+        "+ Create study note",
+        () => {
+
+          if (selectedFolder !== "All collections") {
+            activeFolder = selectedFolder;
+          }
+
+          createNote();
+
+        }
+      );
+
+    }
+
+  };
+
+  filter.oninput = drawNotes;
+
+  drawNotes();
+
+  // BACKUP AND EXPORT
+
+  const toolsPanel = addCard(workspace);
+
+  make("h3", "Keep your discoveries", toolsPanel);
+
+  muted(
+    toolsPanel,
+    "Your studies are saved in this browser. Export a backup to protect them."
+  );
+
+  const exportActions = actions(toolsPanel);
+
+  button(exportActions, "Export notebook", () => {
+
+    download(
+      "DesertBible-Notebook.txt",
+      store.notes.map(note =>
+        `${note.title}\n${note.folder}\n${note.text}`
+      ).join("\n\n----------------\n\n")
     );
 
   });
 
-  button(actions, "Back to saved research", () => {
-    open("Library");
-  });
+  button(exportActions, "Back up all studies", () => {
 
-  panel.scrollIntoView({
-    behavior: "auto",
-    block: "start"
+    download(
+      "DesertBible-Backup.json",
+      JSON.stringify(store, null, 2),
+      "application/json"
+    );
+
   });
 
 }
