@@ -2804,6 +2804,154 @@ button.db-pathway-button:focus-visible {
   }
 }
 
+/* DESERTBIBLE — ORIGINAL LANGUAGE EXPLORER */
+
+#researchDetails .db-language-word-grid {
+  grid-template-columns:
+    repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 10px !important;
+}
+
+#researchDetails button.db-language-word {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 112px;
+  padding: 15px;
+  border: 1px solid #45493e;
+  border-radius: 12px;
+  background: #22261f;
+  color: #f2eee4;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.db-language-word > span:first-child {
+  font-family:
+    "SBL Hebrew",
+    "SBL Greek",
+    "Times New Roman",
+    serif;
+  color: #e0c68e;
+  font-size: 28px !important;
+  line-height: 1.7;
+}
+
+.db-language-word > span:nth-child(2) {
+  color: #b0b3a8;
+  font-size: 12px;
+}
+
+.db-language-word > span:last-child {
+  color: #f2eee4;
+  font-size: 13px;
+}
+
+#researchDetails button.db-language-word:hover {
+  border-color: #c9aa70;
+  background: #30362a;
+}
+
+#researchDetails button.db-language-word[aria-pressed="true"] {
+  border-color: #c9aa70;
+  background: rgba(201,170,112,0.12);
+  box-shadow: inset 0 0 0 1px #c9aa70;
+}
+
+#researchDetails .db-language-word-details {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #514936;
+  border-radius: 16px;
+  background: #191c18;
+}
+
+.db-language-word-details h4 {
+  color: #c9aa70;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.db-language-word-details p {
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.db-language-word-details section {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid #34392f;
+  border-radius: 12px;
+  background: #22261f;
+}
+
+.db-language-word-details section h5 {
+  color: #e0c68e;
+  font-size: 18px;
+}
+
+.db-language-actions {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid #34392f;
+  border-bottom: 1px solid #34392f;
+}
+
+.db-language-actions button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #514936;
+  border-radius: 10px;
+  background: #22261f;
+  color: #f2eee4;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.db-language-actions button:hover {
+  background: #30362a;
+  border-color: #c9aa70;
+}
+
+.db-language-word:focus-visible,
+.db-language-actions button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+.db-language-word-details .db-language-principle {
+  padding: 12px;
+  border-left: 2px solid #c9aa70;
+  background: rgba(201,170,112,0.06);
+  color: #d4b47d;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  #researchDetails .db-language-word-details {
+    padding: 14px;
+  }
+
+  .db-language-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
 
 
 
