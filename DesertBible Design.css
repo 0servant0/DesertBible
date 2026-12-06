@@ -2949,8 +2949,156 @@ button.db-pathway-button:focus-visible {
   }
 }
 
+/* DESERTBIBLE — SCRIPTURE CONNECTIONS */
 
+.db-connection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
 
+.db-connection-actions button {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid #c9aa70;
+  border-radius: 10px;
+  background: rgba(201,170,112,0.09);
+  color: #e0c68e;
+  cursor: pointer;
+}
+
+.db-connection-comparison {
+  margin: 16px 0;
+  border: 1px solid #514936;
+  border-radius: 14px;
+  background: #191c18;
+  overflow: hidden;
+}
+
+.db-connection-comparison > summary {
+  padding: 16px;
+  color: #c9aa70;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.db-connection-body {
+  padding: 18px;
+  border-top: 1px solid #34392f;
+}
+
+.db-connection-body > small {
+  color: #c9aa70;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+}
+
+.db-connection-relationship {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.db-connection-relationship strong {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 12px;
+  border: 1px solid #514936;
+  border-radius: 12px;
+  background: #22261f;
+  color: #f2eee4;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.db-connection-relationship span {
+  color: #c9aa70;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.db-connection-body p {
+  color: #b0b3a8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.db-connection-investigations {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.db-connection-investigations button {
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px;
+  border: 1px solid #45493e;
+  border-radius: 10px;
+  background: #22261f;
+  color: #f2eee4;
+  font-size: 12px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.db-connection-actions button:hover,
+.db-connection-investigations button:hover {
+  background: #30362a;
+  border-color: #c9aa70;
+}
+
+.db-connection-actions button:focus-visible,
+.db-connection-investigations button:focus-visible,
+.db-connection-comparison summary:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+.db-connection-body .db-connection-principle {
+  padding: 12px;
+  border-left: 2px solid #c9aa70;
+  background: rgba(201,170,112,0.06);
+  color: #d4b47d;
+  font-size: 12px;
+}
+
+.db-connection-status {
+  color: #c9aa70;
+  font-size: 12px;
+}
+
+.db-connection-status:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .db-connection-body {
+    padding: 14px;
+  }
+
+  .db-connection-investigations {
+    grid-template-columns: 1fr;
+  }
+
+  .db-connection-relationship strong {
+    font-size: 19px;
+  }
+}
 
 
 
