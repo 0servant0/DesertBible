@@ -495,48 +495,120 @@
       return null;
     }
 
-    async function openScripture(reference) {
-      if (
-        typeof populateChapterOptions !== "function" ||
-        typeof loadBibleChapter !== "function"
-      ) {
-        say("The Scripture reader is unavailable.");
-        return;
-      }
+async function openScripture(reference) {
 
-      const book = document.getElementById("bibleBook");
-      const chapter = document.getElementById("bibleChapter");
+  if (typeof reference === "string") {
+    reference = findReference(reference);
+  }
 
-      book.value = reference.book;
-      populateChapterOptions();
-      chapter.value = String(reference.chapter);
+  if (!reference || !reference.book || !reference.chapter) {
+    say("This Scripture reference is unavailable.");
+    return;
+  }
 
-      root.hidden = true;
+  const book = document.getElementById("bibleBook");
+  const chapter = document.getElementById("bibleChapter");
 
-      showView("scripture");
+  if (
+    !book ||
+    !chapter ||
+    typeof populateChapterOptions !== "function" ||
+    typeof loadBibleChapter !== "function" ||
+    typeof showView !== "function"
+  ) {
+    say("The Scripture reader is unavailable.");
+    return;
+  }
 
-      await loadBibleChapter();
+  try {
 
-      if (reference.verse) {
-        const target = [
-          ...document.querySelectorAll(
-            "#bibleVerses .verse"
-          )
-        ].find(element =>
+    book.value = reference.book;
+
+    if (book.value !== reference.book) {
+      say("This biblical book is unavailable.");
+      return;
+    }
+
+    populateChapterOptions();
+
+    chapter.value = String(reference.chapter);
+
+    if (!chapter.value) {
+      say("This chapter is unavailable.");
+      return;
+    }
+
+    root.hidden = true;
+
+    showView("scripture");
+
+    await loadBibleChapter();
+
+    if (
+      book.value !== reference.book ||
+      chapter.value !== String(reference.chapter)
+    ) {
+      return;
+    }
+
+    const section = document.getElementById(
+      `db-book-chapter-${reference.chapter}`
+    );
+
+    if (!section) {
+      say("The requested chapter could not be loaded.");
+      return;
+    }
+
+    if (reference.verse) {
+
+      const target = [...section.querySelectorAll(".verse")]
+        .find(element =>
           element.querySelector(".verse-num")
             ?.textContent.trim() ===
           `${reference.chapter}:${reference.verse}`
         );
 
-        if (target) {
-          target.click();
-        } else {
-          root.hidden = false;
-          say("The requested verse was not returned.");
-        }
+      if (target) {
+
+        target.scrollIntoView({
+          behavior: "auto",
+          block: "center"
+        });
+
+        target.click();
+
+      } else {
+
+        section.scrollIntoView({
+          behavior: "auto",
+          block: "start"
+        });
+
+        say("The chapter opened, but the requested verse was unavailable.");
       }
+
+    } else {
+
+      section.scrollIntoView({
+        behavior: "auto",
+        block: "start"
+      });
+
     }
 
+  } catch (error) {
+
+    root.hidden = false;
+
+    say(
+      "Scripture could not be opened. Please try again."
+    );
+
+    console.error("Scripture navigation:", error);
+
+  }
+}
     // Research source discovery.
     // Only existing source text is retrieved.
     // JavaScript source is never executed by the indexer.
@@ -4766,6 +4838,74 @@ const searchTask = search(contextualSearch).catch(error => {
       draw();
     }
 
+    function reopenSavedDiscovery(item) {
+
+  if (!item) {
+    say("This saved discovery is unavailable.");
+    return;
+  }
+
+  if (item.reference) {
+    openScripture(item.reference);
+    return;
+  }
+
+  const record =
+    window.DesertBibleDatabase?.get(item.id);
+
+  if (!record) {
+
+    if (item.category) {
+      openCategory(item.category);
+    } else {
+      say("The original research record is unavailable.");
+    }
+
+    return;
+  }
+
+  open("Library");
+
+  const panel = card(content);
+
+  make("small", "SAVED DISCOVERY", panel);
+
+  make("h3", record.title, panel);
+
+  const evidence = renderEvidenceCard(
+    {
+      ...record,
+      number: 1
+    },
+    panel,
+    `saved:${record.id}`
+  );
+
+  evidence.open = true;
+
+  const actions = row(panel);
+
+  button(actions, "Continue investigating", () => {
+
+    investigate(
+      `Help me investigate ${record.title} further. ` +
+      "Guide me to relevant Scripture, documented evidence, " +
+      "original sources and the limitations of the evidence."
+    );
+
+  });
+
+  button(actions, "Back to saved research", () => {
+    open("Library");
+  });
+
+  panel.scrollIntoView({
+    behavior: "auto",
+    block: "start"
+  });
+
+}
+
     function renderLibrary() {
       make("h3", "Personal research library", content);
 
@@ -4807,22 +4947,9 @@ const searchTask = search(contextualSearch).catch(error => {
 
           const actions = row(panel);
 
-          button(actions, "Open", () => {
-            if (item.reference) {
-              openScripture(item.reference);
-            } else {
-              openCategory(item.category);
-            }
-          });
-
-          button(actions, "Remove", () => {
-            store.bookmarks = store.bookmarks.filter(
-              saved => saved !== item
-            );
-
-            persist();
-            render();
-          });
+    button(actions, "Open", () => {
+  reopenSavedDiscovery(item);
+});
         });
 
       make("h3", "Saved highlights", content);
