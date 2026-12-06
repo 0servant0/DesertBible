@@ -1401,7 +1401,7 @@ const pendingResearchText =
 let conversation = [];
 let chatDraft = "";
 let chatScroll = 0;
-let chatFollowLatest = true;
+let chatFollowLatest = false;
 
 function restoreConversation() {
   try {
@@ -2978,14 +2978,11 @@ function renderDiscover() {
   thread.setAttribute("aria-label", "Research conversation");
   thread.tabIndex = 0;
 
-  thread.addEventListener("scroll", () => {
-    chatScroll = thread.scrollTop;
+ thread.addEventListener("scroll", () => {
+  if (!thread.isConnected) return;
 
-    chatFollowLatest =
-      thread.scrollHeight -
-      thread.clientHeight -
-      thread.scrollTop < 80;
-  }, { passive: true });
+  chatScroll = thread.scrollTop;
+}, { passive: true });
 
     if (!conversation.length && !lastQuery) {
       
@@ -4468,12 +4465,38 @@ query.focus();
    "Conversations are saved on this device. Select New study to clear the saved conversation.",
     composer
   );
+const moveToQuestion = chatFollowLatest;
+chatFollowLatest = false;
 
-  requestAnimationFrame(() => {
-    thread.scrollTop = chatFollowLatest
-      ? thread.scrollHeight
-      : chatScroll;
-  });
+requestAnimationFrame(() => {
+  if (!thread.isConnected) return;
+
+  const questions = thread.querySelectorAll(".db-chat-user");
+  const latestQuestion = questions[questions.length - 1];
+
+  thread.style.overflowAnchor = "none";
+
+  if (latestQuestion) {
+    const questionTop =
+      latestQuestion.getBoundingClientRect().top -
+      thread.getBoundingClientRect().top +
+      thread.scrollTop - 16;
+
+    const bottomSpace = Math.max(
+      0,
+      questionTop + thread.clientHeight - thread.scrollHeight
+    );
+
+    thread.style.paddingBottom = `${bottomSpace + 24}px`;
+
+    if (moveToQuestion) {
+      chatScroll = Math.max(0, questionTop);
+    }
+  }
+
+  thread.scrollTop = chatScroll;
+});
+
 }
 
 let prototypeToken = "";
