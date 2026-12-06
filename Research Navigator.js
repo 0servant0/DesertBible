@@ -1659,6 +1659,206 @@ function renderEvidenceCard(source, parent, key) {
   return details;
 }
 
+    function renderClaimReview(message, sources, parent) {
+  if (message.role !== "assistant") return;
+
+  const answer = String(message.text || "").trim();
+
+  if (
+    !answer ||
+    /^(Investigating Scripture and historical evidence|Research request unsuccessful|This investigation was interrupted)/i.test(answer)
+  ) return;
+
+  sources = Array.isArray(sources)
+    ? sources.filter(Boolean)
+    : [];
+
+  const database = window.DesertBibleDatabase;
+
+  const statements = answer.match(
+    /[^.!?\n]+(?:[.!?]+(?:\s*\[\d+\])*|$)/g
+  ) || [answer];
+
+  const claims = statements
+    .map(statement => statement.trim())
+    .filter(statement =>
+      statement.replace(/\[\d+\]/g, "").trim().length >= 30
+    );
+
+  const section = make("details", null, parent);
+
+  section.className = "db-claim-review";
+
+  make("summary", "Investigate individual claims", section);
+
+  const body = make("div", null, section);
+
+  body.className = "db-claim-body";
+
+  make(
+    "small",
+    "CRITICAL EVIDENCE REVIEW",
+    body
+  );
+
+  make(
+    "h3",
+    "From information to understanding",
+    body
+  );
+
+  make(
+    "p",
+    "Examine individual statements, compare supporting records and investigate whether the original evidence justifies each conclusion.",
+    body
+  );
+
+  make(
+    "p",
+    "Statements are automatically extracted from the answer. Citation associations are provisional and require examination.",
+    body
+  );
+
+  if (!claims.length) {
+    make(
+      "p",
+      "No substantial statements were automatically identified.",
+      body
+    );
+  }
+
+  claims.forEach((claim, index) => {
+    const numbers = [...new Set(
+      Array.from(
+        claim.matchAll(/\[(\d+)\]/g),
+        match => Number(match[1])
+      )
+    )];
+
+    const item = make("article", null, body);
+
+    item.className = "db-claim-item";
+
+    make(
+      "small",
+      `STATEMENT ${index + 1}`,
+      item
+    );
+
+    make("blockquote", claim, item);
+
+    const status = make(
+      "div",
+      numbers.length
+        ? "Citation attached — support not established"
+        : "No inline citation detected",
+      item
+    );
+
+    status.className = "db-claim-status";
+
+    numbers.forEach(number => {
+      const matches = sources.filter(source =>
+        Number(source.number) === number
+      );
+
+      if (matches.length !== 1) {
+        make(
+          "p",
+          `Reference [${number}] is missing or ambiguous.`,
+          item
+        );
+        return;
+      }
+
+      const source = matches[0];
+
+      const record = source.id
+        ? database?.get(source.id)
+        : null;
+
+      const evidence = make("details", null, item);
+
+      evidence.className = "db-claim-evidence";
+
+      make(
+        "summary",
+        `[${number}] ${record?.title || source.title || "Research source"}`,
+        evidence
+      );
+
+      if (record) {
+        [
+          ["Research record", record.description],
+          ["Evidence type", record.evidenceType],
+          ["Dating", record.date],
+          ["Provenance", record.provenance],
+          ["Significance", record.significance],
+          ["Limitations", record.limitations]
+        ].forEach(([label, value]) => {
+          if (!value) return;
+
+          make("strong", label, evidence);
+          make("p", String(value), evidence);
+        });
+      } else {
+        make(
+          "p",
+          "No matching local database record was found.",
+          evidence
+        );
+      }
+
+      const citations = record?.citations ||
+        source.citations || [];
+
+      if (Array.isArray(citations)) {
+        citations.forEach(citation => {
+          try {
+            const url = new URL(citation.url);
+
+            if (url.protocol !== "https:") return;
+
+            const link = make(
+              "a",
+              citation.title || "Open referenced source",
+              evidence
+            );
+
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+          } catch (_) {}
+        });
+      }
+    });
+
+    const actions = make("div", null, item);
+
+    actions.className = "db-claim-actions";
+
+    button(actions, "Investigate this statement", () => {
+      investigate(
+        `Critically evaluate this statement: "${claim.slice(0, 650)}". Distinguish biblical testimony, primary historical evidence, scholarly interpretation and theological belief. Identify precise supporting sources, contradictory evidence and limitations. Do not invent citations or claim to have examined unavailable publications.`
+      );
+    });
+
+    button(actions, "Examine alternative interpretations", () => {
+      investigate(
+        `Examine alternative interpretations of this statement: "${claim.slice(0, 650)}". Compare their evidence, scholarly support and weaknesses. Distinguish consensus from disputed or speculative conclusions.`
+      );
+    });
+  });
+
+  make(
+    "p",
+    "Research principle: evidence must support the specific claim, not merely relate to its subject.",
+    body
+  ).className = "db-claim-principle";
+}
+
+
     function renderCitationIntegrity(message, sources, parent) {
   const answer = String(message.text || "");
 
@@ -3382,7 +3582,10 @@ artwork.innerHTML = `
       });
     }
 
-    renderCitationIntegrity(message, sources, entry);
+   if (message.role === "assistant") {
+  renderCitationIntegrity(message, sources, entry);
+  renderClaimReview(message, sources, entry);
+}
 
     if (
   message.role === "assistant" &&
