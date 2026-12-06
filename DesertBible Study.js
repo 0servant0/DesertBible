@@ -614,6 +614,134 @@ function closeResearch() {
       );
     });
 
+    function renderVerseActions(reference, panel) {
+  panel.querySelector(".db-verse-actions")?.remove();
+
+  const passage =
+    `${reference.book} ${reference.chapter}:${reference.verse}`;
+
+  const verseText = selectedVerse
+    ?.querySelector("p")
+    ?.textContent.trim() || "";
+
+  const section = make(
+    "section", null, panel, "db-verse-actions"
+  );
+
+  const heading = panel.querySelector("h2");
+
+  if (heading) {
+    heading.after(section);
+  } else {
+    panel.prepend(section);
+  }
+
+  make("small", "EXPLORE THIS VERSE", section);
+
+  const preview = make(
+    "blockquote",
+    verseText || passage,
+    section
+  );
+
+  preview.className = "db-verse-preview";
+
+  make("cite", passage, section);
+
+  const actions = make(
+    "div", null, section, "db-verse-action-grid"
+  );
+
+  const feedback = make(
+    "p", "", section, "db-verse-feedback"
+  );
+
+  feedback.setAttribute("role", "status");
+  feedback.setAttribute("aria-live", "polite");
+
+  const text = verseText
+    ? `${passage}\n${verseText}`
+    : passage;
+
+  const url = new URL(window.location.href);
+
+  url.hash = "";
+
+  async function copyText(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      feedback.textContent = "Copied successfully.";
+    } catch (_) {
+      feedback.textContent =
+        "Clipboard unavailable. Select and copy the verse manually.";
+    }
+  }
+
+  button(actions, "Copy verse", () => {
+    copyText(text);
+  });
+
+  button(actions, "Share verse", async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: passage,
+          text,
+          url: url.href
+        });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          await copyText(text);
+        }
+      }
+    } else {
+      await copyText(text);
+    }
+  });
+
+  function investigateVerse(question) {
+    const navigatorAPI = window.DesertBibleNavigator;
+
+    if (
+      !navigatorAPI ||
+      typeof navigatorAPI.investigate !== "function"
+    ) {
+      feedback.textContent =
+        "AI research is currently unavailable.";
+      return;
+    }
+
+    closeResearch();
+
+    navigatorAPI.open("Discover");
+    navigatorAPI.investigate(question);
+  }
+
+  button(actions, "Investigate with AI", () => {
+    investigateVerse(
+      `Conduct a detailed investigation of ${passage}. Explain its literary context, original language, historical background, relevant evidence and scholarly interpretations. Distinguish established facts from disputed conclusions and provide accurate source references.`
+    );
+  });
+
+  button(actions, "Understand this verse", () => {
+    investigateVerse(
+      `Explain ${passage} in accessible language for someone unfamiliar with the Bible. Describe its immediate context, central message and theological significance. Distinguish the biblical text from interpretation.`
+    );
+  });
+
+  button(actions, "Explore historical evidence", () => {
+    investigateVerse(
+      `Investigate the historical and archaeological context of ${passage}. Identify relevant primary sources, ancient documents and material evidence where available. Explain what the evidence establishes and what it cannot establish.`
+    );
+  });
+
+  button(actions, "Explore deeper meaning", () => {
+    investigateVerse(
+      `Examine the literary, theological and original-language significance of ${passage}. Compare relevant Christian scholarly interpretations and related Scripture without imposing unsupported meanings on the passage.`
+    );
+  });
+}
+
     const originalResearch =
       window.showBibleVerseResearch;
 
@@ -651,6 +779,8 @@ function closeResearch() {
           }
 
           originalResearch.call(this, reference);
+
+          renderVerseActions(reference, panel);
 
           research.hidden = false;
 
