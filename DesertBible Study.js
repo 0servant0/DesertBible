@@ -283,15 +283,19 @@
 
     let selectedVerse = null;
 
-    function closeResearch() {
-      research.classList.remove("db-drawer-open");
+function closeResearch() {
+  research.classList.remove("db-drawer-open");
 
-      if (selectedVerse) {
-        selectedVerse.focus({
-          preventScroll: true
-        });
-      }
-    }
+  research.hidden = true;
+
+  workspace.classList.add("db-research-closed");
+
+  if (selectedVerse) {
+    selectedVerse.focus({
+      preventScroll: true
+    });
+  }
+}
 
     button(
       researchHeader,
@@ -647,6 +651,10 @@
           }
 
           originalResearch.call(this, reference);
+
+          research.hidden = false;
+
+workspace.classList.remove("db-research-closed");
 
           research.classList.add(
             "db-drawer-open"
