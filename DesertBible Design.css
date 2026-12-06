@@ -2689,6 +2689,124 @@ button.db-pathway-button:focus-visible {
   }
 }
 
+/* DESERTBIBLE — INTERACTIVE VERSE ACTIONS */
+
+.db-verse-actions {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #514936;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(201,170,112,0.08),
+      transparent 75%
+    ),
+    #191c18;
+}
+
+.db-verse-actions > small {
+  color: #c9aa70;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.db-verse-actions .db-verse-preview {
+  margin: 18px 0 10px;
+  padding: 0 0 0 14px;
+  border-left: 2px solid #c9aa70;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-style: normal;
+  line-height: 1.8;
+  color: #f2eee4;
+  overflow-wrap: anywhere;
+}
+
+.db-verse-actions cite {
+  display: block;
+  margin-bottom: 20px;
+  color: #c9aa70;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.db-verse-action-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.db-verse-action-grid button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #45493e;
+  border-radius: 10px;
+  background: #22261f;
+  color: #f2eee4;
+  font-size: 12px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.db-verse-action-grid button:nth-child(3) {
+  border-color: #c9aa70;
+  background: rgba(201,170,112,0.1);
+  color: #e0c68e;
+}
+
+.db-verse-action-grid button:hover {
+  background: #30362a;
+  border-color: #c9aa70;
+}
+
+.db-verse-action-grid button:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+.db-verse-actions .db-verse-feedback {
+  margin: 12px 0 0;
+  color: #c9aa70;
+  font-size: 12px;
+}
+
+.db-verse-feedback:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .db-verse-actions {
+    padding: 14px;
+  }
+
+  .db-verse-actions .db-verse-preview {
+    font-size: 17px;
+  }
+
+  .db-verse-action-grid button {
+    min-height: 48px;
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-verse-action-grid button {
+    transition: none;
+  }
+}
+
+
+
+
 
 
 
