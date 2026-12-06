@@ -1557,6 +1557,10 @@ function showBibleVerseResearch(reference) {
       );
 
       const wordGrid = make("div", undefined, details);
+      wordGrid.className = "db-language-word-grid";
+
+let activeWordRequest = 0;
+
       wordGrid.style.display = "grid";
       wordGrid.style.gridTemplateColumns =
         "repeat(auto-fit, minmax(145px, 1fr))";
@@ -1564,7 +1568,8 @@ function showBibleVerseResearch(reference) {
       wordGrid.style.margin = "16px 0";
 
       const wordDetails = make("div", undefined, details);
-      wordDetails.className = "verse";
+   wordDetails.className = "verse db-language-word-details";
+wordDetails.setAttribute("aria-live", "polite");
 
       make(
         "h4",
@@ -1581,6 +1586,10 @@ function showBibleVerseResearch(reference) {
         const button = make("button", undefined, wordGrid);
         button.type = "button";
         button.style.textAlign = "left";
+        button.classList.add("db-language-word");
+button.setAttribute("aria-pressed", "false");
+
+
         button.style.minWidth = "0";
 
         const original = make(
@@ -1615,6 +1624,16 @@ function showBibleVerseResearch(reference) {
         ).style.display = "block";
 
         button.addEventListener("click", async () => {
+          const requestId = ++activeWordRequest;
+
+wordGrid.querySelectorAll(".db-language-word")
+  .forEach(item => {
+    item.setAttribute("aria-pressed", "false");
+  });
+
+button.setAttribute("aria-pressed", "true");
+
+
           wordDetails.replaceChildren();
           make("h4", `Word ${index + 1} — ${passage}`, wordDetails);
           make("p", `Original form: ${word.text || "Not supplied"}`, wordDetails);
@@ -1638,6 +1657,89 @@ function showBibleVerseResearch(reference) {
             `Grammatical parsing: ${word.parsingFull || word.parsing || "Not supplied by this dataset"}`,
             wordDetails
           );
+
+          const wordActions = make("div", undefined, wordDetails);
+
+wordActions.className = "db-language-actions";
+
+const wordIdentity = [
+  `Passage: ${passage}`,
+  `Original form: ${word.text || "Not supplied"}`,
+  `Language: ${word.language || "Not specified"}`,
+  `Transliteration: ${word.transliteration || "Not supplied"}`,
+  `Gloss: ${word.gloss || "Not supplied"}`,
+  `Parsing: ${word.parsingFull || word.parsing || "Not supplied"}`,
+  `Strong's identifier: ${word.strongs || "Not supplied"}`
+].join("\n");
+
+const researchDirections = [
+  {
+    label: "Understand this word",
+    instruction:
+      "Explain this word in accessible language. Distinguish its contextual meaning from its broader lexical range."
+  },
+  {
+    label: "Explore grammar and syntax",
+    instruction:
+      "Examine the supplied grammatical parsing and the word's syntactic function within this passage. Identify uncertainty without inventing grammatical details."
+  },
+  {
+    label: "Compare biblical usage",
+    instruction:
+      "Identify other biblical occurrences of the same lemma where reliably established. Compare their contexts and meanings. Do not confuse related words with identical lemmas."
+  },
+  {
+    label: "Compare translation choices",
+    instruction:
+      "Compare relevant English translation choices for this word within the passage. Explain their linguistic rationale and limitations."
+  },
+  {
+    label: "Investigate theological significance",
+    instruction:
+      "Examine the theological significance of this word within its literary context. Avoid deriving theological conclusions from etymology alone."
+  },
+  {
+    label: "Examine lexical evidence",
+    instruction:
+      "Evaluate relevant lexical evidence and scholarly interpretations. Distinguish supplied dataset information from independently established findings. Do not invent dictionary entries or citations."
+  }
+];
+
+researchDirections.forEach(direction => {
+  const action = make(
+    "button",
+    direction.label,
+    wordActions
+  );
+
+  action.type = "button";
+
+  action.addEventListener("click", () => {
+    const api = window.DesertBibleNavigator;
+
+    if (typeof api?.investigate !== "function") {
+      action.textContent = "AI research unavailable";
+      return;
+    }
+
+    document.querySelector(
+      "#dbStudyResearch .db-study-research-header button"
+    )?.click();
+
+    api.open("Discover");
+
+    api.investigate(
+      `${direction.instruction}\n\n${wordIdentity}`
+    );
+  });
+});
+
+make(
+  "p",
+  "A word's meaning depends on grammar, literary context and usage. A Strong's identifier or English gloss alone does not establish its meaning.",
+  wordDetails
+).className = "db-language-principle";
+
 
           if (!word.strongs) {
             make(
@@ -1664,6 +1766,11 @@ function showBibleVerseResearch(reference) {
             }
 
             const lexData = await lexResponse.json();
+            if (
+  requestId !== activeWordRequest ||
+  !wordDetails.isConnected
+) return;
+
             loading.remove();
 
             const senses = lexData.entry?.senses || [];
@@ -1711,6 +1818,10 @@ function showBibleVerseResearch(reference) {
               `https://www.stepbible.org/?q=strong=${encodeURIComponent(word.strongs)}`
             );
           } catch (error) {
+            if (
+  requestId !== activeWordRequest ||
+  !wordDetails.isConnected
+) return;
             loading.textContent =
               "The lexicon lookup failed. The original word and available parsing remain visible; no definition has been guessed.";
             make(
