@@ -3101,6 +3101,168 @@ button.db-pathway-button:focus-visible {
 }
 
 
+/* DESERTBIBLE — PARALLEL TRANSLATION EXPERIENCE */
+
+.db-translation-toolbar {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #514936;
+  border-radius: 14px;
+  background: #191c18;
+}
+
+.db-translation-toolbar > small {
+  color: #c9aa70;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.db-translation-layout-buttons {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.db-translation-layout-buttons button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #45493e;
+  border-radius: 10px;
+  background: #22261f;
+  color: #f2eee4;
+  font-size: 13px;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.db-translation-layout-buttons button[aria-pressed="true"] {
+  border-color: #c9aa70;
+  background: rgba(201,170,112,0.12);
+  color: #e0c68e;
+}
+
+#researchDetails .db-translation-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start;
+  gap: 14px !important;
+}
+
+#researchDetails .db-translation-parallel
+.db-translation-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+}
+
+#researchDetails .db-translation-card {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 18px !important;
+  border: 1px solid #45493e;
+  border-radius: 14px;
+  background: #22261f;
+  overflow-wrap: anywhere;
+}
+
+.db-translation-card > h3 {
+  color: #c9aa70;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+#researchDetails .db-translation-scripture {
+  margin: 18px 0;
+  padding: 0 0 0 12px;
+  border-inline-start: 2px solid #c9aa70;
+  color: #f2eee4;
+  font-family: Georgia, serif;
+  font-size: 19px !important;
+  line-height: 1.9 !important;
+}
+
+.db-translation-card h4 {
+  margin-top: 18px;
+  color: #c9aa70;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.db-translation-card details {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid #45493e;
+  border-radius: 10px;
+  background: #191c18;
+}
+
+.db-translation-card summary {
+  cursor: pointer;
+  color: #e0c68e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+button.db-translation-investigate {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #c9aa70;
+  border-radius: 10px;
+  background: rgba(201,170,112,0.08);
+  color: #e0c68e;
+  font-size: 13px;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.db-translation-toolbar button:hover {
+  border-color: #c9aa70;
+  background: #30362a;
+}
+
+.db-translation-toolbar button:focus-visible,
+.db-translation-card summary:focus-visible {
+  outline: 2px solid #c9aa70;
+  outline-offset: 3px;
+}
+
+.db-translation-feedback {
+  color: #d4b47d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.db-translation-feedback:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #researchDetails .db-translation-card {
+    padding: 12px !important;
+  }
+
+  #researchDetails .db-translation-scripture {
+    font-size: 16px !important;
+  }
+
+  .db-translation-card > h3 {
+    font-size: 17px;
+  }
+
+  #researchDetails .db-translation-grid {
+    gap: 8px !important;
+  }
+}
+
+
+
+
 
 
 
