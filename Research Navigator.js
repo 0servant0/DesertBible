@@ -1659,6 +1659,175 @@ function renderEvidenceCard(source, parent, key) {
   return details;
 }
 
+    function renderResearchPathways(
+  message,
+  sources,
+  parent,
+  question
+) {
+  const topic = String(question || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
+
+  if (!topic) return;
+
+  sources = Array.isArray(sources)
+    ? sources.filter(Boolean)
+    : [];
+
+  const pathways = [];
+
+  const addPathway = (label, prompt) => {
+    if (!pathways.some(item => item.label === label)) {
+      pathways.push({ label, prompt });
+    }
+  };
+
+  const source = sources.find(item =>
+    item &&
+    typeof item.title === "string" &&
+    item.title.trim()
+  );
+
+  const combinedText = [
+    topic,
+    message.text,
+    ...sources.map(item =>
+      `${item.title || ""} ${item.category || ""}`
+    )
+  ].join(" ").toLowerCase();
+
+  if (source) {
+    const title = source.title
+      .replace(/\s+/g, " ")
+      .slice(0, 180);
+
+    addPathway(
+      "Investigate the original evidence",
+      `Regarding ${title}, examine the original sources, provenance, dating, historical significance and limitations. Provide precise source references where available.`
+    );
+  }
+
+  if (
+    /hebrew|greek|aramaic|translation|lexicon|grammar|language/.test(
+      combinedText
+    )
+  ) {
+    addPathway(
+      "Explore the original language",
+      `Regarding "${topic}", examine relevant Hebrew, Aramaic or Greek terminology, grammar and contextual meanings. Distinguish established meanings from disputed interpretations.`
+    );
+  }
+
+  if (
+    /archaeolog|inscription|excavat|artifact|stele|tablet/.test(
+      combinedText
+    )
+  ) {
+    addPathway(
+      "Examine archaeological evidence",
+      `Regarding "${topic}", examine relevant archaeological discoveries, excavation context, dating methods and limitations.`
+    );
+  }
+
+  if (
+    /manuscript|scroll|textual|septuagint|masoretic|codex/.test(
+      combinedText
+    )
+  ) {
+    addPathway(
+      "Compare ancient manuscripts",
+      `Regarding "${topic}", identify relevant manuscript witnesses, textual variants, dating and scholarly interpretations.`
+    );
+  }
+
+  if (
+    /jesus|christ|gospel|resurrection|apostle|crucifixion/.test(
+      combinedText
+    )
+  ) {
+    addPathway(
+      "Explore historical and theological perspectives",
+      `Regarding "${topic}", distinguish historical evidence, biblical testimony and Christian theological interpretations. Explain their relationships and limitations.`
+    );
+  }
+
+  addPathway(
+    "Explore the historical timeline",
+    `Regarding "${topic}", explain the relevant historical setting and chronology. Distinguish established dates from approximate or disputed dates.`
+  );
+
+  addPathway(
+    "Connect related Scripture",
+    `Regarding "${topic}", identify relevant biblical passages and explain their literary and historical relationships without forcing connections.`
+  );
+
+  addPathway(
+    "Compare scholarly interpretations",
+    `Regarding "${topic}", compare relevant scholarly interpretations fairly. Explain their supporting evidence, disagreements and limitations.`
+  );
+
+  addPathway(
+    "What remains uncertain?",
+    `Regarding "${topic}", distinguish established evidence, reasonable interpretations, disputed claims and unanswered questions.`
+  );
+
+  addPathway(
+    "Verify the sources",
+    `Regarding "${topic}", identify relevant primary sources and reliable scholarly publications. Provide precise references where possible and acknowledge unavailable or uncertain citations.`
+  );
+
+  const section = make("section", null, parent);
+
+  section.className = "db-research-pathways";
+
+  make(
+    "small",
+    "CONTINUE YOUR INVESTIGATION",
+    section
+  );
+
+  make(
+    "h3",
+    "Where does your curiosity lead?",
+    section
+  );
+
+  make(
+    "p",
+    "Explore another dimension of this question.",
+    section
+  );
+
+  const grid = make("div", null, section);
+
+  grid.className = "db-pathway-grid";
+
+  pathways.forEach(pathway => {
+    const action = make("button", null, grid);
+
+    action.type = "button";
+    action.className = "db-pathway-button";
+
+    make("span", pathway.label, action);
+
+    const arrow = make("span", "→", action);
+
+    arrow.setAttribute("aria-hidden", "true");
+
+    action.addEventListener("click", () => {
+      investigate(pathway.prompt);
+    });
+  });
+
+  make(
+    "small",
+    "Suggested research directions, not independently verified findings.",
+    section
+  ).className = "db-pathway-note";
+}
+
 function renderDiscover() {
   const panel = make("section", null, content);
   panel.className = "db-chat-workspace";
@@ -2965,6 +3134,27 @@ artwork.innerHTML = `
         cards.set(Number(source.number), target);
       });
     }
+
+    if (
+  message.role === "assistant" &&
+  index === conversation.length - 1 &&
+  !/^(Investigating Scripture and historical evidence|Research request unsuccessful|This investigation was interrupted)/i
+    .test(message.text || "")
+) {
+  const precedingQuestion = conversation
+    .slice(0, index)
+    .reverse()
+    .find(item => item.role === "user");
+
+  if (precedingQuestion) {
+    renderResearchPathways(
+      message,
+      sources,
+      entry,
+      precedingQuestion.text
+    );
+  }
+}
 
     const actions = row(entry);
 
