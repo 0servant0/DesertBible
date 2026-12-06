@@ -2275,6 +2275,225 @@ function renderEvidenceCard(source, parent, key) {
   ).className = "db-pathway-note";
 }
 
+    function renderHistoricalEvidence(index, parent) {
+  const records = [
+    {
+      title: "The Gospel according to John",
+      date: "First century AD",
+      classification: "Biblical literary testimony",
+      origin: "Early Christian tradition",
+      language: "Koine Greek",
+      reference: "John 18:28–19:16",
+      establishes:
+        "Records the Gospel account of Jesus appearing before Pontius Pilate and being handed over for crucifixion.",
+      limitations:
+        "The narrative must be examined within its literary and theological context. Its individual historical details require separate evaluation.",
+      links: []
+    },
+    {
+      title: "The Pilate Stone",
+      date: "AD 26–36",
+      classification: "Contemporary archaeological inscription",
+      origin: "Caesarea Maritima",
+      language: "Latin",
+      material: "Hard limestone",
+      discovery: "1961",
+      collection: "Israel Museum, Jerusalem",
+      catalog: "IAA 1961-529; AE 1963, 104",
+      reference: "AE 1963, 104",
+      inscription:
+        "[---]s Tiberieum\n" +
+        "[--- Po]ntius Pilatus\n" +
+        "[praef]ectus Iudae[a]e\n" +
+        "[ref]e[cit]",
+      inscriptionNote:
+        "One published reconstruction. Brackets indicate missing or restored letters. The reconstruction of the final line is uncertain.",
+      establishes:
+        "Provides contemporary inscriptional evidence for Pontius Pilate and identifies his official title as prefect of Judaea.",
+      limitations:
+        "The inscription does not mention Jesus or his trial. The original location and precise function of the structure associated with the Tiberieum remain debated.",
+      links: [
+        {
+          title: "View original artifact — Israel Museum",
+          url: "https://www.imj.org.il/en/node/6580989"
+        },
+        {
+          title: "Examine artifact photography",
+          url: "https://artsandculture.google.com/asset/SgGV0ad7K8m3BQ"
+        },
+        {
+          title: "Latin inscription and scholarly bibliography",
+          url: "https://droitromain.univ-grenoble-alpes.fr/Varia/Pontius_Pilatus_AE.htm"
+        },
+        {
+          title: "Joan E. Taylor — Pontius Pilate and the Imperial Cult in Roman Judaea",
+          url: "https://core.ac.uk/download/pdf/29195006.pdf"
+        }
+      ]
+    },
+    {
+      title: "Jewish Antiquities",
+      date: "Approximately AD 93–94",
+      classification: "Ancient historical literature",
+      origin: "Flavius Josephus",
+      language: "Greek",
+      reference: "Antiquities 18.55–62; Book 18, Chapter 3, Sections 1–2",
+      establishes:
+        "Josephus describes disputes involving Roman military standards and the use of sacred funds for a water supply project under Pilate.",
+      limitations:
+        "Josephus wrote decades after Pilate's administration. These passages provide historical context but do not describe the trial of Jesus. The following passage, Antiquities 18.63–64, contains wording whose authenticity is disputed.",
+      links: [
+        {
+          title: "Read Josephus — University of Chicago",
+          url: "https://penelope.uchicago.edu/Josephus/ant-18.html"
+        },
+        {
+          title: "Compare Greek and English texts",
+          url: "https://adfonteslibrary.org/work-st-josephus-antiquities-18"
+        }
+      ]
+    },
+    {
+      title: "Annals of Imperial Rome",
+      date: "Early second century AD",
+      classification: "Ancient Roman historical literature",
+      origin: "Cornelius Tacitus",
+      language: "Latin",
+      reference: "Annals 15.44",
+      establishes:
+        "Tacitus reports the execution of Christus under Pontius Pilate during the reign of Tiberius, in his account of Nero's persecution of Christians.",
+      limitations:
+        "Tacitus was not an eyewitness to Jesus' execution. His immediate source of information is unknown. He uses the title procurator, whereas the contemporary Pilate inscription identifies Pilate as prefect.",
+      links: [
+        {
+          title: "Read Tacitus — University of Chicago",
+          url: "https://penelope.uchicago.edu/thayer/e/roman/texts/tacitus/annals/15b%2A.html"
+        }
+      ]
+    },
+    {
+      title: "Historical evidence synthesis",
+      date: "Modern historical assessment",
+      classification: "Comparative interpretation",
+      origin: "Comparison of archaeological and literary sources",
+      reference: "Pilate inscription; John 18–19; Josephus Antiquities 18; Tacitus Annals 15.44",
+      establishes:
+        "The sources collectively support Pilate's historical existence, his administration of Judaea and the historical association of Jesus' execution with his governorship.",
+      limitations:
+        "The sources differ in date, purpose and evidential scope. Their agreement on particular facts does not independently establish every Gospel detail or resolve theological questions.",
+      links: [
+        {
+          title: "Review the archaeological evidence",
+          url: "https://www.imj.org.il/en/node/6580989"
+        },
+        {
+          title: "Review Josephus",
+          url: "https://penelope.uchicago.edu/Josephus/ant-18.html"
+        },
+        {
+          title: "Review Tacitus",
+          url: "https://penelope.uchicago.edu/thayer/e/roman/texts/tacitus/annals/15b%2A.html"
+        }
+      ]
+    }
+  ];
+
+  const record = records[index];
+
+  if (!record) return;
+
+  const section = make("section", null, parent);
+
+  section.className = "db-historical-evidence";
+
+  make("small", "EXAMINE THE ORIGINAL EVIDENCE", section);
+
+  make("h3", record.title, section);
+
+  const metadata = make("dl", null, section);
+
+  metadata.className = "db-evidence-metadata";
+
+  [
+    ["Date", record.date],
+    ["Evidence classification", record.classification],
+    ["Origin", record.origin],
+    ["Original language", record.language],
+    ["Material", record.material],
+    ["Discovery", record.discovery],
+    ["Current collection", record.collection],
+    ["Catalog identifier", record.catalog],
+    ["Source reference", record.reference]
+  ].forEach(([label, value]) => {
+    if (!value) return;
+
+    const item = make("div", null, metadata);
+
+    make("dt", label, item);
+    make("dd", value, item);
+  });
+
+  if (record.inscription) {
+    const inscription = make("div", null, section);
+
+    inscription.className = "db-inscription-display";
+
+    make("small", "LATIN INSCRIPTION", inscription);
+
+    const text = make(
+      "pre",
+      record.inscription,
+      inscription
+    );
+
+    text.setAttribute("lang", "la");
+
+    make("p", record.inscriptionNote, inscription);
+  }
+
+  const assessment = make("div", null, section);
+
+  assessment.className = "db-evidence-assessment";
+
+  const supported = make("div", null, assessment);
+
+  make("h4", "What this evidence supports", supported);
+
+  make("p", record.establishes, supported);
+
+  const limitations = make("div", null, assessment);
+
+  make("h4", "What this evidence cannot establish", limitations);
+
+  make("p", record.limitations, limitations);
+
+  if (record.links.length) {
+    const library = make("div", null, section);
+
+    library.className = "db-evidence-library";
+
+    make("h4", "Explore original sources", library);
+
+    record.links.forEach(source => {
+      const link = make(
+        "a",
+        source.title + " ↗",
+        library
+      );
+
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    });
+  }
+
+  make(
+    "p",
+    "Evaluate each source according to its date, provenance, purpose, transmission and relationship to the historical claim.",
+    section
+  ).className = "db-evidence-research-note";
+}
+
 function renderInvestigationJourneys(parent) {
   const section = make("section", null, parent);
 
@@ -2398,6 +2617,8 @@ function renderInvestigationJourneys(parent) {
 
     make("p", stage.source, evidence);
 
+    renderHistoricalEvidence(index, evidence);
+    
     const actions = make("div", null, evidence);
 
     actions.className = "db-case-actions";
