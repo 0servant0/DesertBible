@@ -2494,6 +2494,223 @@ function renderEvidenceCard(source, parent, key) {
   ).className = "db-evidence-research-note";
 }
 
+    function renderEvidenceChallenge(parent) {
+  const questions = [
+    {
+      question:
+        "What does the Pilate Stone directly establish?",
+      options: [
+        "Every detail of Jesus' trial",
+        "Pilate's historical existence and official position",
+        "The exact date of Jesus' crucifixion"
+      ],
+      correct: 1,
+      explanation:
+        "The inscription identifies Pontius Pilate as prefect of Judaea. It does not mention Jesus or establish the date of his crucifixion.",
+      source: "Pilate inscription — AE 1963, 104."
+    },
+    {
+      question:
+        "Which source is contemporary with Pilate's administration?",
+      options: [
+        "Tacitus' Annals",
+        "Josephus' Jewish Antiquities",
+        "The Pilate Stone"
+      ],
+      correct: 2,
+      explanation:
+        "The inscription dates to Pilate's administration. Josephus and Tacitus wrote their surviving accounts decades later.",
+      source:
+        "Pilate inscription; Antiquities 18; Annals 15.44."
+    },
+    {
+      question:
+        "What does Tacitus report concerning Christus?",
+      options: [
+        "His execution under Pontius Pilate during Tiberius' reign",
+        "An eyewitness account of his resurrection",
+        "A complete transcript of his trial"
+      ],
+      correct: 0,
+      explanation:
+        "Tacitus reports the execution of Christus under Pontius Pilate. He does not provide an eyewitness account or a complete trial narrative.",
+      source: "Tacitus, Annals 15.44."
+    },
+    {
+      question:
+        "Why are Josephus' accounts of Pilate important?",
+      options: [
+        "They reproduce the Gospel narratives word for word",
+        "They provide historical context for Pilate's administration",
+        "They establish every theological claim in Scripture"
+      ],
+      correct: 1,
+      explanation:
+        "Josephus describes incidents involving Pilate and the population of Judaea, helping researchers understand the political and religious setting.",
+      source: "Josephus, Antiquities 18.55–62."
+    },
+    {
+      question:
+        "Which conclusion is best supported by the combined evidence?",
+      options: [
+        "Archaeology independently proves every Gospel detail",
+        "Later historical accounts have no evidential value",
+        "Multiple sources support specific historical facts, while other claims require further investigation"
+      ],
+      correct: 2,
+      explanation:
+        "Responsible historical research distinguishes corroborated facts from interpretations and claims that require additional evidence.",
+      source:
+        "Comparative assessment of the inscription, Josephus, Tacitus and the Gospel accounts."
+    }
+  ];
+
+  const section = make("section", null, parent);
+
+  section.className = "db-evidence-challenge";
+
+  make("small", "THE INVESTIGATOR'S CHALLENGE", section);
+
+  make("h2", "What does the evidence reveal?", section);
+
+  make(
+    "p",
+    "Apply what you have discovered. Examine each question and determine which conclusion the evidence supports.",
+    section
+  );
+
+  const content = make("div", null, section);
+
+  let current = 0;
+  let score = 0;
+
+  function renderQuestion() {
+    content.replaceChildren();
+
+    if (current >= questions.length) {
+      make("small", "INVESTIGATION COMPLETE", content);
+
+      make(
+        "h3",
+        `${score} of ${questions.length} correct`,
+        content
+      );
+
+      const result = score === questions.length
+        ? "Excellent evidence assessment."
+        : score >= 3
+          ? "Good investigation. Review the evidence to strengthen your understanding."
+          : "Revisit the source material and examine the limitations of each source.";
+
+      make("p", result, content);
+
+      make(
+        "p",
+        "Your score reflects this exercise, not a professional qualification or proof of historical expertise.",
+        content
+      );
+
+      button(content, "Investigate again", () => {
+        current = 0;
+        score = 0;
+        renderQuestion();
+      });
+
+      button(content, "Explore the evidence with AI", () => {
+        investigate(
+          "Compare the historical evidence concerning Pontius Pilate from the Caesarea inscription, Josephus, Tacitus and the Gospel accounts. Explain what each source supports and its limitations."
+        );
+      });
+
+      return;
+    }
+
+    const question = questions[current];
+
+    make(
+      "small",
+      `QUESTION ${current + 1} OF ${questions.length}`,
+      content
+    );
+
+    const progress = make("progress", null, content);
+
+    progress.max = questions.length;
+    progress.value = current;
+
+    progress.setAttribute(
+      "aria-label",
+      "Evidence challenge progress"
+    );
+
+    make("h3", question.question, content);
+
+    const options = make("div", null, content);
+
+    options.className = "db-challenge-options";
+
+    const feedback = make("div", null, content);
+
+    feedback.className = "db-challenge-feedback";
+
+    feedback.setAttribute("aria-live", "polite");
+
+    let answered = false;
+
+    question.options.forEach((option, index) => {
+      const choice = make("button", option, options);
+
+      choice.type = "button";
+
+      choice.addEventListener("click", () => {
+        if (answered) return;
+
+        answered = true;
+
+        const correct = index === question.correct;
+
+        if (correct) score++;
+
+        options.querySelectorAll("button")
+          .forEach((item, position) => {
+            item.disabled = true;
+
+            if (position === question.correct) {
+              item.classList.add("db-answer-correct");
+            } else if (position === index) {
+              item.classList.add("db-answer-incorrect");
+            }
+          });
+
+        make(
+          "strong",
+          correct ? "Correct" : "Review the evidence",
+          feedback
+        );
+
+        make("p", question.explanation, feedback);
+
+        make("small", question.source, feedback);
+
+        progress.value = current + 1;
+
+        button(
+          feedback,
+          current === questions.length - 1
+            ? "View results"
+            : "Next question",
+          () => {
+            current++;
+            renderQuestion();
+          }
+        );
+      });
+    });
+  }
+
+  renderQuestion();
+}
+
 function renderInvestigationJourneys(parent) {
   const section = make("section", null, parent);
 
@@ -2644,6 +2861,7 @@ function renderInvestigationJourneys(parent) {
     "Investigation standard: follow the evidence, examine original sources and distinguish historical conclusions from theological claims.",
     body
   ).className = "db-case-standard";
+  renderEvidenceChallenge(body);
 }
     
 function renderDiscover() {
