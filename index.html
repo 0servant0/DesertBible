@@ -2340,6 +2340,135 @@ if (key === "Translation comparison") {
   let selectedTranslations = [];
   let renderVersion = 0;
 
+  let parallelMode = true;
+
+const layoutControls = make("div", null, controls);
+
+layoutControls.className = "db-translation-toolbar";
+
+make("small", "COMPARISON VIEW", layoutControls);
+
+const layoutButtons = make("div", null, layoutControls);
+
+layoutButtons.className = "db-translation-layout-buttons";
+
+const parallelButton = make(
+  "button",
+  "Side by side",
+  layoutButtons
+);
+
+const stackedButton = make(
+  "button",
+  "Focused reading",
+  layoutButtons
+);
+
+parallelButton.type = "button";
+stackedButton.type = "button";
+
+function updateTranslationLayout() {
+  output.classList.toggle(
+    "db-translation-parallel",
+    parallelMode
+  );
+
+  parallelButton.setAttribute(
+    "aria-pressed",
+    String(parallelMode)
+  );
+
+  stackedButton.setAttribute(
+    "aria-pressed",
+    String(!parallelMode)
+  );
+}
+
+parallelButton.addEventListener("click", () => {
+  parallelMode = true;
+  updateTranslationLayout();
+});
+
+stackedButton.addEventListener("click", () => {
+  parallelMode = false;
+  updateTranslationLayout();
+});
+
+updateTranslationLayout();
+
+const investigateButton = make(
+  "button",
+  "Investigate translation differences",
+  layoutControls
+);
+
+investigateButton.type = "button";
+
+investigateButton.className =
+  "db-translation-investigate";
+
+const comparisonFeedback = make(
+  "p",
+  "",
+  layoutControls
+);
+
+comparisonFeedback.className =
+  "db-translation-feedback";
+
+comparisonFeedback.setAttribute("role", "status");
+
+investigateButton.addEventListener("click", () => {
+  const api = window.DesertBibleNavigator;
+
+  if (typeof api?.investigate !== "function") {
+    comparisonFeedback.textContent =
+      "AI research is currently unavailable.";
+    return;
+  }
+
+  const passages = Array.from(
+    output.querySelectorAll(".db-translation-scripture")
+  ).map(element => ({
+    edition: element.dataset.edition,
+    text: element.textContent.trim()
+  })).filter(item => item.text);
+
+  const editions = new Set(
+    passages.map(item => item.edition)
+  );
+
+  if (editions.size < 2) {
+    comparisonFeedback.textContent =
+      "Select at least two translations and allow their Scripture texts to finish loading.";
+    return;
+  }
+
+  const evidence = passages.map(item =>
+    `${item.edition}: ${item.text}`
+  ).join("\n\n");
+
+  const instruction =
+    `Compare the following published translations of ${referenceText}. ` +
+    "Explain significant wording differences, relevant original-language terminology, grammar, translation philosophy and possible textual variants. " +
+    "Distinguish established linguistic evidence from interpretation. " +
+    "Do not invent citations or assume that different English wording indicates a different underlying manuscript.";
+
+  const question = `${instruction}\n\n${evidence}`;
+
+  if (question.length > 1500) {
+    comparisonFeedback.textContent =
+      "Select fewer translations for this investigation so the complete wording can be included.";
+    return;
+  }
+
+  document.querySelector(
+    "#dbStudyResearch .db-study-research-header button"
+  )?.click();
+
+  api.open("Discover");
+  api.investigate(question);
+});
   async function loadTranslation(
     translation,
     parent,
@@ -2351,6 +2480,8 @@ if (key === "Translation comparison") {
       parent,
       getName(translation)
     );
+
+    card.classList.add("db-translation-card");
 
     make("p", referenceText, card);
 
@@ -2394,6 +2525,10 @@ if (key === "Translation comparison") {
               entry.text,
               textArea
             );
+
+            scripture.classList.add("db-translation-scripture");
+
+scripture.dataset.edition = getName(translation);
 
             scripture.style.fontSize = "1.15rem";
             scripture.style.lineHeight = "1.8";
@@ -2647,6 +2782,12 @@ if (key === "Translation comparison") {
       output
     );
 
+grid.classList.add("db-translation-grid");
+
+updateTranslationLayout();
+
+comparisonFeedback.textContent = "";
+    
     grid.style.display = "grid";
 
     grid.style.gridTemplateColumns =
