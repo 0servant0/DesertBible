@@ -2510,8 +2510,8 @@ function renderEvidenceCard(source, parent, key) {
         "Tacitus was not an eyewitness to Jesus' execution. His immediate source of information is unknown. He uses the title procurator, whereas the contemporary Pilate inscription identifies Pilate as prefect.",
       links: [
         {
-          title: "Read Tacitus — University of Chicago",
-          url: "https://penelope.uchicago.edu/thayer/e/roman/texts/tacitus/annals/15b%2A.html"
+          title: "Read Tacitus — Perseus Digital Library",
+          url: "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1351.phi005.perseus-eng2%3A15.44/"
         }
       ]
     },
@@ -2536,7 +2536,7 @@ function renderEvidenceCard(source, parent, key) {
         },
         {
           title: "Review Tacitus",
-          url: "https://penelope.uchicago.edu/thayer/e/roman/texts/tacitus/annals/15b%2A.html"
+          url: "https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Aphi1351.phi005.perseus-eng2%3A15.44/"
         }
       ]
     }
@@ -4218,7 +4218,7 @@ artwork.innerHTML = `
 
     make(
       "p",
-      "Research prototype • Independent scholarly review remains ongoing.",
+      "Research prototype • Independent scholarly review has not yet been completed.",
       standard
     );
   }
@@ -4974,6 +4974,24 @@ const searchTask = search(contextualSearch).catch(error => {
       return "Saved in " + activeFolder + ". Find it in My Studies.";
     }
 
+    // Feedback is voluntary. Open a public issue draft without sending personal study data.
+    function renderTesterFeedback(parent, item = null) {
+      const panel = make("section", null, parent);
+      panel.className = "db-research-source";
+      make("h3", item ? "Suggest a research correction" : "Help improve DesertBible", panel);
+      make("p", item ? "Found an inaccurate description, unsupported claim, or broken source link? Submit the exact claim and a reliable reference." : "Tell us what you tried, what worked, and what was confusing or inaccurate. Specific examples help us improve.", panel);
+      const title = item ? "Research correction: " + item.id + " — " + item.title : "Prototype feedback";
+      const body = item
+        ? "Research record: " + item.id + "\nTitle: " + item.title + "\n\nClaim or link to review:\n\nSuggested correction and source:\n"
+        : "What did you try to do?\n\nWhat happened?\n\nWhat would improve the experience?\n\nDevice/browser (optional):\n";
+      const target = new URL("https://github.com/0servant0/DesertBible/issues/new");
+      target.searchParams.set("title", title);
+      target.searchParams.set("body", body);
+      const link = make("a", item ? "Open correction form ↗" : "Open feedback form ↗", panel);
+      link.href = target.href; link.target = "_blank"; link.rel = "noopener noreferrer";
+      make("small", "Opens a public GitHub issue draft. Sign-in may be required. Do not include passwords, private notes or personal information.", panel);
+    }
+
     function renderResearchRecord(item, parent, items) {
       if (store.lastResearch?.id !== item.id) {
         const previous = store.lastResearch;
@@ -5086,6 +5104,7 @@ const searchTask = search(contextualSearch).catch(error => {
       if (getCategories().some(category => normalize(category.title) === normalize(item.category))) {
         button(body, "Open " + item.category + " workspace", () => openCategoryWorkspace(item.category));
       }
+      renderTesterFeedback(body, item);
       requestAnimationFrame(() => { if (title.isConnected) title.focus({ preventScroll: true }); });
     }
 
@@ -5908,6 +5927,7 @@ const searchTask = search(contextualSearch).catch(error => {
       const preview = card(content);
       make("h3", "AI Research Assistant — coming soon", preview);
       make("p", "The public prototype searches existing research. Invited testers can enable the private AI preview for this session.", preview);
+      make("p", "Private AI questions and relevant previous questions are sent to the research service. Do not enter personal or confidential information. Public research searches do not use the AI service.", preview);
       const testerAccess = make("details", null, preview);
       make("summary", "Invited tester access", testerAccess);
       const password = make("input", null, testerAccess);
@@ -5930,6 +5950,7 @@ const searchTask = search(contextualSearch).catch(error => {
         render();
       });
 
+      renderTesterFeedback(content);
       const backup = card(content);
       backup.id = "db-study-backup-settings";
 
