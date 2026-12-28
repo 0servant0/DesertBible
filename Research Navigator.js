@@ -433,7 +433,7 @@
         }));
     }
 
-    function openCategory(title) {
+    function openCategoryWorkspace(title) {
       const match = getCategories().find(item =>
         normalize(item.title) === normalize(title)
       );
@@ -451,6 +451,18 @@
 
       match.element.classList.remove("hidden");
       match.element.click();
+      document.getElementById("researchWorkspace")?.scrollIntoView({ block: "start" });
+    }
+
+    function openCategory(title) {
+      researchState.category = title;
+      researchState.query = "";
+      researchState.citations = "all";
+      researchState.trail = "";
+      researchState.selected = "";
+      researchState.limit = 18;
+      researchState.jumpToResults = true;
+      open("Research");
     }
 
     function findReference(query) {
@@ -967,6 +979,7 @@ async function openScripture(reference) {
         id: crypto.randomUUID(),
         title: item.title,
         category: item.category,
+        recordId: item.recordId || item.id,
         text,
         color,
         folder: activeFolder
@@ -1404,7 +1417,7 @@ function renderSourceClassification(source, parent) {
       const actions = row(panel);
 
       button(actions, "Open research", () => {
-        openCategory(item.category);
+        openResearchRecord(item.id, item.category);
       });
 
       button(actions, "Bookmark", () => {
@@ -1784,7 +1797,7 @@ function renderEvidenceCard(source, parent, key) {
 
   if (category) {
     button(actions, "Explore research library ↗", () => {
-      openCategory(category.title);
+      openResearchRecord(record.id, category.title);
     });
   }
 
@@ -4824,6 +4837,404 @@ const searchTask = search(contextualSearch).catch(error => {
   }
 
 }
+
+    // Public Research Library: only records from the existing local index.
+    const researchState = {
+      query: "", category: "", citations: "all", trail: "",
+      selected: "", limit: 18, returnScroll: 0, jumpToResults: false
+    };
+    let researchRecords = null;
+    const researchWordCache = new WeakMap();
+    let researchPending = null;
+    const researchTrails = [
+      { id: "assyria", title: "The Assyrian crisis", question: "How do the biblical account and Assyrian records relate?", passage: "2 Kings 18", ids: ["HC-STUDY-2-Kings-18", "ARC-006", "ARC-007", "HT-030"] },
+      { id: "manuscripts", title: "How Scripture was preserved", question: "What can surviving manuscripts tell us about transmission?", passage: "Isaiah 53", ids: ["MS-001", "MS-002", "MS-034", "AD-019"] },
+      { id: "rome", title: "Jesus in the Roman world", question: "What do historical sources say, and what remains disputed?", passage: "John 19", ids: ["HC-STUDY-John-19", "ARC-031", "AD-062", "AD-064"] },
+      { id: "exile", title: "From Babylon to Persia", question: "Investigate exile, imperial rule and the return.", passage: "2 Kings 25", ids: ["HC-STUDY-2-Kings-25", "ARC-020", "ARC-022", "HT-039"] }
+    ];
+
+    function researchWords(value) {
+      return normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
+    }
+
+    // Parse only explicit, unambiguous references. Broad prose, lists and
+    // manuscript coverage descriptions are not silently converted to verses.
+    function parseResearchRange(value, counts) {
+      const text = String(value || "").trim().replace(/[–—]/g, "-");
+      const m = text.match(/^(.+?)\s+(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?$/);
+      if (!m) return null;
+      const key = normalize(m[1]) === "psalm" ? "psalms" : normalize(m[1]);
+      const book = Object.keys(counts).find(name => normalize(name) === key ||
+        (key === "psalms" && normalize(name) === "psalm"));
+      if (!book) return null;
+      const chapter = Number(m[2]);
+      const verse = m[3] ? Number(m[3]) : null;
+      let endChapter = chapter;
+      let endVerse = verse || Infinity;
+      if (m[4]) {
+        if (m[5]) {
+          endChapter = Number(m[4]);
+          endVerse = Number(m[5]);
+        } else if (verse) {
+          endVerse = Number(m[4]);
+        } else {
+          endChapter = Number(m[4]);
+        }
+      }
+      if (chapter < 1 || chapter > counts[book] || endChapter < chapter ||
+          endChapter > counts[book] || (verse !== null && verse < 1) ||
+          endVerse < 1 || (chapter === endChapter && endVerse < (verse || 1))) return null;
+      return { book, chapter, verse, endChapter, endVerse };
+    }
+
+    function researchRangeOverlap(a, b) {
+      if (a.book !== b.book) return false;
+      const after = (c, v, d, w) => c > d || (c === d && v > w);
+      return !after(a.chapter, a.verse || 1, b.endChapter, b.endVerse) &&
+        !after(b.chapter, b.verse || 1, a.endChapter, a.endVerse);
+    }
+
+    function recordRanges(item, counts) {
+      return (item.passages || []).flatMap(value => String(value).split(";"))
+        .map(value => parseResearchRange(value, counts)).filter(Boolean);
+    }
+
+    function libraryMatches(items, filters, counts) {
+      const query = filters.query.trim();
+      const range = parseResearchRange(query, counts);
+      const terms = [...new Set(researchWords(query).filter(word => !stopWords.has(word)))];
+      return items.map(item => {
+        if (filters.category && normalize(item.category) !== normalize(filters.category)) return null;
+        if (filters.citations === "listed" && !item.citations?.length) return null;
+        if (filters.citations === "missing" && item.citations?.length) return null;
+        if (filters.trailIds && !filters.trailIds.includes(item.id)) return null;
+        if (!query) return { item, score: filters.trailIds ? -filters.trailIds.indexOf(item.id) : (item.citations?.length ? 1 : 0) };
+        if (range) {
+          return recordRanges(item, counts).some(r => researchRangeOverlap(range, r))
+            ? {item, score: 100} : null;
+        }
+        if (!terms.length) return null;
+        let cached = researchWordCache.get(item);
+        if (!cached) {
+          cached = { title: new Set(researchWords(item.title)),
+            words: new Set(researchWords([item.searchText, item.title, item.category].join(" "))) };
+          researchWordCache.set(item, cached);
+        }
+        const { title, words } = cached;
+        if (!terms.every(term => words.has(term))) return null;
+        return {item, score: terms.reduce((score, term) => score + (title.has(term) ? 12 : 1), 0)
+          + (normalize(item.title).includes(normalize(query)) ? 30 : 0)};
+      }).filter(Boolean).sort((a, b) => b.score - a.score ||
+        (query || !filters.trailIds ? a.item.title.localeCompare(b.item.title) : 0)).map(x => x.item);
+    }
+
+    function openResearchRecord(id, category = "") {
+      researchState.selected = String(id || "");
+      if (!id && category) return openCategory(category);
+      researchState.returnScroll = currentTab === "Research" ? window.scrollY : 0;
+      open("Research");
+    }
+
+    function reopenSavedDiscovery(item) {
+      if (item.reference) return openScripture(item.reference);
+      const id = item.recordId || item.id;
+      if (item.recordId || (id && window.DesertBibleDatabase?.get(id))) return openResearchRecord(id, item.category);
+      if (item.category) return openCategory(item.category);
+      say("The original research record is unavailable.");
+    }
+
+    function saveResearchDiscovery(item, type, note = "") {
+      const list = type === "bookmark" ? "bookmarks" : type === "note" ? "notes" : "highlights";
+      const old = store[list];
+      if (type === "bookmark" && old.some(saved => saved.id === item.id && saved.folder === activeFolder))
+        return "Already saved in " + activeFolder + ".";
+      if (type === "note" && !note.trim()) return "Write a note first.";
+      const entry = {
+        id: type === "bookmark" ? item.id : crypto.randomUUID(),
+        recordId: item.id, title: item.title, category: item.category,
+        text: type === "note" ? note.trim() : item.text || item.description,
+        folder: activeFolder, date: new Date().toISOString()
+      };
+      if (type === "highlight") entry.color = "Yellow";
+      store[list] = [entry, ...old];
+      if (!persist()) {
+        store[list] = old;
+        return "Unable to save. Browser storage may be full or blocked.";
+      }
+      return "Saved in " + activeFolder + ". Find it in My Studies.";
+    }
+
+    function renderResearchRecord(item, parent, items) {
+      const back = button(parent, "← Back to research", () => {
+        researchState.selected = "";
+        const offset = researchState.returnScroll;
+        render();
+        if (offset) requestAnimationFrame(() => window.scrollTo({ top: offset, behavior: "auto" }));
+      });
+      back.className = "db-research-back";
+      const article = make("article", null, parent);
+      article.className = "db-research-article";
+      make("small", item.category, article).className = "db-research-kicker";
+      const title = make("h1", item.title, article);
+      title.tabIndex = -1;
+      const meta = make("div", null, article);
+      meta.className = "db-research-meta";
+      make("span", item.evidenceType || item.kind || "Research record", meta);
+      make("span", (item.citations?.length || 0) + " listed citations", meta);
+      make("span", "Not independently reviewed", meta);
+      const body = make("div", null, article);
+      body.className = "db-research-body";
+      make("h2", "Overview", body);
+      make("p", item.text || item.description, body).className = "db-record-description";
+
+      const tools = make("div", null, body);
+      tools.className = "db-research-actions";
+      const feedback = make("p", "", body);
+      feedback.setAttribute("role", "status");
+      const collection = make("label", "Save to ", tools);
+      const folder = make("select", null, collection);
+      store.folders.forEach(name => {
+        const option = make("option", name, folder);
+        option.value = name;
+      });
+      folder.value = activeFolder;
+      folder.onchange = () => { activeFolder = folder.value; };
+      button(tools, "Bookmark", () => { feedback.textContent = saveResearchDiscovery(item, "bookmark"); });
+      button(tools, "Highlight overview", () => { feedback.textContent = saveResearchDiscovery(item, "highlight"); });
+      button(tools, "Read aloud", () => speak(item.text || item.description));
+      const noteDetails = make("details", null, body);
+      make("summary", "Write a personal study note", noteDetails);
+      const note = make("textarea", null, noteDetails);
+      note.setAttribute("aria-label", "Personal study note");
+      note.placeholder = "What did you learn? What questions remain?";
+      note.rows = 4;
+      const noteFeedback = make("p", "", noteDetails);
+      noteFeedback.setAttribute("role", "status");
+      button(noteDetails, "Save note", () => {
+        const result = saveResearchDiscovery(item, "note", note.value);
+        noteFeedback.textContent = result;
+        if (result.startsWith("Saved in")) note.value = "";
+      });
+      const fields = [["Historical date", item.date], ["Provenance", item.provenance],
+        ["Recorded significance", item.significance], ["Evidence limitations", item.limitations]];
+      fields.forEach(([label, value]) => {
+        if (!value && label !== "Evidence limitations") return;
+        make("h2", label, body);
+        make("p", value || "Specific limitations have not been documented. Do not infer that none exist.", body);
+      });
+
+      make("h2", "Sources & citations", body);
+      make("p", "These links are supplied by the research record. Their presence does not establish that a source supports every claim.", body);
+      (item.citations || []).forEach(source => {
+        let url;
+        try { url = new URL(source.url); } catch (_) { return; }
+        if (url.protocol !== "https:") return;
+        const sourceCard = make("div", null, body);
+        sourceCard.className = "db-research-source";
+        const link = make("a", source.title, sourceCard);
+        link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
+        make("small", url.hostname + " · Opens in a new tab", sourceCard);
+        if (source.sourceType) make("small", "Listed classification: " + source.sourceType, sourceCard);
+      });
+      if (!item.citations?.length) make("p", "No individual citation is listed. Treat this as a starting point, not established evidence.", body);
+
+      make("h2", "Scripture connections", body);
+      const refs = make("div", null, body);
+      refs.className = "db-research-actions";
+      const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
+      (item.passages || []).forEach(value => {
+        String(value).split(";").forEach(segment => {
+          const reference = parseResearchRange(segment, counts);
+          if (reference) button(refs, segment.trim() + " ↗", () => openScripture(reference));
+          else make("p", segment.trim(), refs);
+        });
+      });
+      if (!item.passages?.length) make("p", "No specific Scripture connection is documented.", body);
+      const ranges = recordRanges(item, counts);
+      const related = items.filter(other => other.id !== item.id && other.category !== item.category &&
+        recordRanges(other, counts).some(r => ranges.some(a => researchRangeOverlap(a, r))))
+        .sort((a, b) => Number(Boolean(b.citations?.length)) - Number(Boolean(a.citations?.length))).slice(0, 6);
+      if (related.length) {
+        make("h2", "Continue investigating", body);
+        make("p", "Records from other subjects with overlapping listed Scripture references. This is a textual connection, not proof of a historical relationship.", body);
+        const list = make("div", null, body);
+        list.className = "db-research-related";
+        related.forEach(other => button(list, other.title + " · " + other.category, () => openResearchRecord(other.id)));
+      }
+      if (getCategories().some(category => normalize(category.title) === normalize(item.category))) {
+        button(body, "Open " + item.category + " workspace", () => openCategoryWorkspace(item.category));
+      }
+      requestAnimationFrame(() => { if (title.isConnected) title.focus({ preventScroll: true }); });
+    }
+
+    function renderResearchLibrary() {
+      const workspace = make("section", null, content);
+      workspace.className = "db-research-library";
+      if (!researchRecords) {
+        const waiting = make("p", "Preparing the research index…", workspace);
+        waiting.setAttribute("role", "status");
+        if (!researchPending) researchPending = buildIndex().then(items => {
+          if (!items.length) throw new Error("No research records loaded");
+          researchRecords = items;
+          return items;
+        });
+        researchPending.then(() => {
+          researchPending = null;
+          if (workspace.isConnected && currentTab === "Research") render();
+        }).catch(() => {
+          researchPending = null;
+          if (!workspace.isConnected) return;
+          waiting.textContent = "The research index could not be loaded.";
+          button(workspace, "Try again", () => render());
+          button(workspace, "Open category workspaces", () => {
+            root.hidden = true;
+            showView("categories");
+          });
+        });
+        return;
+      }
+      const items = researchRecords;
+      if (researchState.selected) {
+        const item = items.find(record => record.id === researchState.selected);
+        if (item) { renderResearchRecord(item, workspace, items); return; }
+        researchState.selected = "";
+        make("p", "The requested research record is no longer available in the index.", workspace);
+      }
+      const header = make("div", null, workspace);
+      header.className = "db-research-hero";
+      make("h1", "Research Library", header);
+      make("p", "Explore Scripture through history, archaeology, language and the sources behind each research record.", header);
+      const cited = items.filter(item => item.citations?.length).length;
+      const stats = make("div", null, header);
+      stats.className = "db-research-stats";
+      make("span", items.length.toLocaleString() + " indexed records", stats);
+      make("span", cited.toLocaleString() + " with listed citations", stats);
+      make("span", (items.length - cited).toLocaleString() + " without listed citations", stats);
+      make("p", "Coverage varies by passage. Records have not been independently reviewed.", header).className = "db-research-disclaimer";
+      button(header, "Search the collection ↓", () => {
+        document.getElementById("db-research-results")?.scrollIntoView({ block: "start" });
+        query.focus({ preventScroll: true });
+      });
+
+      const trails = make("section", null, workspace);
+      make("h2", "Follow an investigation", trails);
+      const trailGrid = make("div", null, trails);
+      trailGrid.className = "db-research-trails";
+      researchTrails.forEach(trail => {
+        const count = trail.ids.filter(id => items.some(item => item.id === id)).length;
+        if (!count) return;
+        const tile = make("article", null, trailGrid);
+        make("small", trail.passage, tile);
+        make("h3", trail.title, tile);
+        make("p", trail.question, tile);
+        const action = button(tile, "Explore " + count + " records →", () => {
+          researchState.trail = trail.id;
+          researchState.category = "";
+          researchState.query = "";
+          researchState.citations = "all";
+          researchState.limit = 18;
+          render();
+          requestAnimationFrame(() => document.getElementById("db-research-results")?.scrollIntoView({ block: "start" }));
+        });
+        action.setAttribute("aria-label", "Explore " + trail.title + ", " + count + " records");
+      });
+
+      const searchArea = make("section", null, workspace);
+      searchArea.className = "db-research-catalog";
+      searchArea.id = "db-research-results";
+      make("h2", "Explore the collection", searchArea);
+      const controls = make("div", null, searchArea);
+      controls.className = "db-research-filters";
+      const queryLabel = make("label", "Topic, artifact or Scripture", controls);
+      const query = make("input", null, queryLabel);
+      query.type = "search";
+      query.placeholder = "e.g. Lachish or John 19:16";
+      query.value = researchState.query;
+      const categories = getCategories();
+      const names = [...new Set([...categories.map(c => c.title), ...items.map(item => item.category)])].sort((a,b)=>a.localeCompare(b));
+      const categoryLabel = make("label", "Research subject", controls);
+      const category = make("select", null, categoryLabel);
+      [["", "All subjects"], ...names.map(name => [name, name + " (" +
+        items.filter(item => normalize(item.category) === normalize(name)).length + " indexed)"])]
+        .forEach(([value, label]) => { const option = make("option", label, category); option.value = value; });
+      category.value = researchState.category;
+      const citationLabel = make("label", "Citation status", controls);
+      const citations = make("select", null, citationLabel);
+      [["all","All records"],["listed","With listed citations"],["missing","Without listed citations"]].forEach(([value,label]) => {
+        const option = make("option", label, citations); option.value = value;
+      });
+      citations.value = researchState.citations;
+      button(controls, "Clear filters", () => {
+        researchState.query = ""; researchState.category = ""; researchState.citations = "all";
+        researchState.trail = ""; researchState.limit = 18; render();
+      });
+      const activeTrail = researchTrails.find(trail => trail.id === researchState.trail);
+      if (activeTrail) {
+        const trailHeader = make("div", null, searchArea);
+        trailHeader.className = "db-research-trail-active";
+        make("strong", activeTrail.title, trailHeader);
+        button(trailHeader, "Read " + activeTrail.passage, () => openScripture(activeTrail.passage));
+        button(trailHeader, "Exit investigation", () => { researchState.trail = ""; render(); });
+      }
+      const shortcuts = make("div", null, searchArea);
+      const resultStatus = make("p", "", searchArea);
+      resultStatus.setAttribute("role", "status");
+      const list = make("div", null, searchArea);
+      list.className = "db-research-results-grid";
+      const more = button(searchArea, "Show more records", () => {
+        researchState.limit += 18;
+        draw();
+      });
+
+      function draw() {
+        shortcuts.replaceChildren();
+        if (researchState.category) {
+          const match = categories.find(c => normalize(c.title) === normalize(researchState.category));
+          if (match) {
+            make("p", match.description, shortcuts);
+            button(shortcuts, "Open specialized workspace →", () => openCategoryWorkspace(match.title));
+          }
+        }
+        const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
+        const filters = {...researchState, trailIds: activeTrail?.ids};
+        const filtered = libraryMatches(items, filters, counts);
+        resultStatus.textContent = filtered.length.toLocaleString() + " matching records" +
+          (parseResearchRange(researchState.query, counts) ? " · explicit Scripture-reference matches" : "");
+        list.replaceChildren();
+        filtered.slice(0, researchState.limit).forEach(item => {
+          const tile = make("article", null, list);
+          tile.className = "db-research-record";
+          make("small", item.category, tile).className = "db-research-kicker";
+          make("h3", item.title, tile);
+          const text = (item.text || item.description || "").replace(/\s+/g, " ");
+          make("p", text.slice(0, 190) + (text.length > 190 ? "…" : ""), tile);
+          const metadata = make("div", null, tile);
+          metadata.className = "db-research-meta";
+          make("span", item.citations?.length ? item.citations.length + " listed citations" : "No listed citations", metadata);
+          if (item.passages?.length) make("span", item.passages[0], metadata);
+          const action = button(tile, "Inspect record →", () => openResearchRecord(item.id));
+          action.setAttribute("aria-label", "Inspect " + item.title);
+        });
+        if (!filtered.length) make("p", "No indexed records match these filters. Try a different topic or open a specialized workspace where available.", list);
+        more.hidden = filtered.length <= researchState.limit;
+      }
+      function updateFilters() {
+        researchState.query = query.value;
+        researchState.category = category.value;
+        researchState.citations = citations.value;
+        researchState.limit = 18;
+        draw();
+      }
+      let timer;
+      query.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(updateFilters, 150); });
+      category.onchange = citations.onchange = () => { clearTimeout(timer); updateFilters(); };
+      draw();
+      if (researchState.jumpToResults) {
+        researchState.jumpToResults = false;
+        requestAnimationFrame(() => { if (searchArea.isConnected) searchArea.scrollIntoView({ block: "start" }); });
+      }
+    }
+
     function renderConnections() {
       make("h3", "Research connections", content);
 
@@ -5526,6 +5937,8 @@ const searchTask = search(contextualSearch).catch(error => {
         const excerpt = make("blockquote", note.verseText || "", panel);
         excerpt.className = "db-study-note-quote";
         button(actions(panel), "Return to passage", () => openScripture(note.reference));
+      } else if (note.recordId) {
+        button(actions(panel), "Return to research record", () => reopenSavedDiscovery(note));
       }
 
       const controls = actions(panel);
@@ -5590,11 +6003,7 @@ const searchTask = search(contextualSearch).catch(error => {
         item.reference ? "Return to passage →" : "Open research →",
         () => {
 
-          if (item.reference) {
-            openScripture(item.reference);
-          } else {
-            openCategory(item.category);
-          }
+          reopenSavedDiscovery(item);
 
         }
       );
@@ -5640,7 +6049,7 @@ const searchTask = search(contextualSearch).catch(error => {
       button(
         actions(panel),
         item.reference ? "Return to passage →" : "Open research →",
-        () => item.reference ? openScripture(item.reference) : openCategory(item.category)
+        () => reopenSavedDiscovery(item)
       );
       button(actions(panel), "Remove highlight", () => {
         if (!confirm("Remove this highlight?")) return;
@@ -5802,7 +6211,7 @@ const searchTask = search(contextualSearch).catch(error => {
           const actions = row(panel);
 
           button(actions, "Open research", () => {
-            openCategory(item.category);
+            reopenSavedDiscovery(item);
           });
 
           button(actions, "Remove", () => {
@@ -6118,6 +6527,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
     const tabs = [
       "Discover",
+      "Research",
       "Connections",
       "Notebook",
       "Library",
@@ -6138,6 +6548,7 @@ root.classList.toggle(
   "db-discover-mode",
   isDiscoveryHome
 );
+root.classList.toggle("db-research-mode", currentTab === "Research");
 
       // The primary site navigation already exposes Discover, My Studies
       // and Settings. Keep tool tabs within workspaces, not on the home screen.
@@ -6164,6 +6575,10 @@ root.classList.toggle(
       switch (currentTab) {
         case "Discover":
           renderDiscover();
+          break;
+
+        case "Research":
+          renderResearchLibrary();
           break;
 
         case "Connections":
@@ -6249,6 +6664,8 @@ toolbar.style.display = "none";
 
     window.DesertBibleNavigator = {
       openScripture,
+      openResearchRecord,
+      openCategory,
       savePassage,
       getPassageMarks,
       investigate,

@@ -372,7 +372,7 @@
     });
 
     addNavigation("Research Library", "categories", () => {
-      openView("categories");
+      openNavigator("Research", "categories");
     });
 
     addNavigation("My Studies", "studies", () => {
@@ -484,12 +484,17 @@
       const heading = categories.querySelector("h2");
       const description = categories.querySelector("p");
 
-      if (heading) heading.textContent = "Research Library";
+      if (heading) heading.textContent = "Specialized research workspaces";
 
       if (description) {
         description.textContent =
           "Explore specialized research workspaces covering Scripture, languages, history, archaeology, geography, manuscripts and interpretation.";
       }
+      const back = create("button", "← Back to Research Library", categories.firstElementChild);
+      back.type = "button";
+      back.addEventListener("click", () => openNavigator("Research", "categories"));
+      const categoryGrid = document.getElementById("categoryGrid");
+      if (categoryGrid) categoryGrid.before(back);
     }
 
     const sources = document.getElementById("sources");
@@ -648,6 +653,8 @@
 
         if (activeTab === "Settings") {
           updateNavigation("settings");
+        } else if (activeTab === "Research") {
+          updateNavigation("categories");
         } else if (
           ["Notebook", "Library", "Learning", "History"]
             .includes(activeTab)

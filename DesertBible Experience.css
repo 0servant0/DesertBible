@@ -189,3 +189,74 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
   #dbStudyResearch.db-drawer-open { max-height: min(82dvh, 720px); }
   #dbStudyWorkspace #dbStudyReader #bibleVerses .verse { padding:6px 4px; }
 }
+
+/* Phase 4: source-first discovery library */
+#dbNavigator.db-research-mode { max-width:1320px; width:100%; border:0; padding:0; background:transparent; }
+#dbNavigator .db-research-library { display:grid; gap:30px; min-width:0; }
+#dbNavigator .db-research-library h1,
+#dbNavigator .db-research-library h2,
+#dbNavigator .db-research-library h3 { color:var(--dbn-text); }
+#dbNavigator .db-research-library h1 { font-family:Georgia,serif; font-size:clamp(36px,5vw,60px); line-height:1.1; margin:0 0 12px; letter-spacing:-.035em; }
+#dbNavigator .db-research-library h2 { font-family:Georgia,serif; font-size:clamp(25px,3vw,33px); letter-spacing:-.025em; margin:0 0 14px; }
+#dbNavigator .db-research-library p { color:var(--dbn-muted); margin:0 0 12px; }
+#dbNavigator .db-research-hero { border:1px solid var(--dbn-line); border-radius:24px; padding:clamp(24px,5vw,56px);
+  background:radial-gradient(ellipse at 95% 5%,#bda36e1b,transparent 65%),var(--dbn-panel); }
+#dbNavigator .db-research-hero > p { font-size:17px; max-width:750px; }
+#dbNavigator .db-research-stats { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 10px; }
+#dbNavigator .db-research-stats span { padding:7px 12px; border:1px solid var(--dbn-line); border-radius:8px; color:var(--dbn-gold); font-size:13px; font-weight:600; }
+#dbNavigator .db-research-hero .db-research-disclaimer { font-size:13px; margin:0; }
+#dbNavigator .db-research-trails { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+#dbNavigator .db-research-trails article { display:flex; flex-direction:column; border:1px solid var(--dbn-line); border-radius:16px; padding:18px; min-width:0; background:var(--dbn-panel); border-top:2px solid var(--dbn-gold); }
+#dbNavigator .db-research-trails article small,
+#dbNavigator .db-research-kicker { color:var(--dbn-gold); font-weight:650; font-size:12px; }
+#dbNavigator .db-research-trails h3 { font:600 23px/1.25 Georgia,serif; margin:10px 0; }
+#dbNavigator .db-research-trails p { font-size:14px; flex:1; }
+#dbNavigator .db-research-trails button { margin-top:10px; }
+#dbNavigator .db-research-library button { min-height:44px; font-size:14px; white-space:normal; text-align:left; overflow-wrap:anywhere; }
+#dbNavigator .db-research-library button:hover { border-color:var(--dbn-gold); }
+#dbNavigator .db-research-catalog { padding:clamp(16px,3vw,26px); border:1px solid var(--dbn-line); border-radius:20px; scroll-margin-top:25px; background:var(--dbn-panel); }
+#dbNavigator .db-research-filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) auto; align-items:end; gap:10px; margin:0 0 18px; }
+#dbNavigator .db-research-library label { display:grid; gap:4px; color:var(--dbn-muted); font-size:13px; min-width:0; }
+#dbNavigator .db-research-library input,
+#dbNavigator .db-research-library select,
+#dbNavigator .db-research-library textarea { width:100%; min-width:0; min-height:44px; font-size:16px; color:var(--dbn-text); background:var(--dbn-bg); border:1px solid var(--dbn-line); border-radius:10px; padding:10px 12px; }
+#dbNavigator .db-research-results-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:10px 0 18px; }
+#dbNavigator .db-research-record { display:flex; flex-direction:column; gap:8px; padding:18px; border:1px solid var(--dbn-line); border-radius:14px; background:var(--dbn-bg); min-width:0; overflow-wrap:anywhere; }
+#dbNavigator .db-research-record h3 { font:600 22px/1.25 Georgia,serif; margin:0; }
+#dbNavigator .db-research-record > p { font-size:14px; line-height:1.65; flex:1; margin:0; }
+#dbNavigator .db-research-meta { display:flex; gap:6px; flex-wrap:wrap; color:var(--dbn-muted); font-size:12px; line-height:1.45; }
+#dbNavigator .db-research-meta span { padding:4px 8px; border:1px solid var(--dbn-line); border-radius:6px; }
+#dbNavigator .db-research-record button { margin-top:6px; }
+#dbNavigator .db-research-trail-active { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; margin:12px 0; border-left:3px solid var(--dbn-gold); background:var(--dbn-bg); border-radius:8px; }
+#dbNavigator .db-research-trail-active strong { flex:1 1 180px; color:var(--dbn-text); }
+#dbNavigator .db-research-article { max-width:1000px; width:100%; margin:auto; padding:clamp(19px,4vw,48px); background:var(--dbn-panel); border:1px solid var(--dbn-line); border-radius:22px; overflow-wrap:anywhere; }
+#dbNavigator .db-research-back { justify-self:start; }
+#dbNavigator .db-research-article h1 { margin-top:12px; }
+#dbNavigator .db-research-article h1:focus { outline:none; }
+#dbNavigator .db-research-body { margin-top:32px; color:var(--dbn-text); }
+#dbNavigator .db-research-body h2 { margin-top:32px; padding-top:18px; border-top:1px solid var(--dbn-line); font-size:25px; }
+#dbNavigator .db-research-body p { font-size:16px; line-height:1.8; white-space:pre-line; }
+#dbNavigator .db-research-body .db-record-description { color:var(--dbn-text); font-size:17px; }
+#dbNavigator .db-research-actions { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:14px 0; }
+#dbNavigator .db-research-actions label { flex:1 1 130px; max-width:260px; }
+#dbNavigator .db-research-body details { border:1px solid var(--dbn-line); border-radius:12px; padding:12px; }
+#dbNavigator .db-research-body summary { min-height:44px; display:list-item; cursor:pointer; color:var(--dbn-gold); }
+#dbNavigator .db-research-source { display:grid; gap:3px; padding:13px 0; border-bottom:1px solid var(--dbn-line); }
+#dbNavigator .db-research-source a { font-weight:600; color:var(--dbn-gold); }
+#dbNavigator .db-research-source small { color:var(--dbn-muted); }
+#dbNavigator .db-research-related { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:20px; }
+#dbNavigator .db-research-library button[hidden] { display:none !important; }
+@media(max-width:1000px) {
+  #dbNavigator .db-research-trails, #dbNavigator .db-research-results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #dbNavigator .db-research-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:540px) {
+  #dbNavigator .db-research-library { gap:20px; }
+  #dbNavigator .db-research-trails, #dbNavigator .db-research-results-grid,
+  #dbNavigator .db-research-related, #dbNavigator .db-research-filters { grid-template-columns:minmax(0,1fr); }
+  #dbNavigator .db-research-trails article, #dbNavigator .db-research-record { padding:16px; }
+  #dbNavigator .db-research-library h1 { font-size:36px; }
+  #dbNavigator .db-research-article { border-radius:16px; }
+}
+
+#dbNavigator .db-research-hero > button { margin-top:16px; color:var(--dbn-gold); border-color:var(--dbn-gold); }
