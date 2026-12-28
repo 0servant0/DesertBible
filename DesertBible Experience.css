@@ -260,3 +260,74 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
 }
 
 #dbNavigator .db-research-hero > button { margin-top:16px; color:var(--dbn-gold); border-color:var(--dbn-gold); }
+
+/* Phase 5: personal study desk and recall practice */
+#dbNavigator.db-studies-mode { max-width:1320px; padding:0; border:0; width:100%; background:transparent; }
+#dbNavigator #dbMyStudies { display:grid; gap:20px; min-width:0; }
+#dbNavigator #dbMyStudies h1,
+#dbNavigator #dbMyStudies h2,
+#dbNavigator #dbMyStudies h3 { color:var(--dbn-text); overflow-wrap:anywhere; }
+#dbNavigator #dbMyStudies h1 { font:600 clamp(36px,5vw,58px)/1.1 Georgia,serif; margin:0 0 12px; letter-spacing:-.035em; }
+#dbNavigator #dbMyStudies h2 { font:600 25px/1.25 Georgia,serif; margin:0 0 10px; }
+#dbNavigator #dbMyStudies h3 { font:600 20px/1.3 Georgia,serif; margin:8px 0; }
+#dbNavigator #dbMyStudies p { color:var(--dbn-muted); margin:8px 0; overflow-wrap:anywhere; white-space:pre-wrap; }
+#dbNavigator #dbMyStudies .ms-hero { display:block; padding:clamp(22px,4vw,44px); border:1px solid var(--dbn-line); border-radius:22px; background:radial-gradient(ellipse at 95% 5%,#bda36e24,transparent 65%),var(--dbn-panel); }
+#dbNavigator #dbMyStudies .ms-hero > p { font-size:17px; }
+#dbNavigator #dbMyStudies .ms-card { background:var(--dbn-panel); border:1px solid var(--dbn-line); border-radius:16px; padding:clamp(15px,2.5vw,24px); min-width:0; overflow-wrap:anywhere; }
+#dbNavigator #dbMyStudies .ms-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:20px; }
+#dbNavigator #dbMyStudies .ms-stats button { display:flex; flex-direction:column; gap:4px; align-items:flex-start; background:var(--dbn-bg); padding:14px; min-width:0; }
+#dbNavigator #dbMyStudies .ms-stats strong { color:var(--dbn-gold); font-size:29px; line-height:1.1; }
+#dbNavigator #dbMyStudies .ms-stats span { color:var(--dbn-muted); font-size:13px; }
+#dbNavigator #dbMyStudies .ms-resume { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; }
+#dbNavigator #dbMyStudies .ms-resume:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+#dbNavigator #dbMyStudies .ms-layout { display:grid; grid-template-columns:minmax(190px, .86fr) minmax(0, 2.5fr); gap:16px; align-items:start; }
+#dbNavigator #dbMyStudies .ms-collections { display:grid; gap:12px; }
+#dbNavigator #dbMyStudies .ms-collection-list { display:grid; gap:6px; }
+#dbNavigator #dbMyStudies .ms-collection-list button { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; overflow-wrap:anywhere; }
+#dbNavigator #dbMyStudies .ms-collection-list small { color:var(--dbn-muted); flex:none; }
+#dbNavigator #dbMyStudies .ms-collection-list button[aria-pressed="true"],
+#dbNavigator #dbMyStudies .ms-filter-tabs button[aria-pressed="true"] { background:#bda36e22; border-color:var(--dbn-gold); color:var(--dbn-gold); font-weight:700; }
+#dbNavigator #dbMyStudies .ms-actions,
+#dbNavigator #dbMyStudies .ms-filter-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+#dbNavigator #dbMyStudies .ms-toolbar { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:10px; margin:12px 0; }
+#dbNavigator #dbMyStudies label { display:grid; gap:5px; color:var(--dbn-muted); font-size:13px; min-width:0; margin:6px 0; }
+#dbNavigator #dbMyStudies input:not([type="checkbox"]), #dbNavigator #dbMyStudies select,
+#dbNavigator #dbMyStudies textarea { width:100%; min-width:0; min-height:44px; padding:10px 12px; color:var(--dbn-text); background:var(--dbn-bg); border:1px solid var(--dbn-line); border-radius:9px; font-size:16px; }
+#dbNavigator #dbMyStudies textarea { resize:vertical; line-height:1.7; }
+#dbNavigator #dbMyStudies button { min-height:44px; font-size:14px; white-space:normal; overflow-wrap:anywhere; }
+#dbNavigator #dbMyStudies button:focus-visible,
+#dbNavigator #dbMyStudies summary:focus-visible { outline:2px solid var(--dbn-gold); outline-offset:3px; }
+#dbNavigator #dbMyStudies .ms-results { display:grid; gap:10px; margin:12px 0; }
+#dbNavigator #dbMyStudies .ms-entry { background:var(--dbn-bg); border:1px solid var(--dbn-line); border-radius:14px; padding:17px; min-width:0; margin:8px 0; }
+#dbNavigator #dbMyStudies .ms-entry-meta { display:flex; gap:7px; flex-wrap:wrap; color:var(--dbn-muted); font-size:12px; }
+#dbNavigator #dbMyStudies .ms-entry-meta span { border:1px solid var(--dbn-line); border-radius:6px; padding:3px 7px; }
+#dbNavigator #dbMyStudies .ms-entry-meta span:first-child { color:var(--dbn-gold); }
+#dbNavigator #dbMyStudies .ms-entry > small { color:var(--dbn-gold); }
+#dbNavigator #dbMyStudies details { margin:10px 0; border-top:1px solid var(--dbn-line); padding:8px 0; }
+#dbNavigator #dbMyStudies summary { cursor:pointer; color:var(--dbn-gold); min-height:36px; padding:6px 0; }
+#dbNavigator #dbMyStudies .ms-highlight { border-left:4px solid #e9c85d; padding-left:12px; }
+#dbNavigator #dbMyStudies .ms-highlight[data-color="Blue"] { border-color:#8bb8ed; }
+#dbNavigator #dbMyStudies .ms-highlight[data-color="Green"] { border-color:#8ed0a0; }
+#dbNavigator #dbMyStudies .ms-highlight[data-color="Pink"] { border-color:#e8a3c4; }
+#dbNavigator #dbMyStudies .ms-editor { max-width:860px; width:100%; margin:auto; }
+#dbNavigator #dbMyStudies .ms-editor textarea { min-height:240px; font-family:Georgia,serif; font-size:18px; line-height:1.8; }
+#dbNavigator #dbMyStudies .ms-editor blockquote,
+#dbNavigator #dbMyStudies .ms-question { border-left:3px solid var(--dbn-gold); padding:10px 14px; margin:12px 0; color:var(--dbn-text); }
+#dbNavigator #dbMyStudies .ms-origin { color:var(--dbn-gold); }
+#dbNavigator #dbMyStudies .ms-question-state { display:flex; align-items:center; gap:12px; }
+#dbNavigator #dbMyStudies .ms-question-state input { width:22px;height:22px; }
+#dbNavigator #dbMyStudies .ms-review-question { font:600 26px/1.4 Georgia,serif; }
+#dbNavigator #dbMyStudies .ms-review-answer { padding:15px; background:var(--dbn-bg); border-left:3px solid var(--dbn-gold); border-radius:8px; color:var(--dbn-text); }
+#dbNavigator #dbMyStudies .ms-empty { padding:20px; text-align:center; color:var(--dbn-muted); }
+#dbNavigator #dbMyStudies [hidden] { display:none !important; }
+@media(max-width:760px) {
+  #dbNavigator #dbMyStudies .ms-layout, #dbNavigator #dbMyStudies .ms-resume { grid-template-columns:minmax(0,1fr); }
+  #dbNavigator #dbMyStudies .ms-collection-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #dbNavigator #dbMyStudies .ms-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:420px) {
+  #dbNavigator #dbMyStudies .ms-toolbar { grid-template-columns:minmax(0,1fr); }
+  #dbNavigator #dbMyStudies .ms-collection-list { grid-template-columns:minmax(0,1fr); }
+  #dbNavigator #dbMyStudies .ms-entry { padding:13px; }
+  #dbNavigator #dbMyStudies .ms-actions button { flex:1 1 auto; }
+}

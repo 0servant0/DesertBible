@@ -17,6 +17,9 @@
       flashcards: [],
       history: [],
       folders: ["General"],
+      collectionDetails: [],
+      activeFolder: "General",
+      lastResearch: null,
       theme: "dark",
       fontSize: 18,
       speed: 1
@@ -29,14 +32,24 @@
         localStorage.getItem(storageKey)
       );
 
-      if (saved) store = { ...store, ...saved };
+      if (saved && typeof saved === "object") store = { ...store, ...saved };
     } catch {}
 
+    // Preserve legacy storage while filling fields introduced by later versions.
+    for (const key of ["notes","bookmarks","highlights","flashcards","history","collectionDetails"]) {
+      if (!Array.isArray(store[key])) store[key] = [];
+    }
+    if (!Array.isArray(store.folders)) store.folders = ["General"];
+    store.folders = [...new Set(["General", ...store.folders.filter(name => typeof name === "string" && name.trim())])];
+    for (const key of ["notes", "bookmarks", "highlights", "flashcards"]) {
+      store[key] = store[key].filter(item => item && typeof item === "object").map(item =>
+        store.folders.includes(item.folder) ? item : { ...item, folder: "General" });
+    }
     let records = [];
     let results = [];
     let lastQuery = "";
     let lastReference = null;
-    let activeFolder = "General";
+    let activeFolder = store.folders?.includes(store.activeFolder) ? store.activeFolder : "General";
     let currentTab = "Discover";
     let visibleCount = 20;
     let indexing = null;
@@ -332,6 +345,7 @@
 
     function persist() {
       try {
+        store.activeFolder = activeFolder;
         localStorage.setItem(
           storageKey,
           JSON.stringify(store)
@@ -514,7 +528,7 @@
       return null;
     }
 
-async function openScripture(reference) {
+async function openScripture(reference, options = {}) {
 
   if (typeof reference === "string") {
     reference = findReference(reference);
@@ -607,7 +621,7 @@ async function openScripture(reference) {
           block: "center"
         });
 
-        target.click();
+        if (options.openResearch !== false) target.click();
 
       } else {
 
@@ -901,21 +915,14 @@ async function openScripture(reference) {
     }
 
     function saveBookmark(item) {
-      if (
-        !store.bookmarks.some(saved =>
-          saved.id === item.id &&
-          saved.folder === activeFolder
-        )
-      ) {
-        store.bookmarks.push({
-          ...item,
-          folder: activeFolder
-        });
-
-        persist();
+      if (store.bookmarks.some(saved => saved.id === item.id && saved.folder === activeFolder)) {
+        say("Already saved in " + activeFolder + ".");
+        return;
       }
-
-      say(`Saved to ${activeFolder}.`);
+      const previous = store.bookmarks;
+      store.bookmarks = [{ ...item, folder: activeFolder, date: new Date().toISOString() }, ...previous];
+      if (!persist()) { store.bookmarks = previous; return; }
+      say("Saved to " + activeFolder + ".");
     }
 
     // Passage discoveries share the existing notebook storage and collections.
@@ -956,52 +963,48 @@ async function openScripture(reference) {
         .map(item => passageKey(item.reference));
     }
 
-    function createNote(title = "", text = "") {
-      store.notes.unshift({
-        id: crypto.randomUUID(),
-        title,
-        text,
-        folder: activeFolder,
-        date: new Date().toISOString()
-      });
-
-      persist();
+    function createNote(title = "", text = "", source = {}) {
+      if (studyUI.editor?.dirty && !confirm("Discard the unsaved note draft and start another?")) return;
+      const previous = store.notes;
+      const note = { id: crypto.randomUUID(), ...studySource(source), title, text,
+        folder: activeFolder, date: new Date().toISOString(), noteType: source.noteType || "Observation" };
+      // An empty note is a draft until explicitly saved.
+      if (!title.trim() && !text.trim()) {
+        studyUI.editor = { item: null, draft: note };
+      } else {
+        store.notes = [note, ...previous];
+        if (!persist()) { store.notes = previous; say("Unable to save the note."); return; }
+        studyUI.editor = { item: note, draft: { ...note } };
+      }
+      studyUI.folder = activeFolder;
+      studyUI.type = "notes";
+      studyUI.query = "";
       open("Notebook");
     }
 
     function saveHighlight(item, text, color) {
-      if (!text.trim()) {
-        say("Select or enter an excerpt to highlight.");
-        return;
-      }
-
-      store.highlights.unshift({
-        id: crypto.randomUUID(),
-        title: item.title,
-        category: item.category,
-        recordId: item.recordId || item.id,
-        text,
-        color,
-        folder: activeFolder
-      });
-
-      persist();
+      if (!text.trim()) { say("Select or enter an excerpt to highlight."); return; }
+      const previous = store.highlights;
+      store.highlights = [{
+        id: crypto.randomUUID(), ...studySource(item), title: item.title,
+        category: item.category, recordId: item.recordId || item.id, text, color,
+        folder: activeFolder, date: new Date().toISOString()
+      }, ...previous];
+      if (!persist()) { store.highlights = previous; return; }
+      document.dispatchEvent(new Event("db-passage-discoveries-changed"));
       say("Highlight saved.");
     }
 
-    function createFlashcard(question, answer) {
-      if (!question.trim() || !answer.trim()) return;
-
-      store.flashcards.push({
-        id: crypto.randomUUID(),
-        question,
-        answer,
-        reviewed: 0,
-        correct: 0
-      });
-
-      persist();
+    function createFlashcard(question, answer, source = {}, folder = activeFolder) {
+      if (!question.trim() || !answer.trim()) { say("Enter both a question and an answer."); return false; }
+      const previous = store.flashcards;
+      store.flashcards = [{
+        id: crypto.randomUUID(), ...studySource(source), question: question.trim(), answer: answer.trim(),
+        folder, date: new Date().toISOString(), reviewed: 0, correct: 0
+      }, ...previous];
+      if (!persist()) { store.flashcards = previous; return false; }
       say("Flashcard saved.");
+      return true;
     }
 
 function renderSourceClassification(source, parent) {
@@ -1425,7 +1428,7 @@ function renderSourceClassification(source, parent) {
       });
 
       button(actions, "Add note", () => {
-        createNote(item.title, item.text);
+        createNote(item.title, item.text, { ...item, recordId: item.id, noteType: "Source excerpt" });
       });
 
       button(actions, "Read aloud", () => {
@@ -1465,8 +1468,7 @@ function renderSourceClassification(source, parent) {
         answer.setAttribute("aria-label", "Flashcard answer");
 
         button(editor, "Save flashcard", () => {
-          createFlashcard(question.value, answer.value);
-          editor.remove();
+          if (createFlashcard(question.value, answer.value, { ...item, recordId: item.id })) editor.remove();
         });
       });
     }
@@ -1778,7 +1780,8 @@ function renderEvidenceCard(source, parent, key) {
         ...(record.citations || []).map(c =>
           `${c.title}: ${c.url}`
         )
-      ].filter(Boolean).join("\n\n")
+      ].filter(Boolean).join("\n\n"),
+      { ...record, recordId: record.id, noteType: "Source excerpt" }
     );
   });
 
@@ -4375,7 +4378,8 @@ artwork.innerHTML = `
           (source.citations || []).map(c =>
             `${c.title}: ${c.url}`
           ).join("\n")
-        ).join("\n\n")
+        ).join("\n\n"),
+        { noteType: "AI answer (unverified)" }
       );
     });
 
@@ -4951,11 +4955,12 @@ const searchTask = search(contextualSearch).catch(error => {
       if (type === "note" && !note.trim()) return "Write a note first.";
       const entry = {
         id: type === "bookmark" ? item.id : crypto.randomUUID(),
-        recordId: item.id, title: item.title, category: item.category,
+        ...studySource({ ...item, recordId: item.id }), title: item.title, category: item.category,
         text: type === "note" ? note.trim() : item.text || item.description,
         folder: activeFolder, date: new Date().toISOString()
       };
       if (type === "highlight") entry.color = "Yellow";
+      if (type === "note") entry.noteType = "Observation";
       store[list] = [entry, ...old];
       if (!persist()) {
         store[list] = old;
@@ -4965,6 +4970,11 @@ const searchTask = search(contextualSearch).catch(error => {
     }
 
     function renderResearchRecord(item, parent, items) {
+      if (store.lastResearch?.id !== item.id) {
+        const previous = store.lastResearch;
+        store.lastResearch = { id: item.id, title: item.title, category: item.category };
+        if (!persist()) store.lastResearch = previous;
+      }
       const back = button(parent, "← Back to research", () => {
         researchState.selected = "";
         const offset = researchState.returnScroll;
@@ -5285,1022 +5295,468 @@ const searchTask = search(contextualSearch).catch(error => {
       }
     }
 
-   function renderNotebook() {
 
-  const workspace = make("div", null, content);
-  workspace.id = "dbMyStudies";
+    // Personal study workspace. Existing v2 data remains in the same storage key.
+    const studyUI = { folder: "", type: "all", query: "", sort: "recent", editor: null, limit: 24 };
+    const noteTypes = ["Observation", "Question", "Interpretation", "Reflection", "Source excerpt", "AI answer (unverified)"];
+    const studyLists = ["notes", "bookmarks", "highlights", "flashcards"];
 
-  const css = make("style", null, workspace);
-
-  css.textContent = `
-    #dbMyStudies {
-      display: grid;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    #dbMyStudies .ms-hero {
-      background: linear-gradient(
-        135deg,
-        var(--dbn-panel),
-        var(--dbn-bg)
-      );
-      padding: clamp(20px, 4vw, 36px);
-      border: 1px solid var(--dbn-line);
-      border-radius: 22px;
-    }
-
-    #dbMyStudies .ms-label {
-      color: var(--dbn-gold);
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    #dbMyStudies .ms-title {
-      font-family: Georgia, serif;
-      font-size: clamp(30px, 5vw, 46px);
-      margin: 8px 0;
-      line-height: 1.2;
-    }
-
-    #dbMyStudies .ms-muted {
-      color: var(--dbn-muted);
-      font-size: 14px;
-    }
-
-    #dbMyStudies .ms-grid {
-      display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-      gap: 12px;
-    }
-
-    #dbMyStudies .ms-card {
-      background: var(--dbn-panel);
-      border: 1px solid var(--dbn-line);
-      border-radius: 16px;
-      padding: 18px;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    #dbMyStudies .ms-number {
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--dbn-gold);
-    }
-
-    #dbMyStudies .ms-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    #dbMyStudies .ms-actions button {
-      min-height: 44px;
-    }
-
-    #dbMyStudies .ms-notes {
-      display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-      gap: 14px;
-    }
-
-    #dbMyStudies textarea {
-      width: 100%;
-      min-height: 150px;
-      resize: vertical;
-      line-height: 1.8;
-      font-size: 16px;
-    }
-
-    #dbMyStudies input,
-    #dbMyStudies select {
-      width: 100%;
-      min-height: 44px;
-      font-size: 16px;
-    }
-
-    #dbMyStudies button:focus-visible {
-      outline: 2px solid var(--dbn-gold);
-      outline-offset: 3px;
-    }
-
-    #dbMyStudies .ms-progress {
-      height: 7px;
-      background: var(--dbn-line);
-      border-radius: 20px;
-      overflow: hidden;
-      margin: 12px 0;
-    }
-
-    #dbMyStudies .ms-progress-fill {
-      height: 100%;
-      background: var(--dbn-gold);
-      border-radius: 20px;
-      transition: width .3s ease;
-    }
-
-    @media (max-width: 600px) {
-      #dbMyStudies .ms-actions button {
-        flex: 1 1 auto;
+    function studySource(source = {}) {
+      const result = {};
+      for (const key of ["recordId", "category", "verseText", "origin"]) {
+        if (typeof source[key] === "string") result[key] = source[key];
       }
-
-      #dbMyStudies .ms-card {
-        padding: 15px;
-      }
+      if (source.reference && typeof source.reference === "object") result.reference = { ...source.reference };
+      if (Array.isArray(source.citations)) result.citations = source.citations.map(c => ({ title: c.title, url: c.url }));
+      if (source.noteType === "AI answer (unverified)") result.origin = "AI answer — not independently verified";
+      else if (source.noteType === "Source excerpt") result.origin = "Research excerpt — not independently reviewed";
+      return result;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      #dbMyStudies * {
-        transition: none !important;
-      }
+    function commitStudyPatch(patch, nextFolder = activeFolder) {
+      const previous = store;
+      const oldFolder = activeFolder;
+      store = { ...store, ...patch };
+      activeFolder = nextFolder;
+      if (!persist()) { store = previous; activeFolder = oldFolder; return false; }
+      document.dispatchEvent(new Event("db-passage-discoveries-changed"));
+      return true;
     }
-  `;
 
-  function addCard(parent) {
-    const panel = make("div", null, parent);
-    panel.className = "ms-card";
-    return panel;
-  }
+    function getStudyEntries() {
+      return ["notes", "bookmarks", "highlights"].flatMap(kind =>
+        store[kind].map(item => ({ kind, item })));
+    }
 
-  function actions(parent) {
-    const area = make("div", null, parent);
-    area.className = "ms-actions";
-    return area;
-  }
+    function studyMatches(entries, state) {
+      const words = normalize(state.query).split(/\s+/).filter(Boolean);
+      const date = item => Date.parse(item.updated || item.date || "") || 0;
+      return entries.filter(({ kind, item }) => {
+        if (state.folder && item.folder !== state.folder) return false;
+        if (state.type === "questions" && !(kind === "notes" && item.noteType === "Question" && !item.resolved)) return false;
+        if (!["all", "questions"].includes(state.type) && kind !== state.type) return false;
+        const ref = item.reference || {};
+        const haystack = normalize([item.title, item.text, item.folder, item.category, item.noteType,
+          ref.book, ref.chapter, ref.verse, ref.translation].join(" "));
+        return words.every(word => haystack.includes(word));
+      }).sort((a,b) => Number(Boolean(b.item.pinned)) - Number(Boolean(a.item.pinned)) ||
+        (state.sort === "title" ? String(a.item.title || "").localeCompare(String(b.item.title || "")) :
+          state.sort === "oldest" ? date(a.item) - date(b.item) : date(b.item) - date(a.item)));
+    }
 
-  function primary(parent, label, action) {
-    const control = button(parent, label, action);
-    control.className = "dbn-primary";
-    return control;
-  }
+    function dueStudyCards(now = Date.now()) {
+      return store.flashcards.filter(item => !Number.isFinite(Date.parse(item.nextReview)) || Date.parse(item.nextReview) <= now);
+    }
 
-  function muted(parent, text) {
-    const node = make("p", text, parent);
-    node.className = "ms-muted";
-    return node;
-  }
+    function rateStudyCard(item, remembered, now = Date.now()) {
+      const interval = remembered ? Math.min(30, Math.max(1, (Number(item.interval) || 0) * 2)) : 0;
+      const next = { ...item, reviewed: (Number(item.reviewed) || 0) + 1,
+        correct: (Number(item.correct) || 0) + Number(remembered), interval,
+        nextReview: new Date(now + (remembered ? interval * 86400000 : 600000)).toISOString() };
+      return commitStudyPatch({ flashcards: store.flashcards.map(card => card === item ? next : card) });
+    }
 
-  const today = new Date();
+    function updateCollection(oldName, newName, question = "") {
+      const name = String(newName || "").trim();
+      if (!name || name.length > 80 || normalize(name) === "all collections") return "Choose a collection name of 1–80 characters.";
+      if (oldName === "General" && name !== "General") return "General cannot be renamed.";
+      if (store.folders.some(folder => folder !== oldName && normalize(folder) === normalize(name))) return "A collection with that name already exists.";
+      if (oldName && !store.folders.includes(oldName)) return "This collection no longer exists.";
+      const details = (store.collectionDetails || []).filter(item => item.name !== oldName && item.name !== name);
+      details.push({ name, question: String(question || "").trim().slice(0, 1000) });
+      const patch = { folders: oldName ? store.folders.map(folder => folder === oldName ? name : folder) : [...store.folders, name],
+        collectionDetails: details };
+      if (oldName && oldName !== name) studyLists.forEach(list => {
+        patch[list] = store[list].map(item => item.folder === oldName ? { ...item, folder: name } : item);
+      });
+      if (!commitStudyPatch(patch, name)) return "Could not save this collection.";
+      return "";
+    }
 
-  const dueCards = store.flashcards.filter(item =>
-    !item.nextReview ||
-    !Number.isFinite(Date.parse(item.nextReview)) ||
-    Date.parse(item.nextReview) <= Date.now()
-  );
+    function removeCollection(name) {
+      if (name === "General" || !store.folders.includes(name)) return false;
+      const patch = { folders: store.folders.filter(folder => folder !== name),
+        collectionDetails: (store.collectionDetails || []).filter(item => item.name !== name) };
+      // Preserve every discovery, even if General already contains a copy.
+      studyLists.forEach(list => { patch[list] = store[list].map(item => item.folder === name ? { ...item, folder: "General" } : item); });
+      return commitStudyPatch(patch, activeFolder === name ? "General" : activeFolder);
+    }
 
-  const hero = make("div", null, workspace);
-  hero.className = "ms-hero";
+    function studyReadingPosition() {
+      try {
+        const value = JSON.parse(localStorage.getItem("DesertBible.Study.v1") || "{}").lastPassage;
+        if (value && typeof value.book === "string" && Number.isInteger(value.chapter) && value.chapter > 0) return value;
+      } catch (_) {}
+      return null;
+    }
 
-  const label = make(
-    "div",
-    "YOUR PERSONAL RESEARCH SPACE",
-    hero
-  );
+    function referenceLabel(ref) {
+      return ref.book + " " + ref.chapter + (ref.verse ? ":" + ref.verse : "") + (ref.translation ? " · " + ref.translation : "");
+    }
 
-  label.className = "ms-label";
+    function exportStudyText(folder = "") {
+      const lines = ["DesertBible — Study notebook", folder || "All collections", "Personal notes and saved material; research claims are not automatically verified.", ""];
+      getStudyEntries().filter(({item}) => !folder || item.folder === folder).forEach(({kind,item}) => {
+        lines.push((kind === "notes" ? item.noteType || "Note" : kind === "bookmarks" ? "Bookmark" : "Highlight") + ": " + (item.title || "Untitled"),
+          "Collection: " + (item.folder || "General"));
+        if (item.origin) lines.push(item.origin);
+        if (item.reference) lines.push("Scripture: " + referenceLabel(item.reference));
+        if (item.verseText) lines.push("Saved verse: " + item.verseText);
+        lines.push(item.text || item.description || "");
+        const record = item.recordId ? window.DesertBibleDatabase?.get(item.recordId) : window.DesertBibleDatabase?.get(item.id);
+        if (item.recordId || record) lines.push("Research record ID: " + (item.recordId || record.id));
+        const citations = item.citations?.length ? item.citations : record?.citations || [];
+        citations.forEach(source => lines.push("Listed source: " + source.title + " — " + source.url));
+        lines.push("", "----------------", "");
+      });
+      return lines.join("\n");
+    }
 
-  const title = make("h2", "My Studies", hero);
-  title.className = "ms-title";
+    function renderStudyReview(parent) {
+      const review = make("section", null, parent);
+      review.className = "ms-card ms-review";
+      const status = make("p", "", review);
+      status.setAttribute("role", "status");
+      const area = make("div", null, review);
+      let session = 0;
+      function draw() {
+        area.replaceChildren();
+        const due = dueStudyCards();
+        make("h2", "Recall practice", area);
+        if (!due.length) {
+          make("p", session ? session + " reviewed. You're caught up for now." :
+            "No flashcards are due. Create one from your notes or saved discoveries.", area);
+          if (currentTab !== "Learning") button(area, "Manage flashcards", () => open("Learning"));
+          return;
+        }
+        make("p", due.length + " due · " + session + " reviewed this session", area);
+        const item = due[0];
+        const question = make("h3", item.question, area);
+        question.className = "ms-review-question";
+        const answer = make("p", item.answer, area);
+        answer.hidden = true;
+        answer.className = "ms-review-answer";
+        const controls = make("div", null, area);
+        controls.className = "ms-actions";
+        const recall = button(controls, "Reveal answer", () => {
+          answer.hidden = false;
+          recall.hidden = true;
+          again.hidden = remembered.hidden = false;
+          again.focus();
+        });
+        function rate(value) {
+          if (!rateStudyCard(item, value)) { status.textContent = "Could not save review. Try again."; return; }
+          session++;
+          status.textContent = value ? "Scheduled for a later review." : "Scheduled again in ten minutes.";
+          draw();
+        }
+        const again = button(controls, "Review again", () => rate(false));
+        const remembered = button(controls, "I remembered", () => rate(true));
+        again.hidden = remembered.hidden = true;
+        if (item.reference || item.recordId) button(area, "Inspect original source", () => reopenSavedDiscovery(item));
+      }
+      draw();
+    }
 
-  muted(
-    hero,
-    today.toLocaleDateString(undefined, {
-      weekday: "long",
-      month: "long",
-      day: "numeric"
-    })
-  );
+    function renderFlashcardEditor(parent, source = {}, folder = activeFolder, onSaved = () => {}) {
+      const box = make("div", null, parent);
+      box.className = "ms-card ms-flashcard-editor";
+      make("h3", "Create a recall card", box);
+      const q = input(box, "Question");
+      const label = make("label", "Answer", box);
+      const a = make("textarea", null, label);
+      a.setAttribute("aria-label", "Recall answer");
+      a.rows = 4;
+      a.value = source.text || source.verseText || "";
+      const status = make("p", "", box);
+      status.setAttribute("role", "status");
+      button(box, "Save flashcard", () => {
+        if (!q.value.trim() || !a.value.trim()) { status.textContent = "Enter a question and an answer."; return; }
+        if (createFlashcard(q.value, a.value, source, folder)) { box.remove(); onSaved(); }
+        else status.textContent = "Could not save the flashcard.";
+      });
+      button(box, "Cancel", () => box.remove());
+      q.focus();
+      return box;
+    }
 
-  make(
-    "p",
-    "Explore deeply. Ask better questions. Keep what you discover.",
-    hero
-  );
+    function renderStudyEditor(workspace) {
+      const state = studyUI.editor;
+      const draft = state.draft;
+      if (!noteTypes.includes(draft.noteType)) draft.noteType = "Observation";
+      const panel = make("article", null, workspace); panel.className = "ms-card ms-editor";
+      make("h2", state.item ? "Edit study note" : "New study note", panel);
+      if (draft.origin) make("p", draft.origin, panel).className = "ms-origin";
+      if (draft.reference) make("p", referenceLabel(draft.reference), panel).className = "ms-origin";
+      if (draft.verseText) make("blockquote", draft.verseText, panel);
+      if (draft.reference || draft.recordId) button(panel, "Open original source", () => reopenSavedDiscovery(draft));
+      const titleLabel = make("label", "Title", panel);
+      const title = make("input", null, titleLabel);
+      title.value = draft.title || "";
+      const controls = make("div", null, panel); controls.className = "ms-toolbar";
+      const typeLabel = make("label", "Note type", controls);
+      select(typeLabel, noteTypes, draft.noteType || "Observation", value => { draft.noteType = value; questionState.hidden = value !== "Question"; dirty(); });
+      const folderLabel = make("label", "Collection", controls);
+      if (!store.folders.includes(draft.folder)) draft.folder = "General";
+      select(folderLabel, store.folders, draft.folder, value => { draft.folder = value; dirty(); });
+      const textLabel = make("label", "Your study", panel);
+      const text = make("textarea", null, textLabel);
+      text.value = draft.text || "";
+      text.rows = 11;
+      text.placeholder = "What does the passage say? What supports your interpretation? What remains uncertain?";
+      const feedback = make("p", state.item ? "Saved version available." : "Draft — save to keep this note.", panel);
+      feedback.setAttribute("role", "status");
+      function dirty() { state.dirty = true; feedback.textContent = "Unsaved changes."; }
+      title.oninput = () => { draft.title = title.value; dirty(); };
+      text.oninput = () => { draft.text = text.value; dirty(); };
+      const actions = make("div", null, panel); actions.className = "ms-actions";
+      function saveNote() {
+        if (!(draft.title || "").trim() && !(draft.text || "").trim()) { feedback.textContent = "Write a title or note first."; return; }
+        const now = new Date().toISOString();
+        const next = { ...draft, title: String(draft.title || "").trim() || "Untitled note", text: draft.text || "",
+          date: draft.date || now, updated: now };
+        const original = state.item;
+        const notes = original ? store.notes.map(item => item === original ? next : item) : [next, ...store.notes];
+        if (original && !store.notes.includes(original)) { feedback.textContent = "This note was changed elsewhere. Return to your studies and reopen it."; return; }
+        if (!commitStudyPatch({ notes }, next.folder)) { feedback.textContent = "Unable to save. Your draft is still here."; return; }
+        state.item = next; Object.assign(draft, next); state.dirty = false;
+        feedback.textContent = "Saved to " + next.folder + ".";
+        title.value = next.title;
+      }
+      button(actions, "Save note", saveNote).className = "dbn-primary";
+      button(actions, "Back to studies", () => {
+        if (state.dirty && !confirm("Discard unsaved changes?")) return;
+        studyUI.editor = null; render();
+      });
+      if (state.item) button(actions, "Read aloud", () => speak(text.value));
+      const questionState = make("label", "Question resolved", panel);
+      questionState.className = "ms-question-state";
+      questionState.hidden = draft.noteType !== "Question";
+      const check = make("input", null, questionState); check.type = "checkbox"; check.checked = Boolean(draft.resolved);
+      check.onchange = () => { draft.resolved = check.checked; dirty(); };
+      panel.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+          event.preventDefault(); saveNote();
+        }
+      });
+      requestAnimationFrame(() => { if (title.isConnected) title.focus({ preventScroll: true }); });
+    }
 
-  const heroActions = actions(hero);
-
-  primary(heroActions, "+ New study note", () => {
-    createNote();
-  });
-
-  button(heroActions, "Saved discoveries", () => {
-    open("Library");
-  });
-
-  button(heroActions, "Create flashcards", () => {
-    open("Learning");
-  });
-
-  button(heroActions, "Research history", () => {
-    open("History");
-  });
-
-  const stats = make("div", null, workspace);
-  stats.className = "ms-grid";
-
-  [
-    ["Study notes", store.notes.length],
-    ["Bookmarks", store.bookmarks.length],
-    ["Highlights", store.highlights.length],
-    ["Due for review", dueCards.length]
-  ].forEach(([name, count]) => {
-
-    const panel = addCard(stats);
-
-    const number = make(
-      "div",
-      String(count),
-      panel
-    );
-
-    number.className = "ms-number";
-
-    muted(panel, name);
-
-  });
-
-  // CONTINUE PREVIOUS RESEARCH
-
-  const journey = addCard(workspace);
-
-  make("h3", "Continue your journey", journey);
-
-  const recent = store.history[0];
-
-  if (recent && recent.query) {
-
-    make("h2", recent.query, journey);
-
-    muted(journey, "Resume your latest investigation.");
-
-    primary(
-      actions(journey),
-      "Continue investigation →",
-      () => search(recent.query)
-    );
-
-  } else {
-
-    make(
-      "p",
-      "Your investigations will appear here as you explore Scripture and its historical context.",
-      journey
-    );
-
-    primary(
-      actions(journey),
-      "Start exploring →",
-      () => open("Discover")
-    );
-
-  }
-
-  // PERSONAL RESEARCH COLLECTIONS
-
-  const collections = addCard(workspace);
-
-  make("h3", "Your collections", collections);
-
-  muted(
-    collections,
-    "Organize discoveries by subject, passage or research project."
-  );
-
-  let selectedFolder = "All collections";
-
-  const collectionGrid = make(
-    "div", null, collections
-  );
-
-  collectionGrid.className = "ms-grid";
-
-  let drawNotes = () => {};
-
-  function drawCollections() {
-
-    collectionGrid.replaceChildren();
-
-    store.folders.forEach(folder => {
-
-      const count =
-        store.notes.filter(n => n.folder === folder).length +
-        store.bookmarks.filter(n => n.folder === folder).length +
-        store.highlights.filter(n => n.folder === folder).length;
-
-      const panel = addCard(collectionGrid);
-
-      make("div", "📁", panel);
-      make("h3", folder, panel);
-      muted(panel, `${count} saved items`);
-
-      button(panel, "Open collection →", () => {
-
-        selectedFolder = folder;
-        activeFolder = folder;
-
-        folderFilter.value = folder;
-
-        drawNotes();
-
-        notesSection.scrollIntoView({
-          behavior: "auto",
-          block: "start"
+    function renderNotebook() {
+      const workspace = make("section", null, content);
+      workspace.id = "dbMyStudies";
+      if (studyUI.editor) { renderStudyEditor(workspace); return; }
+      const header = make("header", null, workspace); header.className = "ms-hero";
+      make("h1", "My Studies", header);
+      make("p", "Keep your questions, discoveries and Scripture together.", header);
+      const heroActions = make("div", null, header); heroActions.className = "ms-actions";
+      button(heroActions, "+ New note", () => {
+        const folder = studyUI.folder || activeFolder;
+        studyUI.editor = { item: null, draft: { id: crypto.randomUUID(), title: "", text: "", noteType: "Observation", folder } };
+        render();
+      }).className = "dbn-primary";
+      button(heroActions, "Explore research", () => open("Research"));
+      button(heroActions, dueStudyCards().length ? "Review " + dueStudyCards().length + " due cards" : "Manage flashcards", () => open("Learning"));
+      const metrics = make("div", null, header); metrics.className = "ms-stats";
+      [["notes", "Notes", store.notes.length], ["bookmarks", "Bookmarks", store.bookmarks.length],
+        ["highlights", "Highlights", store.highlights.length], ["questions", "Open questions", store.notes.filter(item => item.noteType === "Question" && !item.resolved).length]]
+        .forEach(([type, label, count]) => {
+          const b = button(metrics, "", () => { studyUI.type = type; studyUI.folder = ""; studyUI.query = ""; studyUI.limit = 24; render(); });
+          make("strong", String(count), b); make("span", label, b);
         });
 
+      const resume = make("div", null, workspace); resume.className = "ms-resume";
+      const reading = studyReadingPosition();
+      if (reading) {
+        const tile = make("article", null, resume); tile.className = "ms-card";
+        make("h2", "Continue reading", tile);
+        make("p", referenceLabel(reading), tile);
+        button(tile, "Resume Scripture →", () => openScripture(reading, { openResearch: false }));
+      }
+      if (store.lastResearch?.id) {
+        const tile = make("article", null, resume); tile.className = "ms-card";
+        make("h2", "Last research record", tile); make("p", store.lastResearch.title, tile);
+        button(tile, "Return to research →", () => openResearchRecord(store.lastResearch.id, store.lastResearch.category));
+      }
+      if (store.history[0]?.query) {
+        const tile = make("article", null, resume); tile.className = "ms-card";
+        make("h2", "Recent investigation", tile); make("p", store.history[0].query, tile);
+        button(tile, "Continue investigation →", () => search(store.history[0].query));
+      }
+      if (!resume.children.length) resume.hidden = true;
+
+      const layout = make("div", null, workspace); layout.className = "ms-layout";
+      const sidebar = make("aside", null, layout); sidebar.className = "ms-card ms-collections";
+      make("h2", "Collections", sidebar);
+      const collectionNav = make("div", null, sidebar); collectionNav.className = "ms-collection-list";
+      function selectFolder(name) {
+        if (name && !commitStudyPatch({}, name)) return;
+        studyUI.folder = name; studyUI.limit = 24; render();
+      }
+      const all = button(collectionNav, "All collections", () => selectFolder(""));
+      all.setAttribute("aria-pressed", String(!studyUI.folder));
+      store.folders.forEach(name => {
+        const count = getStudyEntries().filter(entry => entry.item.folder === name).length;
+        const b = button(collectionNav, "", () => selectFolder(name));
+        make("span", name, b); make("small", String(count), b);
+        b.setAttribute("aria-pressed", String(studyUI.folder === name));
       });
+      const collectionEditor = make("details", null, sidebar);
+      make("summary", "+ New collection", collectionEditor);
+      const name = input(collectionEditor, "Collection name");
+      const question = make("textarea", null, collectionEditor);
+      question.placeholder = "Optional: what are you investigating?";
+      question.setAttribute("aria-label", "Research question");
+      question.rows = 3;
+      const message = make("p", "", collectionEditor); message.setAttribute("role", "status");
+      button(collectionEditor, "Create collection", () => {
+        const error = updateCollection("", name.value, question.value);
+        if (error) { message.textContent = error; return; }
+        studyUI.folder = activeFolder; studyUI.type = "all"; studyUI.query = ""; render();
+      });
+      make("p", "New discoveries save to " + activeFolder + ".", sidebar).className = "ms-muted";
 
-    });
-
-  }
-
-  drawCollections();
-
-  button(
-    actions(collections),
-    "+ New collection",
-    () => {
-
-      const name = prompt(
-        "Name your research collection"
-      )?.trim();
-
-      if (!name) return;
-
-      if (name === "All collections") {
-        say("Please choose another collection name.");
-        return;
+      const main = make("section", null, layout); main.className = "ms-card ms-main";
+      make("h2", studyUI.folder || "Saved studies", main);
+      if (studyUI.folder) {
+        const detail = (store.collectionDetails || []).find(item => item.name === studyUI.folder);
+        if (detail?.question) make("p", detail.question, main).className = "ms-question";
+        const edit = make("details", null, main);
+        make("summary", "Collection settings", edit);
+        const nameLabel = make("label", "Collection name", edit);
+        const name = make("input", null, nameLabel); name.value = studyUI.folder; name.disabled = studyUI.folder === "General";
+        const questionLabel = make("label", "Research question", edit);
+        const question = make("textarea", null, questionLabel); question.value = detail?.question || ""; question.rows = 3;
+        const msg = make("p", "", edit); msg.setAttribute("role", "status");
+        button(edit, "Save collection", () => {
+          const error = updateCollection(studyUI.folder, name.value, question.value);
+          if (error) { msg.textContent = error; return; }
+          studyUI.folder = activeFolder; render();
+        });
+        if (studyUI.folder !== "General") button(edit, "Remove collection", () => {
+          if (!confirm("Remove this collection? All saved items will move to General.")) return;
+          if (removeCollection(studyUI.folder)) { studyUI.folder = ""; render(); }
+          else msg.textContent = "Could not remove the collection.";
+        });
       }
-
-      if (!store.folders.includes(name)) {
-        store.folders.push(name);
-      }
-
-      activeFolder = name;
-
-      persist();
-      render();
-
-    }
-  );
-
-  // SPACED REVIEW
-
-  const review = addCard(workspace);
-
-  make("h3", "Today's review", review);
-
-  muted(
-    review,
-    "Strengthen your understanding by recalling previous discoveries."
-  );
-
-  const reviewArea = make("div", null, review);
-
-  let sessionReviewed = 0;
-
-  function drawReview() {
-
-    reviewArea.replaceChildren();
-
-    if (!dueCards.length) {
-
-      make(
-        "h3",
-        sessionReviewed
-          ? "✓ Review session complete"
-          : "You're all caught up",
-        reviewArea
-      );
-
-      make(
-        "p",
-        sessionReviewed
-          ? `${sessionReviewed} cards reviewed. Return when your next review is due.`
-          : "Create flashcards from your research to begin building your knowledge.",
-        reviewArea
-      );
-
-      button(
-        reviewArea,
-        "Manage flashcards",
-        () => open("Learning")
-      );
-
-      return;
-
-    }
-
-    const item = dueCards[0];
-
-    muted(
-      reviewArea,
-      `${dueCards.length} remaining in this session`
-    );
-
-    const progress = make(
-      "div", null, reviewArea
-    );
-
-    progress.className = "ms-progress";
-
-    const fill = make("div", null, progress);
-
-    fill.className = "ms-progress-fill";
-
-    fill.style.width =
-      `${sessionReviewed /
-        (sessionReviewed + dueCards.length) * 100}%`;
-
-    make("h2", item.question, reviewArea);
-
-    muted(
-      reviewArea,
-      "Try answering from memory before revealing the answer."
-    );
-
-    const answer = make(
-      "p",
-      item.answer,
-      reviewArea
-    );
-
-    answer.hidden = true;
-
-    const controls = actions(reviewArea);
-    const ratings = actions(reviewArea);
-
-    ratings.hidden = true;
-
-    const revealButton = primary(
-      controls,
-      "Reveal answer",
-      () => {
-
-        answer.hidden = false;
-        ratings.hidden = false;
-        revealButton.hidden = true;
-
-      }
-    );
-
-    function rate(remembered) {
-
-      item.reviewed =
-        (Number(item.reviewed) || 0) + 1;
-
-      item.correct =
-        (Number(item.correct) || 0) +
-        (remembered ? 1 : 0);
-
-      item.interval = remembered
-        ? Math.min(
-            30,
-            Math.max(
-              1,
-              (Number(item.interval) || 0) * 2
-            )
-          )
-        : 0;
-
-      const delay = remembered
-        ? item.interval * 86400000
-        : 600000;
-
-      item.nextReview =
-        new Date(Date.now() + delay)
-          .toISOString();
-
-      if (!persist()) return;
-
-      dueCards.shift();
-      sessionReviewed++;
-
-      drawReview();
-
-    }
-
-    button(
-      ratings,
-      "Review again",
-      () => rate(false)
-    );
-
-    primary(
-      ratings,
-      "I remembered",
-      () => rate(true)
-    );
-
-  }
-
-  drawReview();
-
-  // PERSONAL NOTEBOOK
-
-  const notesSection = addCard(workspace);
-
-  make("h3", "Research notebook", notesSection);
-
-  muted(
-    notesSection,
-    "Questions, observations, evidence and personal reflections."
-  );
-
-  const filter = input(
-    notesSection,
-    "Search your saved research..."
-  );
-
-  const folderFilter = select(
-    notesSection,
-    ["All collections", ...store.folders],
-    selectedFolder,
-    value => {
-
-      selectedFolder = value;
-      drawNotes();
-
-    }
-  );
-
-  folderFilter.setAttribute(
-    "aria-label",
-    "Filter by research collection"
-  );
-
-  const notesArea = make(
-    "div", null, notesSection
-  );
-
-  notesArea.className = "ms-notes";
-
-  drawNotes = function() {
-
-    notesArea.replaceChildren();
-
-    const query = normalize(filter.value);
-
-    const matches = item => {
-
-      const sameFolder =
-        selectedFolder === "All collections" ||
-        item.folder === selectedFolder;
-
-      const searchable = normalize(
-        `${item.title || ""} ${item.text || ""}`
-      );
-
-      return sameFolder &&
-        searchable.includes(query);
-
-    };
-
-    const notes = store.notes
-      .filter(matches)
-      .sort((a, b) =>
-        Number(Boolean(b.pinned)) -
-        Number(Boolean(a.pinned))
-      );
-
-    notes.forEach(note => {
-
-      const panel = addCard(notesArea);
-
-      muted(
-        panel,
-        note.pinned
-          ? "📌 Pinned study note"
-          : "STUDY NOTE"
-      );
-
-      const noteTitle = input(
-        panel,
-        "Note title",
-        note.title || ""
-      );
-
-      const text = make(
-        "textarea", null, panel
-      );
-
-      text.value = note.text || "";
-
-      text.placeholder =
-        "What did you discover? What questions remain?";
-
-      text.setAttribute(
-        "aria-label",
-        "Study note"
-      );
-
-      noteTitle.oninput = () => {
-
-        note.title = noteTitle.value;
-        persist();
-
-      };
-
-      text.oninput = () => {
-
-        note.text = text.value;
-        persist();
-
-      };
-
-      const folderSelect = select(
-        panel,
-        store.folders,
-        note.folder,
-        value => {
-
-          note.folder = value;
-          persist();
-          drawCollections();
-          drawNotes();
-
-        }
-      );
-
-      folderSelect.setAttribute(
-        "aria-label",
-        "Move note to collection"
-      );
-
-      if (note.reference) {
-        const excerpt = make("blockquote", note.verseText || "", panel);
-        excerpt.className = "db-study-note-quote";
-        button(actions(panel), "Return to passage", () => openScripture(note.reference));
-      } else if (note.recordId) {
-        button(actions(panel), "Return to research record", () => reopenSavedDiscovery(note));
-      }
-
-      const controls = actions(panel);
-
-      button(
-        controls,
-        note.pinned ? "Unpin" : "Pin note",
-        () => {
-
-          note.pinned = !note.pinned;
-          persist();
-          drawNotes();
-
-        }
-      );
-
-      button(
-        controls,
-        "Read aloud",
-        () => speak(note.text)
-      );
-
-      button(
-        controls,
-        "Delete",
-        () => {
-
-          if (!confirm("Delete this study note?")) {
-            return;
+      const filters = make("div", null, main); filters.className = "ms-filter-tabs";
+      const viewTypes = [["all","All"],["notes","Notes"],["bookmarks","Bookmarks"],["highlights","Highlights"],["questions","Open questions"]];
+      viewTypes.forEach(([value,label]) => {
+        const b = button(filters, label, () => { studyUI.type = value; studyUI.limit = 24; render(); });
+        b.setAttribute("aria-pressed", String(studyUI.type === value));
+      });
+      const toolbar = make("div", null, main); toolbar.className = "ms-toolbar";
+      const searchLabel = make("label", "Search your studies", toolbar);
+      const filter = make("input", null, searchLabel); filter.type = "search"; filter.value = studyUI.query; filter.placeholder = "Title, passage, topic…";
+      const sortLabel = make("label", "Sort by", toolbar);
+      const sort = make("select", null, sortLabel);
+      [["recent","Recently updated"],["oldest","Oldest first"],["title","Title"]].forEach(([value,label]) => {
+        const option = make("option", label, sort); option.value = value;
+      }); sort.value = studyUI.sort;
+      const feedback = make("p", "", main); feedback.setAttribute("role", "status");
+      const results = make("div", null, main); results.className = "ms-results";
+      const more = button(main, "Show more", () => { studyUI.limit += 24; draw(); });
+      function draw() {
+        const entries = studyMatches(getStudyEntries(), studyUI);
+        feedback.textContent = entries.length + " saved " + (entries.length === 1 ? "item" : "items");
+        results.replaceChildren();
+        entries.slice(0, studyUI.limit).forEach(({kind,item}) => {
+          const tile = make("article", null, results); tile.className = "ms-entry";
+          const label = kind === "notes" ? item.noteType || "Note" : kind === "bookmarks" ? "Bookmark" : "Highlight";
+          const meta = make("div", null, tile); meta.className = "ms-entry-meta";
+          make("span", label, meta); make("span", item.folder || "General", meta);
+          if (item.pinned) make("span", "Pinned", meta);
+          if (item.noteType === "Question") make("span", item.resolved ? "Resolved" : "Open question", meta);
+          if (item.origin) make("span", item.origin, meta);
+          make("h3", item.title || "Untitled note", tile);
+          const preview = String(item.text || item.description || "");
+          const p = make("p", preview.slice(0, 220) + (preview.length > 220 ? "…" : ""), tile);
+          if (kind === "highlights") {
+            p.className = "ms-highlight";
+            p.dataset.color = ["Yellow","Green","Blue","Pink"].includes(item.color) ? item.color : "Yellow";
           }
-
-          store.notes = store.notes.filter(
-            item => item.id !== note.id
-          );
-
-          persist();
-          render();
-
-        }
-      );
-
-    });
-
-    const bookmarks = store.bookmarks.filter(matches);
-
-    bookmarks.forEach(item => {
-
-      const panel = addCard(notesArea);
-
-      muted(panel, "🔖 SAVED DISCOVERY");
-
-      make("h3", item.title, panel);
-
-      make(
-        "p",
-        String(item.text || "").slice(0, 350),
-        panel
-      );
-
-      button(
-        actions(panel),
-        item.reference ? "Return to passage →" : "Open research →",
-        () => {
-
-          reopenSavedDiscovery(item);
-
-        }
-      );
-
-      button(actions(panel), "Remove bookmark", () => {
-        if (!confirm("Remove this bookmark?")) return;
-        const previous = store.bookmarks;
-        store.bookmarks = previous.filter(saved => saved !== item);
-        if (!persist()) { store.bookmarks = previous; return; }
-        render();
-      });
-
-    });
-
-    const colors = {
-      Yellow: "#e9c85d",
-      Green: "#8ed0a0",
-      Blue: "#8bb8ed",
-      Pink: "#e8a3c4"
-    };
-
-    const highlights = store.highlights.filter(matches);
-
-    highlights.forEach(item => {
-
-      const panel = addCard(notesArea);
-
-      muted(panel, "HIGHLIGHTED DISCOVERY");
-
-      make("h3", item.title, panel);
-
-      const highlight = make(
-        "mark",
-        item.text,
-        panel
-      );
-
-      highlight.style.background =
-        colors[item.color] || colors.Yellow;
-
-      highlight.style.color = "#10110f";
-
-      button(
-        actions(panel),
-        item.reference ? "Return to passage →" : "Open research →",
-        () => reopenSavedDiscovery(item)
-      );
-      button(actions(panel), "Remove highlight", () => {
-        if (!confirm("Remove this highlight?")) return;
-        const old = store.highlights;
-        store.highlights = old.filter(saved => saved.id !== item.id);
-        if (!persist()) { store.highlights = old; return; }
-        document.dispatchEvent(new Event("db-passage-discoveries-changed"));
-        render();
-      });
-
-    });
-
-    if (
-      !notes.length &&
-      !bookmarks.length &&
-      !highlights.length
-    ) {
-
-      const empty = addCard(notesArea);
-
-      make(
-        "h3",
-        "No discoveries here yet",
-        empty
-      );
-
-      muted(
-        empty,
-        "Save research, highlight meaningful information or create a study note."
-      );
-
-      primary(
-        empty,
-        "+ Create study note",
-        () => {
-
-          if (selectedFolder !== "All collections") {
-            activeFolder = selectedFolder;
+          if (item.reference) make("small", referenceLabel(item.reference), tile);
+          const actions = make("div", null, tile); actions.className = "ms-actions";
+          const sourceAvailable = Boolean(item.reference || item.recordId || item.category || (kind === "bookmarks" && window.DesertBibleDatabase?.get(item.id)));
+          if (kind === "notes") button(actions, "Open note", () => { studyUI.editor = { item, draft: {...item} }; render(); });
+          else {
+            const expand = make("details", null, tile); make("summary", "Read saved text", expand);
+            make("p", preview, expand);
           }
-
-          createNote();
-
+          if (sourceAvailable) button(actions, "Original source →", () => reopenSavedDiscovery(item));
+          button(actions, item.pinned ? "Unpin" : "Pin", () => {
+            if (commitStudyPatch({ [kind]: store[kind].map(saved => saved === item ? {...item, pinned: !item.pinned} : saved) })) draw();
+          });
+          const manage = make("details", null, tile); make("summary", "More actions", manage);
+          const folderLabel = make("label", "Move to collection", manage);
+          select(folderLabel, store.folders, item.folder || "General", value => {
+            if (commitStudyPatch({[kind]:store[kind].map(saved => saved === item ? {...item, folder:value} : saved)})) render();
+          });
+          if (kind === "notes" && item.noteType === "Question") button(manage, item.resolved ? "Reopen question" : "Mark resolved", () => {
+            if (commitStudyPatch({notes:store.notes.map(saved => saved === item ? {...item,resolved:!item.resolved,updated:new Date().toISOString()} : saved)})) draw();
+          });
+          button(manage, "Create flashcard", () => {
+            const old = manage.querySelector(".ms-flashcard-editor"); if (old) { old.remove(); return; }
+            const source = kind === "notes" ? item : { ...item, recordId: item.recordId || (!item.reference ? item.id : undefined) };
+            renderFlashcardEditor(manage, source, item.folder || activeFolder, () => { feedback.textContent = "Flashcard saved."; });
+          });
+          button(manage, "Delete saved item", () => {
+            if (!confirm("Delete this saved item?")) return;
+            if (commitStudyPatch({[kind]:store[kind].filter(saved => saved !== item)})) render();
+          });
+        });
+        if (!entries.length) {
+          const empty = make("div", null, results); empty.className = "ms-empty";
+          make("h3", "No matching saved studies", empty);
+          make("p", "Start a note, save a passage or clear your filters.", empty);
+          button(empty, "Clear filters", () => { studyUI.type = "all"; studyUI.query = ""; studyUI.folder = ""; render(); });
         }
-      );
+        more.hidden = entries.length <= studyUI.limit;
+      }
+      filter.oninput = () => { studyUI.query = filter.value; studyUI.limit = 24; draw(); };
+      sort.onchange = () => { studyUI.sort = sort.value; draw(); };
+      draw();
 
+      if (store.flashcards.length) renderStudyReview(workspace);
+      const backup = make("section", null, workspace); backup.className = "ms-card";
+      make("h2", "Your data", backup);
+      make("p", "Stored in this browser, not synced to an account. Export a backup before clearing browser data or moving devices.", backup);
+      const backupActions = make("div", null, backup); backupActions.className = "ms-actions";
+      button(backupActions, studyUI.folder ? "Export this collection" : "Export study notes & discoveries", () =>
+        download("DesertBible-Studies.txt", exportStudyText(studyUI.folder)));
+      button(backupActions, "Back up all studies", () => download("DesertBible-Backup.json", JSON.stringify(store, null, 2), "application/json"));
+      button(backupActions, "Restore backup", () => {
+        open("Settings");
+        requestAnimationFrame(() => document.getElementById("db-study-backup-settings")?.scrollIntoView({block:"start"}));
+      });
     }
-
-  };
-
-  filter.oninput = drawNotes;
-
-  drawNotes();
-
-  // BACKUP AND EXPORT
-
-  const toolsPanel = addCard(workspace);
-
-  make("h3", "Keep your discoveries", toolsPanel);
-
-  muted(
-    toolsPanel,
-    "Your studies are saved in this browser. Export a backup to protect them."
-  );
-
-  const exportActions = actions(toolsPanel);
-
-  button(exportActions, "Export notebook", () => {
-
-    download(
-      "DesertBible-Notebook.txt",
-      store.notes.map(note =>
-        `${note.title}\n${note.folder}\n${note.text}`
-      ).join("\n\n----------------\n\n")
-    );
-
-  });
-
-  button(exportActions, "Back up all studies", () => {
-
-    download(
-      "DesertBible-Backup.json",
-      JSON.stringify(store, null, 2),
-      "application/json"
-    );
-
-  });
-
-}
 
     function renderLibrary() {
-      make("h3", "Personal research library", content);
-
-      const controls = row(content);
-
-      select(
-        controls,
-        store.folders,
-        activeFolder,
-        value => {
-          activeFolder = value;
-          render();
-        }
-      );
-
-      button(controls, "New folder", () => {
-        const name = prompt("Name your research folder");
-
-        if (!name?.trim()) return;
-
-        if (!store.folders.includes(name.trim())) {
-          store.folders.push(name.trim());
-        }
-
-        activeFolder = name.trim();
-        persist();
-        render();
-      });
-
-      make("h3", "Bookmarks", content);
-
-      store.bookmarks
-        .filter(item => item.folder === activeFolder)
-        .forEach(item => {
-          const panel = card(content);
-
-          make("h3", item.title, panel);
-          make("p", item.text, panel);
-
-          const actions = row(panel);
-
-    button(actions, "Open", () => {
-  reopenSavedDiscovery(item);
-});
-        });
-
-      make("h3", "Saved highlights", content);
-
-      const colors = {
-        Yellow: "#e9c85d",
-        Green: "#8ed0a0",
-        Blue: "#8bb8ed",
-        Pink: "#e8a3c4"
-      };
-
-      store.highlights
-        .filter(item => item.folder === activeFolder)
-        .forEach(item => {
-          const panel = card(content);
-
-          make("h3", item.title, panel);
-
-          const mark = make("mark", item.text, panel);
-
-          mark.style.background =
-            colors[item.color] || colors.Yellow;
-
-          mark.style.color = "#10110f";
-
-          const actions = row(panel);
-
-          button(actions, "Open research", () => {
-            reopenSavedDiscovery(item);
-          });
-
-          button(actions, "Remove", () => {
-            store.highlights = store.highlights.filter(
-              saved => saved.id !== item.id
-            );
-
-            persist();
-            render();
-          });
-        });
+      // Legacy entry point now lands on the unified collection view.
+      studyUI.type = "all"; studyUI.editor = null;
+      renderNotebook();
     }
 
     function renderLearning() {
-      make("h3", "Learning and memorization", content);
-
-      const reviewed = store.flashcards.reduce(
-        (sum, item) => sum + item.reviewed,
-        0
-      );
-
-      const correct = store.flashcards.reduce(
-        (sum, item) => sum + item.correct,
-        0
-      );
-
-      const summary = card(content);
-
-      make(
-        "p",
-        `${store.flashcards.length} flashcards · ` +
-        `${reviewed} reviews · ` +
-        `${reviewed ? Math.round(correct / reviewed * 100) : 0}% self-rated recall`,
-        summary
-      );
-
-      const editor = card(content);
-
-      const question = input(editor, "Study question");
-
-      const answer = make("textarea", null, editor);
-
-      answer.placeholder = "Answer or Scripture to memorize";
-      answer.setAttribute("aria-label", "Study answer");
-
-      button(editor, "Create flashcard", () => {
-        createFlashcard(question.value, answer.value);
-        render();
+      const workspace = make("section", null, content); workspace.id = "dbMyStudies";
+      const header = make("header", null, workspace); header.className = "ms-hero";
+      make("h1", "Recall practice", header);
+      make("p", store.flashcards.length + " flashcards · " + dueStudyCards().length + " due", header);
+      button(header, "← My Studies", () => open("Notebook"));
+      renderStudyReview(workspace);
+      const manager = make("section", null, workspace); manager.className = "ms-card";
+      make("h2", "Your flashcards", manager);
+      button(manager, "+ Create flashcard", () => {
+        if (!manager.querySelector(".ms-flashcard-editor")) renderFlashcardEditor(manager, {}, activeFolder, render);
       });
-
       store.flashcards.forEach(item => {
-        const panel = card(content);
-
+        const panel = make("article", null, manager); panel.className = "ms-entry";
         make("h3", item.question, panel);
-
-        const reveal = make("p", item.answer, panel);
-
-        reveal.hidden = true;
-
-        const actions = row(panel);
-
-        button(actions, "Reveal answer", () => {
-          reveal.hidden = !reveal.hidden;
-        });
-
-        button(actions, "Read answer aloud", () => {
-          speak(item.answer);
-        });
-
-        button(actions, "Remembered", () => {
-          item.reviewed++;
-          item.correct++;
-          persist();
-          render();
-        });
-
-        button(actions, "Review again", () => {
-          item.reviewed++;
-          persist();
-          render();
-        });
-
-        button(actions, "Remove", () => {
-          store.flashcards = store.flashcards.filter(
-            saved => saved.id !== item.id
-          );
-
-          persist();
-          render();
+        make("small", (item.folder || "General") + " · " + (Number.isFinite(Date.parse(item.nextReview)) ? "Next review: " + new Date(item.nextReview).toLocaleString() : "Due now"), panel);
+        const details = make("details", null, panel); make("summary", "Show answer", details); make("p", item.answer, details);
+        if (item.reference || item.recordId) button(panel, "Original source", () => reopenSavedDiscovery(item));
+        button(panel, "Remove flashcard", () => {
+          if (confirm("Remove this flashcard?") && commitStudyPatch({flashcards:store.flashcards.filter(saved => saved !== item)})) render();
         });
       });
     }
@@ -6342,6 +5798,50 @@ const searchTask = search(contextualSearch).catch(error => {
         persist();
         render();
       });
+    }
+
+
+    function validateStudyBackup(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid backup");
+      const lists = ["notes", "bookmarks", "highlights", "flashcards", "history", "folders"];
+      if (!lists.every(key => Array.isArray(data[key]))) throw new Error("Missing study lists");
+      const isObject = item => item && typeof item === "object" && !Array.isArray(item);
+      const optionalString = value => value === undefined || value === null || typeof value === "string";
+      if (!data.folders.every(value => typeof value === "string" && value.trim() && value.length <= 200)) throw new Error("Invalid collection");
+      const folders = [...new Set(["General", ...data.folders])];
+      const next = { ...structuredClone(defaults), folders };
+      for (const kind of ["notes", "bookmarks", "highlights", "flashcards"]) {
+        next[kind] = data[kind].map(item => {
+          if (!isObject(item) || typeof item.id !== "string" || !item.id ||
+              !optionalString(item.title) || !optionalString(item.text) || !optionalString(item.folder) ||
+              !optionalString(item.date) || !optionalString(item.updated) || !optionalString(item.recordId) ||
+              !optionalString(item.noteType) || !optionalString(item.origin)) throw new Error("Invalid saved item");
+          if (kind === "flashcards" && (typeof item.question !== "string" || typeof item.answer !== "string")) throw new Error("Invalid flashcard");
+          if (item.reference && (!isObject(item.reference) || typeof item.reference.book !== "string" ||
+              !Number.isInteger(item.reference.chapter) || item.reference.chapter < 1 ||
+              (item.reference.verse != null && (!Number.isInteger(item.reference.verse) || item.reference.verse < 1)) ||
+              !optionalString(item.reference.translation))) throw new Error("Invalid Scripture reference");
+          if (item.citations && (!Array.isArray(item.citations) || !item.citations.every(c => isObject(c) && typeof c.title === "string" && typeof c.url === "string"))) throw new Error("Invalid citations");
+          const clean = { ...item, folder: folders.includes(item.folder) ? item.folder : "General" };
+          if (kind === "flashcards") {
+            clean.reviewed = Math.max(0, Number.isFinite(Number(item.reviewed)) ? Number(item.reviewed) : 0);
+            clean.correct = Math.min(clean.reviewed, Math.max(0, Number.isFinite(Number(item.correct)) ? Number(item.correct) : 0));
+            clean.interval = Math.max(0, Math.min(30, Number(item.interval) || 0));
+          }
+          return clean;
+        });
+      }
+      if (!data.history.every(item => isObject(item) && typeof item.query === "string" && optionalString(item.date))) throw new Error("Invalid search history");
+      next.history = data.history;
+      next.collectionDetails = Array.isArray(data.collectionDetails) ? data.collectionDetails.filter(item =>
+        isObject(item) && folders.includes(item.name) && typeof item.question === "string")
+        .map(item => ({name:item.name,question:item.question})) : [];
+      next.activeFolder = folders.includes(data.activeFolder) ? data.activeFolder : "General";
+      if (isObject(data.lastResearch) && typeof data.lastResearch.id === "string" && typeof data.lastResearch.title === "string") next.lastResearch = { id: data.lastResearch.id, title: data.lastResearch.title, category: typeof data.lastResearch.category === "string" ? data.lastResearch.category : "" };
+      if (["dark", "light", "contrast"].includes(data.theme)) next.theme = data.theme;
+      if ([15,18,20,24,28].includes(Number(data.fontSize))) next.fontSize = Number(data.fontSize);
+      if ([.7,.85,1,1.2,1.5].includes(Number(data.speed))) next.speed = Number(data.speed);
+      return next;
     }
 
     function renderSettings() {
@@ -6419,6 +5919,7 @@ const searchTask = search(contextualSearch).catch(error => {
       });
 
       const backup = card(content);
+      backup.id = "db-study-backup-settings";
 
       make("h3", "Backup and restoration", backup);
 
@@ -6454,47 +5955,16 @@ const searchTask = search(contextualSearch).catch(error => {
 
           const data = JSON.parse(await file.text());
 
-          const keys = [
-            "notes",
-            "bookmarks",
-            "highlights",
-            "flashcards",
-            "history",
-            "folders"
-          ];
-
-          if (
-            !data ||
-            !keys.every(key => Array.isArray(data[key]))
-          ) {
-            throw new Error("Invalid backup");
-          }
-
-          if (
-            !data.folders.length ||
-            !data.folders.every(
-              value => typeof value === "string"
-            )
-          ) {
-            throw new Error("Invalid folders");
-          }
-
-          if (
-            !confirm(
-              "Replace your current study data with this backup?"
-            )
-          ) {
+          const next = validateStudyBackup(data);
+          if (!confirm("Replace your current study data with this backup? Export your existing studies first if you want to keep them.")) return;
+          if (!commitStudyPatch(next, next.activeFolder)) {
+            say("Backup could not be saved. Current studies were preserved.");
             return;
           }
-
-          store = {
-            ...structuredClone(defaults),
-            ...data
-          };
-
-          activeFolder = store.folders[0];
-
-          persist();
+          studyUI.editor = null;
+          studyUI.folder = "";
+          studyUI.type = "all";
+          studyUI.query = "";
           applySettings();
           render();
 
@@ -6530,7 +6000,6 @@ const searchTask = search(contextualSearch).catch(error => {
       "Research",
       "Connections",
       "Notebook",
-      "Library",
       "Learning",
       "History",
       "Settings"
@@ -6549,6 +6018,7 @@ root.classList.toggle(
   isDiscoveryHome
 );
 root.classList.toggle("db-research-mode", currentTab === "Research");
+root.classList.toggle("db-studies-mode", ["Notebook", "Library", "Learning"].includes(currentTab));
 
       // The primary site navigation already exposes Discover, My Studies
       // and Settings. Keep tool tabs within workspaces, not on the home screen.
@@ -6608,7 +6078,7 @@ root.classList.toggle("db-research-mode", currentTab === "Research");
     }
 
     function open(tab = "Discover") {
-      currentTab = tab;
+      currentTab = tab === "Library" ? "Notebook" : tab;
       if (tab === "Discover") discoveryHome = true;
       root.hidden = false;
       render();
