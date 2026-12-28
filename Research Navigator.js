@@ -802,20 +802,24 @@ async function openScripture(reference, options = {}) {
       const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
       const range = parseResearchRange(query, counts);
       if (range) return recordRanges(item, counts).some(r => researchRangeOverlap(range,r)) ? 100 : 0;
-      const words = tokens(query);
+      // Common artifact name used on the Discover screen.
+      const canonical = normalize(query).replace(/\bpilate(?:'s)? stone\b/g, "pilate inscription");
+      const words = tokens(canonical);
       if (!words.length) return 0;
       const title = new Set(researchWords(item.title));
       const passages = new Set(researchWords((item.passages || []).join(" ")));
       const text = new Set(researchWords(item.searchText));
-      let score = 0, matched = 0;
+      let score = 0, matched = 0, titleMatches = 0;
       for (const word of words) {
         if (title.has(word)||passages.has(word)||text.has(word)) matched++;
-        if (title.has(word)) score+=12;
+        if (title.has(word)) { score+=12; titleMatches++; }
         if (passages.has(word)) score+=8;
         if (text.has(word)) score+=3;
       }
-      if (matched < Math.ceil(words.length / 2)) return 0;
-      return score * matched / words.length;
+      // Two-word searches should never return an unrelated single-token result.
+      if (matched < (words.length <= 3 ? words.length : Math.ceil(words.length * 0.6))) return 0;
+      // Complete topic matches outrank incidental single-field matches.
+      return (score * matched / words.length) + (matched === words.length ? 40 : 0) + (titleMatches === words.length ? 80 : 0);
     }
 
     let searchSequence = 0;

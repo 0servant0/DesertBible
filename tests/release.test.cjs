@@ -44,3 +44,16 @@ test("public search separates AI behind a session-only invited password",()=>{
   assert.ok(nav.includes('"Authorization": `Bearer ${prototypeToken}`'));
   assert.ok(!/localStorage\.setItem\([^\n]*prototypeToken/.test(nav));
 });
+
+test("Pilate Stone search ranks the inscription ahead of unrelated stone topics",()=>{
+  const nav=read("Research Navigator.js");
+  const source=nav.slice(nav.indexOf("    function rank(item, query) {"),nav.indexOf("    let searchSequence",nav.indexOf("    function rank(item, query) {")));
+  const normalize=v=>String(v||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().trim();
+  const researchWords=v=>normalize(v).match(/[\p{L}\p{N}]+/gu)||[];
+  const rank=new Function("normalize","tokens","researchWords","parseResearchRange","recordRanges","researchRangeOverlap",source+";return rank;")(normalize,researchWords,researchWords,()=>null,()=>[],()=>false);
+  const records=JSON.parse(read("research-data.json"));
+  const results=records.map(r=>({r,score:rank(r,"Pilate Stone")})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  assert.ok(results.length>0);
+  assert.match(results[0].r.title,/pilate/i);
+  assert.ok(!results.some(x=>x.r.title==="The rejected stone"||x.r.title==="Rosetta Stone"));
+});

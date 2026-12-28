@@ -6,7 +6,7 @@ This is a tester release, not a declaration that the entire research corpus has 
 
 Run `node --test tests/*.test.cjs` in this repository. The deterministic suite tests all 13 category loaders, exact parity of 1,173 indexed and published records, local script/style references and JavaScript parsing, public/AI separation at the frontend, source canonicalization and rejection of missing, duplicate, unknown or unreviewed source IDs.
 
-Passed locally: 6 tests. Browser layout, third-party Scripture API availability, real AI endpoint authentication/limits, and full cross-device behavior require live tests; the credential and Worker source were not available to the release reviewer. Citation coverage is 798/1,173; 375 records lack citations, 25 have narrowly scoped source checks, and no full records have completed independent scholarly review.
+Passed locally: 7 tests. Live desktop checks also confirmed the updated homepage, Pilate search, source scope and correction panel, John 18 reading and verse research panel, closing the panel, My Studies note save and persistence after reload, and Settings feedback link. The test note was removed. A live search ranking issue was corrected with a regression test. Cross-device layout, all third-party Scripture API/translation paths, and real AI endpoint authentication/limits still require tests; the credential and Worker source were not available to the release reviewer. Citation coverage is 798/1,173; 375 records lack citations, 25 have narrowly scoped source checks, and no full records have completed independent scholarly review.
 
 ## Tester instructions
 
