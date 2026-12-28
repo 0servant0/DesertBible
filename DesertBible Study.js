@@ -282,26 +282,31 @@
     );
 
     let selectedVerse = null;
+    let readingPosition = null;
+    let loadSequence = 0;
+    let readerLoading = false;
+    let resumeProtected = Boolean(settings.lastPassage);
 
-function closeResearch() {
+function closeResearch(restoreFocus = true) {
   research.classList.remove("db-drawer-open");
 
   research.hidden = true;
 
   workspace.classList.add("db-research-closed");
 
-  if (selectedVerse) {
-    selectedVerse.focus({
-      preventScroll: true
-    });
+  if (restoreFocus && selectedVerse?.isConnected && !scripture.classList.contains("hidden")) {
+    selectedVerse.focus({ preventScroll: true });
   }
+  selectedVerse?.setAttribute("aria-pressed", "false");
 }
 
     button(
       researchHeader,
       "Close",
-      closeResearch
+      () => closeResearch()
     );
+    research.hidden = true;
+    workspace.classList.add("db-research-closed");
 
     const empty = make(
       "div", null, research, "db-study-empty"
@@ -369,11 +374,23 @@ function closeResearch() {
           navigate(
             last.book,
             last.chapter,
-            last.verse
+            last.verse,
+            { translation: last.translation, openResearch: false }
           );
         }
       }
     );
+
+    const positionBar = make("div", null, reader, "db-reading-position");
+    reader.insertBefore(positionBar, readerPanel);
+    const positionText = make("strong", "Choose a passage", positionBar);
+    const positionDetail = make("small", "", positionBar);
+    const positionActions = make("div", null, positionBar, "db-reading-position-actions");
+    const previousInline = button(positionActions, "←", () => moveChapter(-1));
+    previousInline.setAttribute("aria-label", "Previous chapter");
+    const nextInline = button(positionActions, "→", () => moveChapter(1));
+    nextInline.setAttribute("aria-label", "Next chapter");
+    button(positionActions, "Find", () => { passageInput.focus(); passageInput.scrollIntoView({ block: "center" }); });
 
     const form = make(
       "form", null, controls, "db-passage-form"
@@ -426,6 +443,8 @@ function closeResearch() {
       );
 
       resume.disabled = !settings.lastPassage;
+      resume.textContent = settings.lastPassage
+        ? "Resume " + formatReference(settings.lastPassage) : "Resume reading";
 
       save();
     }
@@ -438,46 +457,116 @@ function closeResearch() {
 
       selectedVerse = null;
       empty.hidden = false;
-      research.classList.remove("db-drawer-open");
+      closeResearch(false);
     }
 
-    function rememberPassage(verse = null) {
-      settings.lastPassage = {
-        book: currentBibleReference.book,
-        chapter: currentBibleReference.chapter,
-        verse
-      };
+    function currentTranslation() {
+      return typeof dbTranslationSelect !== "undefined" ? dbTranslationSelect.value : "WEB";
+    }
 
-      resume.disabled = false;
-      save();
+    function formatReference(reference) {
+      return reference.book + " " + reference.chapter + (reference.verse ? ":" + reference.verse : "");
+    }
+
+    function countFor(name) {
+      return typeof dbChapterCount === "function" ? dbChapterCount(name) : bibleChapterCounts[name];
+    }
+
+    function rememberPassage(reference) {
+      if (!reference || scripture.classList.contains("hidden") || !verses.getClientRects().length) return;
+      const nextPosition = { ...reference, translation: currentTranslation() };
+      readingPosition = nextPosition;
+      positionText.textContent = formatReference(nextPosition);
+      positionDetail.textContent = `${nextPosition.translation} · Chapter ${nextPosition.chapter} of ${countFor(nextPosition.book) || "?"}`;
+      if (!resumeProtected && JSON.stringify(settings.lastPassage) !== JSON.stringify(nextPosition)) {
+        settings.lastPassage = nextPosition;
+        resume.disabled = false;
+        resume.textContent = "Resume " + formatReference(nextPosition);
+        save();
+      }
+      updateChapterButtons();
     }
 
     function updateChapterButtons() {
-      const index = books.indexOf(
-        currentBibleReference.book
-      );
-
-      const number =
-        currentBibleReference.chapter;
-
-      previous.disabled = loading ||
-        (index === 0 && number === 1);
-
-      next.disabled = loading ||
-        (
-          index === books.length - 1 &&
-          number === bibleChapterCounts[
-            currentBibleReference.book
-          ]
-        );
-
-      submit.disabled = loading;
+      const reference = readingPosition || currentBibleReference;
+      const index = books.indexOf(reference.book);
+      const number = Number(reference.chapter);
+      previous.disabled = previousInline.disabled = loading || readerLoading || index < 0 || (index === 0 && number === 1);
+      next.disabled = nextInline.disabled = loading || readerLoading || index < 0 ||
+        (index === books.length - 1 && number >= countFor(reference.book));
+      submit.disabled = loading || readerLoading;
     }
+
+    function refreshReadingPosition() {
+      if (loading || readerLoading || scripture.classList.contains("hidden") ||
+          !verses.getClientRects().length ||
+          (research.classList.contains("db-drawer-open") && window.innerWidth <= 1100)) return;
+      const barBottom = positionBar.getBoundingClientRect().bottom;
+      const line = Math.max(110, barBottom + 8);
+      if (line >= window.innerHeight) return;
+      // Scan chapters first; only inspect verses in the visible chapter.
+      const section = Array.from(verses.querySelectorAll(".db-book-chapter")).find(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.bottom > line && rect.top < window.innerHeight;
+      });
+      const verse = section && Array.from(section.querySelectorAll(".verse[data-verse]")).find(node =>
+        node.getBoundingClientRect().bottom > line && node.getBoundingClientRect().top < window.innerHeight);
+      if (verse) rememberPassage({
+        book: verse.dataset.book, chapter: Number(verse.dataset.chapter), verse: Number(verse.dataset.verse)
+      });
+    }
+
+    let positionTimer;
+    function schedulePosition() {
+      clearTimeout(positionTimer);
+      positionTimer = setTimeout(refreshReadingPosition, 140);
+    }
+
+    function refreshMarks() {
+      const marks = new Set(window.DesertBibleNavigator?.getPassageMarks?.() || []);
+      const translation = currentTranslation();
+      verses.querySelectorAll(".verse[data-verse]").forEach(verse => {
+        const key = [translation, verse.dataset.book, verse.dataset.chapter, verse.dataset.verse].join(":");
+        verse.classList.toggle("db-personal-highlight", marks.has(key));
+      });
+    }
+
+    window.addEventListener("scroll", schedulePosition, { passive: true });
+    for (const event of ["wheel", "touchmove"]) {
+      scripture.addEventListener(event, () => { resumeProtected = false; }, { passive: true });
+    }
+    scripture.addEventListener("keydown", event => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home"].includes(event.key)) resumeProtected = false;
+    });
+    function updateStickyOffset() {
+      const header = document.querySelector("body > header");
+      const navigation = header?.querySelector(".db-main-navigation");
+      let offset = 0;
+      for (const node of [header, navigation]) {
+        if (!node) continue;
+        const css = getComputedStyle(node);
+        if (["fixed", "sticky"].includes(css.position) && css.top !== "auto") {
+          offset = Math.max(offset, node.getBoundingClientRect().height + (parseFloat(css.top) || 0));
+        }
+      }
+      workspace.style.setProperty("--db-reader-sticky-top", offset + "px");
+      schedulePosition();
+    }
+    window.addEventListener("resize", updateStickyOffset);
+    updateStickyOffset();
+    if (typeof ResizeObserver === "function") {
+      const header = document.querySelector("body > header");
+      if (header) new ResizeObserver(updateStickyOffset).observe(header);
+    }
+    document.addEventListener("db-passage-discoveries-changed", refreshMarks);
+    const readerObserver = new MutationObserver(() => { refreshMarks(); schedulePosition(); });
+    readerObserver.observe(verses, { childList: true, subtree: true });
 
     async function navigate(
       bookName,
       chapterNumber,
-      verseNumber = null
+      verseNumber = null,
+      options = {}
     ) {
       if (loading) return;
 
@@ -486,25 +575,33 @@ function closeResearch() {
       if (!count ||
           !Number.isInteger(chapterNumber) ||
           chapterNumber < 1 ||
-          chapterNumber > count) {
+          (options.translation !== "LXX" && currentTranslation() !== "LXX" && chapterNumber > count)) {
         message.textContent =
           "Enter a valid Bible book and chapter.";
         return;
       }
 
+      resumeProtected = false;
       loading = true;
       message.textContent = "";
       updateChapterButtons();
 
       try {
         book.value = bookName;
+        if (options.translation && typeof dbTranslationSelect !== "undefined") {
+          if (Array.from(dbTranslationSelect.options).some(option => option.value === options.translation)) dbTranslationSelect.value = options.translation;
+        }
         populateChapterOptions();
+        if ((options.translation && options.translation !== currentTranslation()) || chapterNumber > countFor(bookName)) {
+          message.textContent = "This passage is unavailable in the selected translation.";
+          return;
+        }
 
         chapter.value = String(chapterNumber);
 
-        await loadBibleChapter();
+        const loaded = await loadBibleChapter();
 
-        if (!verses.children.length ||
+        if (loaded === false || !verses.children.length ||
             currentBibleReference.book !== bookName ||
             currentBibleReference.chapter !== chapterNumber) {
           message.textContent =
@@ -512,7 +609,7 @@ function closeResearch() {
           return;
         }
 
-        rememberPassage();
+        rememberPassage({ book: bookName, chapter: chapterNumber, verse: null });
 
         if (verseNumber !== null) {
           const target = Array.from(
@@ -532,13 +629,14 @@ function closeResearch() {
               block: "center"
             });
 
-            target.click();
+            rememberPassage({ book: bookName, chapter: chapterNumber, verse: verseNumber });
+            if (options.openResearch !== false) target.click();
           } else {
             message.textContent =
               "That verse was not returned for this chapter.";
           }
         } else {
-          readerPanel.scrollIntoView({
+          document.getElementById(`db-book-chapter-${chapterNumber}`)?.scrollIntoView({
             behavior: "auto",
             block: "start"
           });
@@ -546,29 +644,24 @@ function closeResearch() {
       } finally {
         loading = false;
         updateChapterButtons();
+        schedulePosition();
       }
     }
 
     function moveChapter(direction) {
-      let index = books.indexOf(
-        currentBibleReference.book
-      );
-
-      let number =
-        currentBibleReference.chapter + direction;
+      const reference = readingPosition || currentBibleReference;
+      let index = books.indexOf(reference.book);
+      let number = Number(reference.chapter) + direction;
 
       if (number < 1) {
         index--;
 
         if (index < 0) return;
 
-        number = bibleChapterCounts[
-          books[index]
-        ];
+        number = countFor(books[index]) || bibleChapterCounts[books[index]];
       }
 
-      if (number >
-          bibleChapterCounts[books[index]]) {
+      if (number > (countFor(books[index]) || bibleChapterCounts[books[index]])) {
         index++;
 
         if (index >= books.length) return;
@@ -646,7 +739,9 @@ function closeResearch() {
 
   preview.className = "db-verse-preview";
 
-  make("cite", passage, section);
+  const translation = currentTranslation();
+  const savedReference = { ...reference, translation };
+  make("cite", `${passage} · ${translation}`, section);
 
   const actions = make(
     "div", null, section, "db-verse-action-grid"
@@ -660,7 +755,7 @@ function closeResearch() {
   feedback.setAttribute("aria-live", "polite");
 
   const text = verseText
-    ? `${passage}\n${verseText}`
+    ? `${passage} (${translation})\n${verseText}`
     : passage;
 
   const url = new URL(window.location.href);
@@ -676,6 +771,36 @@ function closeResearch() {
         "Clipboard unavailable. Select and copy the verse manually.";
     }
   }
+
+  function saveDiscovery(kind, note = "") {
+    const response = window.DesertBibleNavigator?.savePassage?.(kind, savedReference, verseText, note);
+    feedback.textContent = response?.message || "My Studies is unavailable.";
+    return response?.ok;
+  }
+
+  button(actions, "Bookmark verse", () => saveDiscovery("bookmark"));
+  button(actions, "Highlight verse", () => saveDiscovery("highlight"));
+
+  const noteEditor = make("div", null, section, "db-passage-note");
+  noteEditor.hidden = true;
+  const note = make("textarea", null, noteEditor);
+  note.placeholder = "What stands out? What do you want to investigate?";
+  note.setAttribute("aria-label", "Your personal verse note");
+  note.rows = 4;
+  button(noteEditor, "Save note", () => {
+    if (saveDiscovery("note", note.value)) {
+      note.value = "";
+      noteEditor.hidden = true;
+      noteToggle.setAttribute("aria-expanded", "false");
+      noteToggle.focus({ preventScroll: true });
+    }
+  });
+  const noteToggle = button(actions, "Write a note", () => {
+    noteEditor.hidden = !noteEditor.hidden;
+    noteToggle.setAttribute("aria-expanded", String(!noteEditor.hidden));
+    if (!noteEditor.hidden) note.focus();
+  });
+  noteToggle.setAttribute("aria-expanded", "false");
 
   button(actions, "Copy verse", () => {
     copyText(text);
@@ -707,37 +832,37 @@ function closeResearch() {
       typeof navigatorAPI.investigate !== "function"
     ) {
       feedback.textContent =
-        "AI research is currently unavailable.";
+        "Research is currently unavailable.";
       return;
     }
 
     closeResearch();
 
     navigatorAPI.open("Discover");
-    navigatorAPI.investigate(question);
+    navigatorAPI.investigate(question, `${passage} ${topic}`.trim());
   }
 
-  button(actions, "Investigate with AI", () => {
+  button(actions, "Investigate passage", () => {
     investigateVerse(
-      `Conduct a detailed investigation of ${passage}. Explain its literary context, original language, historical background, relevant evidence and scholarly interpretations. Distinguish established facts from disputed conclusions and provide accurate source references.`
+      `Conduct a detailed investigation of ${passage}. Explain its literary context, original language, historical background, relevant evidence and scholarly interpretations. Distinguish established facts from disputed conclusions and provide accurate source references.`, "literary context"
     );
   });
 
   button(actions, "Understand this verse", () => {
     investigateVerse(
-      `Explain ${passage} in accessible language for someone unfamiliar with the Bible. Describe its immediate context, central message and theological significance. Distinguish the biblical text from interpretation.`
+      `Explain ${passage} in accessible language for someone unfamiliar with the Bible. Describe its immediate context, central message and theological significance. Distinguish the biblical text from interpretation.`, "context"
     );
   });
 
   button(actions, "Explore historical evidence", () => {
     investigateVerse(
-      `Investigate the historical and archaeological context of ${passage}. Identify relevant primary sources, ancient documents and material evidence where available. Explain what the evidence establishes and what it cannot establish.`
+      `Investigate the historical and archaeological context of ${passage}. Identify relevant primary sources, ancient documents and material evidence where available. Explain what the evidence establishes and what it cannot establish.`, "historical evidence"
     );
   });
 
   button(actions, "Explore deeper meaning", () => {
     investigateVerse(
-      `Examine the literary, theological and original-language significance of ${passage}. Compare relevant Christian scholarly interpretations and related Scripture without imposing unsupported meanings on the passage.`
+      `Examine the literary, theological and original-language significance of ${passage}. Compare relevant Christian scholarly interpretations and related Scripture without imposing unsupported meanings on the passage.`, "original language"
     );
   });
 }
@@ -792,7 +917,13 @@ workspace.classList.remove("db-research-closed");
 
           research.scrollTop = 0;
 
-          rememberPassage(reference.verse);
+          resumeProtected = false;
+          rememberPassage(reference);
+          requestAnimationFrame(() => {
+            if (research.classList.contains("db-drawer-open") && selectedVerse?.isConnected) {
+              researchHeader.querySelector("button")?.focus({ preventScroll: true });
+            }
+          });
         };
     }
 
@@ -802,19 +933,26 @@ workspace.classList.remove("db-research-closed");
     if (typeof originalLoad === "function") {
       window.loadBibleChapter =
         async function(...args) {
+          if (!scripture.classList.contains("hidden")) resumeProtected = false;
+          const sequence = ++loadSequence;
+          readerLoading = true;
+          readingPosition = null;
           clearResearch();
-
-          const result = await originalLoad.apply(
-            this, args
-          );
-
-          if (verses.children.length) {
-            rememberPassage();
-          }
-
           updateChapterButtons();
-
-          return result;
+          try {
+            const result = await originalLoad.apply(this, args);
+            if (sequence === loadSequence && result === true) {
+              rememberPassage({ ...currentBibleReference, verse: null });
+              refreshMarks();
+            }
+            return result;
+          } finally {
+            if (sequence === loadSequence) {
+              readerLoading = false;
+              updateChapterButtons();
+              schedulePosition();
+            }
+          }
         };
 
       const loadButton =
@@ -838,7 +976,7 @@ workspace.classList.remove("db-research-closed");
     document.addEventListener(
       "keydown",
       event => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !research.hidden && !scripture.classList.contains("hidden")) {
           closeResearch();
         }
       }
@@ -847,7 +985,10 @@ workspace.classList.remove("db-research-closed");
     const visibilityObserver =
       new MutationObserver(() => {
         if (scripture.classList.contains("hidden")) {
-          closeResearch();
+          closeResearch(false);
+        } else {
+          schedulePosition();
+          refreshMarks();
         }
       });
 
@@ -855,9 +996,16 @@ workspace.classList.remove("db-research-closed");
       attributes: true,
       attributeFilter: ["class"]
     });
+    const navigatorRoot = document.getElementById("dbNavigator");
+    if (navigatorRoot) new MutationObserver(() => {
+      if (!navigatorRoot.hidden) closeResearch(false);
+      else schedulePosition();
+    }).observe(navigatorRoot, { attributes: true, attributeFilter: ["hidden"] });
 
     applySettings();
     updateChapterButtons();
+    refreshMarks();
+    schedulePosition();
   }
 
   if (document.readyState === "loading") {

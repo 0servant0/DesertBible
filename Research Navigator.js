@@ -536,7 +536,17 @@ async function openScripture(reference) {
       return;
     }
 
+    if (reference.translation && typeof dbTranslationSelect !== "undefined") {
+      const requested = Array.from(dbTranslationSelect.options).find(option => option.value === reference.translation);
+      if (requested) dbTranslationSelect.value = requested.value;
+    }
     populateChapterOptions();
+
+    if (reference.translation && typeof dbTranslationSelect !== "undefined" &&
+        dbTranslationSelect.value !== reference.translation) {
+      say("The saved translation is unavailable for this book.");
+      return;
+    }
 
     chapter.value = String(reference.chapter);
 
@@ -549,7 +559,9 @@ async function openScripture(reference) {
 
     showView("scripture");
 
-    await loadBibleChapter();
+    const loaded = await loadBibleChapter();
+
+    if (loaded === false) return;
 
     if (
       book.value !== reference.book ||
@@ -892,6 +904,44 @@ async function openScripture(reference) {
       }
 
       say(`Saved to ${activeFolder}.`);
+    }
+
+    // Passage discoveries share the existing notebook storage and collections.
+    function passageKey(reference) {
+      return [reference.translation, reference.book, reference.chapter, reference.verse].join(":");
+    }
+
+    function savePassage(kind, reference, verseText, noteText = "") {
+      if (!reference || !reference.book || !Number.isInteger(reference.chapter) ||
+          !Number.isInteger(reference.verse) || !reference.translation || !verseText.trim()) {
+        return { ok: false, message: "This passage is not available to save." };
+      }
+      const title = `${reference.book} ${reference.chapter}:${reference.verse} (${reference.translation})`;
+      const key = passageKey(reference);
+      const base = { title, category: "Scripture", reference: { ...reference }, folder: activeFolder,
+        date: new Date().toISOString() };
+      const list = kind === "note" ? "notes" : kind === "bookmark" ? "bookmarks" : kind === "highlight" ? "highlights" : null;
+      if (!list) return { ok: false, message: "Unsupported study action." };
+      if (kind === "note" && !noteText.trim()) return { ok: false, message: "Write a note first." };
+      const old = store[list];
+      const exists = kind !== "note" && old.some(item =>
+        item.reference && passageKey(item.reference) === key && item.folder === activeFolder);
+      if (exists) return { ok: true, message: `Already saved in ${activeFolder}.` };
+      const item = { ...base, id: crypto.randomUUID(), text: kind === "note" ? noteText.trim() : verseText };
+      if (kind === "note") item.verseText = verseText;
+      if (kind === "highlight") item.color = "Yellow";
+      store[list] = [item, ...old];
+      if (!persist()) {
+        store[list] = old;
+        return { ok: false, message: "Could not save. Browser storage may be full or blocked." };
+      }
+      document.dispatchEvent(new Event("db-passage-discoveries-changed"));
+      return { ok: true, message: `Saved to ${activeFolder} in My Studies.` };
+    }
+
+    function getPassageMarks() {
+      return store.highlights.filter(item => item.reference?.translation)
+        .map(item => passageKey(item.reference));
     }
 
     function createNote(title = "", text = "") {
@@ -4554,7 +4604,7 @@ requestAnimationFrame(() => {
 let prototypeToken = "";
 let aiRequestSequence = 0;
 
-async function investigate(value) {
+async function investigate(value, publicQuery = "") {
 
   const question = String(value || "").trim();
 
@@ -4568,7 +4618,7 @@ async function investigate(value) {
   // Public visitors use the real research index. Only invited testers
   // who explicitly enable the private preview in Settings reach the AI API.
   if (!prototypeToken) {
-    return search(question);
+    return search(typeof publicQuery === "string" && publicQuery.trim() ? publicQuery : question);
   }
 
   const requestId = ++aiRequestSequence;
@@ -5472,6 +5522,12 @@ const searchTask = search(contextualSearch).catch(error => {
         "Move note to collection"
       );
 
+      if (note.reference) {
+        const excerpt = make("blockquote", note.verseText || "", panel);
+        excerpt.className = "db-study-note-quote";
+        button(actions(panel), "Return to passage", () => openScripture(note.reference));
+      }
+
       const controls = actions(panel);
 
       button(
@@ -5531,7 +5587,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
       button(
         actions(panel),
-        "Open research →",
+        item.reference ? "Return to passage →" : "Open research →",
         () => {
 
           if (item.reference) {
@@ -5542,6 +5598,14 @@ const searchTask = search(contextualSearch).catch(error => {
 
         }
       );
+
+      button(actions(panel), "Remove bookmark", () => {
+        if (!confirm("Remove this bookmark?")) return;
+        const previous = store.bookmarks;
+        store.bookmarks = previous.filter(saved => saved !== item);
+        if (!persist()) { store.bookmarks = previous; return; }
+        render();
+      });
 
     });
 
@@ -5575,9 +5639,17 @@ const searchTask = search(contextualSearch).catch(error => {
 
       button(
         actions(panel),
-        "Open research →",
-        () => openCategory(item.category)
+        item.reference ? "Return to passage →" : "Open research →",
+        () => item.reference ? openScripture(item.reference) : openCategory(item.category)
       );
+      button(actions(panel), "Remove highlight", () => {
+        if (!confirm("Remove this highlight?")) return;
+        const old = store.highlights;
+        store.highlights = old.filter(saved => saved.id !== item.id);
+        if (!persist()) { store.highlights = old; return; }
+        document.dispatchEvent(new Event("db-passage-discoveries-changed"));
+        render();
+      });
 
     });
 
@@ -6177,6 +6249,8 @@ toolbar.style.display = "none";
 
     window.DesertBibleNavigator = {
       openScripture,
+      savePassage,
+      getPassageMarks,
       investigate,
       open,
       search,

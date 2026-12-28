@@ -128,7 +128,7 @@ footer {
 }
 </style>
 <link rel="stylesheet" href="./DesertBible%20Design.css?v=26">
-<link rel="stylesheet" href="./DesertBible%20Experience.css?v=1">
+<link rel="stylesheet" href="./DesertBible%20Experience.css?v=2">
 </head>
 <body>
 <header>
@@ -319,10 +319,10 @@ footer {
 <script src="./Research%20Categories%20Part%202.js?v=25"></script>
 <script src="./Research%20Categories.js?v=21"></script>
 <script defer src="./DesertBible%20Index.js?v=1"></script>
-<script defer src="./Research%20Navigator.js?v=28"></script>
+<script defer src="./Research%20Navigator.js?v=29"></script>
 <script defer src="./DesertBible%20Foundation.js?v=2"></script>
  <script defer src="./DesertBible%20Integrity.js?v=2"></script>
-<script defer src="./DesertBible%20Study.js?v=3"></script>
+<script defer src="./DesertBible%20Study.js?v=4"></script>
   <script defer src="./DesertBible%20Literary%20Lens.js?v=1"></script>
 <script>
 
@@ -1469,7 +1469,7 @@ async function loadBibleChapter() {
 
       verse.setAttribute(
         "aria-label",
-        `${book} ${number}:${item.verse}. Open verse research`
+        `${book} ${number}:${item.verse}. ${item.text.trim()} Open verse research.`
       );
 
       const label = document.createElement("span");
