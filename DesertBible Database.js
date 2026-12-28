@@ -40,6 +40,7 @@
       );
     }
 
+    record = window.DesertBibleEvidenceReview.annotate(record);
     const citations = Array.isArray(record.citations)
       ? record.citations.filter(source => {
           try {
@@ -66,6 +67,7 @@
         ? [...record.passages]
         : [],
       citations,
+      sourceReview: record.sourceReview,
       reviewStatus: "not-independently-reviewed"
     };
 
@@ -211,6 +213,9 @@
       title: record.title,
       category: record.category,
       citationCount: citations.length,
+      sourceReview: record.sourceReview,
+      checkedSources: citations.filter(c => c.reviewStatus === "scope-checked").length,
+      generalLeads: citations.filter(c => c.linkKind === "general research lead").length,
       reviewStatus: "Not independently reviewed",
       documentationStatus: missing.length === 0
         ? "Documentation fields complete"
@@ -258,6 +263,8 @@
         item => item.missing.length === 0
       ).length,
 
+      scopedSourceCheckedRecords: assessments.filter(item => item.checkedSources > 0).length,
+      generalResearchLeads: assessments.reduce((sum,item) => sum + item.generalLeads, 0),
       independentlyVerifiedRecords: 0,
 
       records: assessments

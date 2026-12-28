@@ -195,6 +195,9 @@
         return;
       }
 
+      const covenant = make("div", null, panel, "integrity-note");
+      make("h3", "Our commitment to truth", covenant);
+      make("p", "DesertBible is founded on Jesus Christ and committed to studying Scripture faithfully (John 14:6; Acts 17:11; 1 Thessalonians 5:21). We distinguish biblical testimony, Christian convictions, historical evidence and scholarly interpretation. We will acknowledge uncertainty and correct errors rather than overstate evidence.", covenant);
       const audit = database.audit();
 
       const grid = make(
@@ -225,6 +228,9 @@
         "Independently reviewed"
       );
 
+      metric(grid, audit.scopedSourceCheckedRecords, "Records with a scoped source check");
+      metric(grid, audit.generalResearchLeads, "General research links (occurrences)");
+      make("p", "A scoped source check applies only to the stated claim or fact, not the entire record. General collection links are starting points, not claim-level citations.", panel);
       make("h3", "Citation coverage", panel);
 
       make(
@@ -282,6 +288,18 @@
         "All audited fields present"
       );
 
+      const reviewed = make("details", null, panel);
+      make("summary", "Explore scoped source checks", reviewed);
+      audit.records.filter(item=>item.checkedSources).forEach(item=>{
+        const entry = make("article", null, reviewed, "integrity-category");
+        make("strong", item.title + " · " + item.category, entry);
+        make("p", item.sourceReview.scope, entry);
+        make("small", item.id + " · " + item.sourceReview.checkedOn, entry);
+        (database.get(item.id)?.citations || []).filter(c=>c.reviewStatus==="scope-checked").forEach(c=>{
+          const link = make("a", c.title, entry); link.href=c.url; link.target="_blank"; link.rel="noopener noreferrer";
+          link.style.display="block";
+        });
+      });
       const categories = new Map();
 
       audit.records.forEach(record => {
@@ -517,7 +535,7 @@
 
             make(
               "p",
-              record.category || "Unclassified",
+              (record.category || "Unclassified") + " · " + record.id,
               entry,
               "integrity-muted"
             );

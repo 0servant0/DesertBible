@@ -798,43 +798,24 @@ async function openScripture(reference, options = {}) {
       ];
     }
 
-   function rank(item, query) {
-
+    function rank(item, query) {
+      const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
+      const range = parseResearchRange(query, counts);
+      if (range) return recordRanges(item, counts).some(r => researchRangeOverlap(range,r)) ? 100 : 0;
       const words = tokens(query);
-
       if (!words.length) return 0;
-
-      const title = normalize(item.title);
-      const text = normalize(item.searchText);
-      const passages = normalize(
-        (item.passages || []).join(" ")
-      );
-
-      let score = 0;
-      let matched = 0;
-
+      const title = new Set(researchWords(item.title));
+      const passages = new Set(researchWords((item.passages || []).join(" ")));
+      const text = new Set(researchWords(item.searchText));
+      let score = 0, matched = 0;
       for (const word of words) {
-
-        if (
-          title.includes(word) ||
-          text.includes(word) ||
-          passages.includes(word)
-        ) matched++;
-
-        if (title.includes(word)) score += 12;
-        if (passages.includes(word)) score += 8;
-        if (text.includes(word)) score += 3;
-
+        if (title.has(word)||passages.has(word)||text.has(word)) matched++;
+        if (title.has(word)) score+=12;
+        if (passages.has(word)) score+=8;
+        if (text.has(word)) score+=3;
       }
-
-      const phrase = normalize(query);
-
-      if (title.includes(phrase)) score += 35;
-      if (passages.includes(phrase)) score += 25;
-      if (text.includes(phrase)) score += 15;
-
-      return score * (matched / words.length);
-
+      if (matched < Math.ceil(words.length / 2)) return 0;
+      return score * matched / words.length;
     }
 
     let searchSequence = 0;
@@ -1008,6 +989,8 @@ async function openScripture(reference, options = {}) {
     }
 
 function renderSourceClassification(source, parent) {
+  make("p", source.reviewStatus === "scope-checked" ? `Specific source checked ${source.checkedOn}; not a full record review.` : source.linkKind === "general research lead" ? "General research lead — not a claim-level citation." : "Reference listed; not yet source-checked.", parent);
+  if (source.sourceType && !["primary","secondary","tertiary"].includes(source.sourceType)) make("small", source.sourceType, parent);
   const types = {
     primary: {
       title: "Primary source",
@@ -1142,6 +1125,11 @@ function renderSourceClassification(source, parent) {
     font-weight: 600;
   `;
 
+  if (record.sourceReview?.status === "scope-checked") {
+    make("h4", "Scope of source check", panel);
+    make("p", record.sourceReview.scope, panel);
+    make("small", `Checked ${record.sourceReview.checkedOn} · not independent peer review`, panel);
+  } else make("p", "No claim-level source check recorded.", panel);
   const fields = [
     [
       "Evidence classification",
@@ -1192,7 +1180,7 @@ function renderSourceClassification(source, parent) {
 
   const checks = [
     [
-      "Supporting citations",
+      "Listed references",
       valid.length > 0
     ],
     [
@@ -1239,7 +1227,7 @@ function renderSourceClassification(source, parent) {
 
   make(
     "p",
-    `${valid.length} supporting citation(s) listed.`,
+    `${valid.length} reference(s) listed.`,
     details
   );
 
@@ -1280,7 +1268,7 @@ function renderSourceClassification(source, parent) {
   if (!valid.length) {
     make(
       "p",
-      "No supporting citation is currently assigned to this record.",
+      "No reference is currently assigned to this record.",
       details
     );
   }
@@ -1710,7 +1698,8 @@ function renderEvidenceCard(source, parent, key) {
   body.className = "db-chat-evidence-body";
 
   const record =
-    window.DesertBibleDatabase?.get(source.id) || source;
+    window.DesertBibleDatabase?.get(source.id);
+  if (!record) { make("p", "Source is not in the research library.", body); return details; }
   renderEvidenceIntegrity(record, body);
 
   [
@@ -1734,7 +1723,7 @@ function renderEvidenceCard(source, parent, key) {
     });
   }
 
-  make("h4", "Supporting sources", body);
+  make("h4", "Source links and research leads", body);
 
   let validCitations = 0;
 
@@ -1756,6 +1745,7 @@ function renderEvidenceCard(source, parent, key) {
       link.href = url.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
+      make("small", citation.reviewStatus === "scope-checked" ? "Specific source checked" : citation.linkKind === "general research lead" ? "General research lead" : "Reference not checked", body);
 
     } catch (_) {}
   });
@@ -4245,6 +4235,18 @@ artwork.innerHTML = `
       entry
     );
 
+    const isAssistant = message.role === "assistant";
+    const systemStatus = isAssistant && (message.text === pendingResearchText || message.text === "This investigation was interrupted. Submit your question again to continue." || message.text === "Research request unsuccessful. Please try again." || message.text === "Incorrect prototype password. Please try again.");
+    if (isAssistant && !systemStatus) {
+      const checked = window.DesertBibleEvidenceReview.ground(message.text, message.sources, id => window.DesertBibleDatabase?.get(id));
+      if (!checked.ok) {
+        make("p", searchPending ? "Checking research sources…" : checked.text, entry);
+        if (!searchPending) button(entry, "Open research library", () => open("Research"));
+        return;
+      }
+      message = {...message, text:checked.text,sources:checked.sources};
+      make("p", "AI research draft — cited records matched; claims are not independently verified. Read the source notes before relying on this answer.", entry);
+    }
     const answer = make("p", null, entry);
     answer.className = "db-chat-answer";
 
@@ -4293,6 +4295,7 @@ artwork.innerHTML = `
       });
 
     if (message.role !== "assistant") return;
+    if (systemStatus && message.text !== pendingResearchText) return;
 
     const pending =
       message.text ===
@@ -4372,7 +4375,7 @@ artwork.innerHTML = `
     button(actions, "Save answer", () => {
       createNote(
         "AI research — " + message.text.slice(0, 60),
-        message.text + "\n\nSources:\n" +
+        "AI research draft — not independently verified.\n\n" + message.text + "\n\nSources:\n" +
         sources.map(source =>
           `[${source.number}] ${source.title}\n` +
           (source.citations || []).map(c =>
@@ -4385,7 +4388,7 @@ artwork.innerHTML = `
 
     button(actions, "Copy answer", async () => {
       try {
-        await navigator.clipboard.writeText(message.text);
+        await navigator.clipboard.writeText("AI research draft — not independently verified.\n\n" + message.text);
         say("Answer copied.");
       } catch (_) {
         say("Copy unavailable. Select the text manually.");
@@ -4403,7 +4406,7 @@ artwork.innerHTML = `
   if (lastQuery) {
     const library = make("details", null, thread);
     library.className = "db-chat-evidence db-search-results";
-    library.open = !prototypeToken || !conversation.length;
+    library.open = !prototypeToken || !conversation.length || !conversation.some(m => m.role === "assistant" && window.DesertBibleEvidenceReview.ground(m.text,m.sources,id => window.DesertBibleDatabase?.get(id)).ok);
 
     make(
       "summary",
@@ -4638,19 +4641,21 @@ async function investigate(value, publicQuery = "") {
     return search(typeof publicQuery === "string" && publicQuery.trim() ? publicQuery : question);
   }
 
+  const guidance = "Christ-centered Bible research. Answer directly only from relevant sources. Separate Scripture, Christian convictions, historical evidence and scholarly interpretation. Cite exact numbered local research records next to claims; never invent a source or quote. State uncertainty. No external URLs unless indexed. Current question: ";
+  if (question.length + guidance.length > 1500) { say("Please shorten the question to leave room for research guidance."); return; }
   const requestId = ++aiRequestSequence;
 
 const contextLimit = 1500;
 
 const historyBudget = Math.max(
   0,
-  contextLimit - question.length - 180
+  contextLimit - question.length - guidance.length - 80
 );
 
 const recentMessages = conversation
   .filter(message =>
     message &&
-    ["user", "assistant"].includes(message.role) &&
+    message.role === "user" &&
     typeof message.text === "string" &&
     message.text.trim() &&
     !message.text.startsWith(
@@ -4714,11 +4719,11 @@ const contextInstruction =
   "Earlier AI answers are not verified evidence. " +
   "Evaluate the current question independently.";
 
-let contextualQuestion = question;
+let contextualQuestion = guidance + question;
 
 if (contextEntries.length) {
   const candidate = [
-    `Current question: ${question}`,
+    guidance + question,
     contextInstruction,
     "Prior discussion:",
     contextEntries.join("\n")
@@ -4778,6 +4783,7 @@ const searchTask = search(contextualSearch).catch(error => {
       "https://desertbible-ai.yesitsd.workers.dev/",
       {
         method: "POST",
+        signal: AbortSignal.timeout(30000),
 
         headers: {
           "Content-Type": "application/json",
@@ -4802,7 +4808,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
     if (!response.ok) {
       throw new Error(
-        data.error || "Research service unavailable."
+        "Research service unavailable."
       );
     }
 
@@ -4810,16 +4816,15 @@ const searchTask = search(contextualSearch).catch(error => {
       throw new Error("No valid answer was returned.");
     }
 
-    pendingMessage.text = data.answer;
-
-    pendingMessage.sources =
-      Array.isArray(data.sources)
-        ? data.sources : [];
+    await searchTask;
+    const checked = window.DesertBibleEvidenceReview.ground(data.answer, data.sources, id => window.DesertBibleDatabase?.get(id));
+    pendingMessage.text = checked.text;
+    pendingMessage.sources = checked.sources;
 
   } catch (error) {
 
     pendingMessage.text =
-      "Research request unsuccessful: " + error.message;
+      error.message === "Incorrect prototype password. Please try again." ? error.message : "Research request unsuccessful. Please try again.";
 
     pendingMessage.sources = [];
 
@@ -4991,9 +4996,15 @@ const searchTask = search(contextualSearch).catch(error => {
       meta.className = "db-research-meta";
       make("span", item.evidenceType || item.kind || "Research record", meta);
       make("span", (item.citations?.length || 0) + " listed citations", meta);
-      make("span", "Not independently reviewed", meta);
+      make("span", item.sourceReview?.status === "scope-checked" ? "Scoped source check · not independently reviewed" : "Not independently reviewed", meta);
       const body = make("div", null, article);
       body.className = "db-research-body";
+      if (item.sourceReview?.status === "scope-checked") {
+        const review = make("section", null, body); review.className = "db-research-source";
+        make("h2", "What the checked sources establish", review);
+        make("p", item.sourceReview.scope, review);
+        make("small", `Checked ${item.sourceReview.checkedOn} · scoped review, not independent verification of the entire record`, review);
+      } else make("p", "Editorial research record: no specific source check recorded yet.", body);
       make("h2", "Overview", body);
       make("p", item.text || item.description, body).className = "db-record-description";
 
@@ -5044,7 +5055,8 @@ const searchTask = search(contextualSearch).catch(error => {
         const link = make("a", source.title, sourceCard);
         link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
         make("small", url.hostname + " · Opens in a new tab", sourceCard);
-        if (source.sourceType) make("small", "Listed classification: " + source.sourceType, sourceCard);
+        make("small", source.reviewStatus === "scope-checked" ? "Specific source checked" : source.linkKind === "general research lead" ? "General research lead — not direct evidence" : "Reference not yet checked", sourceCard);
+        if (source.sourceType) make("small", source.sourceType, sourceCard);
       });
       if (!item.citations?.length) make("p", "No individual citation is listed. Treat this as a starting point, not established evidence.", body);
 
