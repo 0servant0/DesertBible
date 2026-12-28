@@ -291,6 +291,13 @@
     }
 
     header.replaceChildren();
+    const skip = create("a", "Skip to main content", header, "db-skip-link");
+    const main = document.querySelector("main");
+    if (main) {
+      main.id = "db-main-content";
+      main.tabIndex = -1;
+      skip.href = "#db-main-content";
+    }
 
     const brand = create(
       "button", null, header, "db-brand"
@@ -340,16 +347,14 @@
       const target = document.getElementById(view);
 
       if (target) {
-        target.scrollIntoView({
-          behavior: "auto",
-          block: "start"
-        });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
     }
 
     function addNavigation(label, key, action) {
       const button = create("button", label, menu);
       button.type = "button";
+      button.dataset.destination = key;
       button.addEventListener("click", action);
       navigationButtons.set(key, button);
     }

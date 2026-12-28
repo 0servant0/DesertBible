@@ -40,6 +40,9 @@
     let currentTab = "Discover";
     let visibleCount = 20;
     let indexing = null;
+    let discoveryHome = true;
+    let searchPending = false;
+    let searchFailure = false;
 
     const normalize = value =>
       String(value || "")
@@ -312,12 +315,16 @@
     );
 
     const navigation = row(root);
+    navigation.classList.add("db-workspace-navigation");
+    navigation.setAttribute("role", "navigation");
+    navigation.setAttribute("aria-label", "Research workspace navigation");
     const status = make("p", "", root);
 
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
 
     const content = make("div", null, root);
+    content.className = "db-navigator-content";
 
     const say = text => {
       status.textContent = text;
@@ -805,6 +812,10 @@ async function openScripture(reference) {
       const sequence = ++searchSequence;
 
       lastQuery = query;
+      discoveryHome = false;
+      searchPending = true;
+      searchFailure = false;
+      results = [];
       visibleCount = 20;
 
       const reference = findReference(query);
@@ -827,10 +838,22 @@ async function openScripture(reference) {
       currentTab = "Discover";
 
       render();
+      window.scrollTo({ top: 0, behavior: "auto" });
 
-      await buildIndex();
+      try {
+        await buildIndex();
+      } catch (error) {
+        if (sequence !== searchSequence) return;
+        searchPending = false;
+        searchFailure = true;
+        if (currentTab === "Discover" && !discoveryHome && !root.hidden) render();
+        say("Research records could not be loaded. Please try again.");
+        console.error("Research index:", error);
+        return;
+      }
 
       if (sequence !== searchSequence) return;
+      searchPending = false;
 
       const contextualQuery =
         !reference &&
@@ -847,17 +870,10 @@ async function openScripture(reference) {
         .filter(item => item.score > 0)
         .sort((a, b) => b.score - a.score);
 
-      render();
-
-      say(
-        `${results.length.toLocaleString()} matching Research Records. ` +
-        "Matches are search results, not verified conclusions."
-      );
-
-      root.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+      if (currentTab === "Discover" && !discoveryHome && !root.hidden) {
+        render();
+        say(`${results.length.toLocaleString()} matching research records. Matches are not verified conclusions.`);
+      }
     }
 
     function saveBookmark(item) {
@@ -2939,6 +2955,7 @@ function renderInvestigationJourneys(parent) {
 function renderDiscover() {
   const panel = make("section", null, content);
   panel.className = "db-chat-workspace";
+  if (!prototypeToken) panel.classList.add("db-public-search");
 
   const header = make("div", null, panel);
   header.className = "db-chat-header";
@@ -2947,8 +2964,9 @@ function renderDiscover() {
 
   make("small", "DESERTBIBLE", branding);
   make("h3", "Research workspace", branding);
+  button(header, "Discover home", () => open("Discover"));
 
-  button(header, "New study", () => {
+  button(header, conversation.length ? "New study" : "Clear search", () => {
     if (conversation.length &&
         !confirm("Start a new investigation? Save any research you want to keep first.")) {
       return;
@@ -2959,6 +2977,9 @@ function renderDiscover() {
 
     conversation = [];
     results = [];
+    discoveryHome = true;
+    searchPending = false;
+    searchFailure = false;
     lastQuery = "";
     lastReference = null;
     chatDraft = "";
@@ -2984,7 +3005,7 @@ function renderDiscover() {
   chatScroll = thread.scrollTop;
 }, { passive: true });
 
-    if (!conversation.length && !lastQuery) {
+    if (discoveryHome || (!conversation.length && !lastQuery)) {
       
     const welcome = make("div", null, content);
 
@@ -2999,7 +3020,7 @@ panel.classList.add("db-home-search");
 
     make(
       "small",
-      "SCRIPTURE • HISTORY • DISCOVERY",
+      "CONSUME THE WORD · EXPLORE HIS EVIDENCE",
       hero
     );
 
@@ -3011,28 +3032,30 @@ panel.classList.add("db-home-search");
 
     make(
       "p",
-      "Explore ancient civilizations, investigate historical evidence, uncover the meaning of biblical languages, and experience Scripture through a deeper understanding of its world.",
+      "Read the Bible. Examine the history and evidence. Make every discovery part of your own study.",
       hero
     );
 
     const actions = make("div", null, hero);
     actions.className = "db-discovery-actions";
 
-    button(actions, "Begin reading", () => {
-      openScripture({
-        book: "Genesis",
-        chapter: 1,
-        verse: 1
+    button(actions, "Read Scripture", () => {
+      document.querySelector('.db-main-navigation [data-destination="scripture"]')?.click();
+    });
+
+    button(actions, "Research library", () => {
+      document.querySelector('.db-main-navigation [data-destination="categories"]')?.click();
+    });
+
+    button(actions, "My studies", () => open("Notebook"));
+
+    if (conversation.length || lastQuery) {
+      button(actions, "Resume research", () => {
+        discoveryHome = false;
+        render();
+        root.scrollIntoView({block:"start", behavior:"auto"});
       });
-    });
-
-    button(actions, "Ask a research question", () => {
-     const composer = content.querySelector(
-  ".db-home-research textarea"
-);
-
-      if (composer) composer.focus();
-    });
+    }
 
     const featuredDiscoveries = [
   {
@@ -3115,6 +3138,10 @@ panel.classList.add("db-home-search");
     question:
       "Investigate the Siloam Inscription and Hezekiah's Tunnel, their dating, archaeological context, biblical connections and uncertainties."
   }
+];
+
+const featuredSearchTerms = [
+  "Pontius Pilate", "Great Isaiah Scroll", "Lachish", "Tel Dan Stele", "Siloam Inscription"
 ];
 
 const featured = make(
@@ -3206,7 +3233,7 @@ function renderFeaturedDiscovery() {
   button(
     actions,
     "Investigate the evidence",
-    () => investigate(discovery.question)
+    () => investigate(prototypeToken ? discovery.question : featuredSearchTerms[featuredIndex])
   );
 
   button(
@@ -3248,7 +3275,7 @@ button(
   }
 );
 
-renderFeaturedDiscovery();  
+renderFeaturedDiscovery();
 
       const dailySection = make("section", null, welcome);
 dailySection.className = "db-daily-discovery";
@@ -3468,7 +3495,7 @@ make(
 button(
   discoveryCard,
   "Explore today's discovery",
-  () => investigate(dailyDiscovery.question)
+  () => investigate(prototypeToken ? dailyDiscovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(dailyDiscovery)])
 );
 
 button(
@@ -3799,7 +3826,7 @@ function renderDiscoveryProgress() {
       "Begin investigation",
       () => {
         trackDiscovery(nextDiscovery);
-        investigate(nextDiscovery.question);
+        investigate(prototypeToken ? nextDiscovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(nextDiscovery)]);
       }
     );
   } else {
@@ -3851,7 +3878,7 @@ function renderDiscoveryProgress() {
 
       button(actions, "Revisit", () => {
         trackDiscovery(discovery);
-        investigate(discovery.question);
+        investigate(prototypeToken ? discovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(discovery)]);
       });
 
       button(actions, "Read Scripture", () => {
@@ -4063,12 +4090,6 @@ artwork.innerHTML = `
   </svg>
 `;
 
-      const top = make("div", null, tile);
-      top.className = "db-discovery-tile-top";
-
-      make("span", journey.icon, top);
-      make("small", journey.number, top);
-
       make("small", journey.label, tile);
       make("h3", journey.title, tile);
       make("p", journey.description, tile);
@@ -4080,7 +4101,17 @@ artwork.innerHTML = `
       ).className = "db-discovery-link";
 
       tile.addEventListener("click", () => {
-        investigate(journey.question);
+        if (prototypeToken) {
+          investigate(journey.question);
+          return;
+        }
+        const categories = {
+          "01": "Archaeology", "03": "Original languages",
+          "04": "Historical timeline", "05": "Manuscripts"
+        };
+        if (categories[journey.number]) openCategory(categories[journey.number]);
+        else if (journey.number === "02") search("Jesus");
+        else search("historical evidence");
       });
     });
 
@@ -4304,16 +4335,28 @@ artwork.innerHTML = `
   // Preserve independent research search results.
   if (lastQuery) {
     const library = make("details", null, thread);
-    library.className = "db-chat-evidence";
+    library.className = "db-chat-evidence db-search-results";
+    library.open = !prototypeToken || !conversation.length;
 
     make(
       "summary",
-      `Research library · ${results.length} matching records`,
+      searchPending ? "Searching the research library…" :
+        searchFailure ? "Research library unavailable" :
+        `Research library · ${results.length} matching records`,
       library
     );
 
     const body = make("div", null, library);
     body.className = "db-chat-evidence-body";
+
+    make("h2", `Results for “${lastQuery}”`, body);
+    if (searchPending) make("p", "Loading the research index…", body);
+    if (searchFailure) {
+      make("p", "Research records could not be loaded.", body);
+      button(body, "Try again", () => search(lastQuery));
+    } else if (!searchPending && !results.length && !findReference(lastQuery)) {
+      make("p", "No matching records. Try a person's name, an artifact, or a Bible reference such as John 18:28.", body);
+    }
 
     const reference = findReference(lastQuery);
 
@@ -4341,6 +4384,9 @@ artwork.innerHTML = `
 
   const composer = make("div", null, panel);
   composer.className = "db-chat-composer";
+  if (!prototypeToken && !panel.classList.contains("db-home-search")) {
+    panel.insertBefore(composer, thread);
+  }
 
   if (panel.classList.contains("db-home-search")) {
   const homepage = content.querySelector(
@@ -4362,17 +4408,22 @@ artwork.innerHTML = `
 
     make(
       "small",
-      "DESERTBIBLE RESEARCH INTELLIGENCE",
+      "SEARCH SCRIPTURE & RESEARCH",
       searchSection
     );
 
     make(
       "h2",
-      "What would you like to discover?",
+      "What would you like to investigate?",
       searchSection
     );
 
     searchSection.appendChild(composer);
+    const examples = make("div", null, searchSection);
+    examples.className = "db-search-examples";
+    for (const example of ["John 18:28", "Pilate Stone", "Dead Sea Scrolls"]) {
+      button(examples, example, () => investigate(example));
+    }
 
     panel.hidden = true;
   }
@@ -4380,13 +4431,13 @@ artwork.innerHTML = `
 
   const query = make("textarea", null, composer);
 
-  query.value = chatDraft;
+  query.value = chatDraft || (!prototypeToken && !discoveryHome ? lastQuery : "");
 
-  query.placeholder = conversation.length
-    ? "Continue your investigation…"
-    : "What would you like to investigate?";
+  query.placeholder = prototypeToken
+    ? "Ask your research question…"
+    : "Try John 18:28, the Pilate Stone, or the Dead Sea Scrolls";
 
-  query.setAttribute("aria-label", "Ask DesertBible");
+  query.setAttribute("aria-label", prototypeToken ? "Ask DesertBible" : "Search Scripture and research");
   query.maxLength = 1500;
   query.rows = 2;
 
@@ -4444,10 +4495,9 @@ query.focus();
     }
   });
 
-  const submit = button(actions, "↑", submitQuestion);
-
-  submit.className = "db-chat-send";
-  submit.setAttribute("aria-label", "Send research question");
+  const submit = button(actions, prototypeToken ? "Ask Navigator ↑" : "Search research →", submitQuestion);
+  submit.className = "db-chat-send db-research-submit";
+  submit.setAttribute("aria-label", prototypeToken ? "Send research question" : "Search research");
 
   query.addEventListener("keydown", event => {
     if (
@@ -4462,7 +4512,9 @@ query.focus();
 
   make(
     "small",
-   "Conversations are saved on this device. Select New study to clear the saved conversation.",
+    prototypeToken
+      ? "Private AI preview · Verify every claim. Conversations are saved on this device."
+      : "Search existing research records and passages. AI Research Assistant — coming soon.",
     composer
   );
 const moveToQuestion = chatFollowLatest;
@@ -4513,14 +4565,10 @@ async function investigate(value) {
     return;
   }
 
+  // Public visitors use the real research index. Only invited testers
+  // who explicitly enable the private preview in Settings reach the AI API.
   if (!prototypeToken) {
-
-    prototypeToken = prompt(
-      "Enter your DesertBible prototype access password:"
-    ) || "";
-
-    if (!prototypeToken) return;
-
+    return search(question);
   }
 
   const requestId = ++aiRequestSequence;
@@ -5864,6 +5912,31 @@ const searchTask = search(contextualSearch).catch(error => {
         }
       });
 
+      const preview = card(content);
+      make("h3", "AI Research Assistant — coming soon", preview);
+      make("p", "The public prototype searches existing research. Invited testers can enable the private AI preview for this session.", preview);
+      const testerAccess = make("details", null, preview);
+      make("summary", "Invited tester access", testerAccess);
+      const password = make("input", null, testerAccess);
+      password.type = "password";
+      password.autocomplete = "off";
+      password.placeholder = "Prototype access password";
+      password.setAttribute("aria-label", "Prototype access password");
+      const previewStatus = make("p", prototypeToken ? "Private preview enabled for this session." : "The password is verified by the service when a question is submitted.", testerAccess);
+      previewStatus.setAttribute("role", "status");
+      button(testerAccess, "Enable private preview", () => {
+        const token = password.value.trim();
+        if (!token) { previewStatus.textContent = "Enter your invited tester password."; return; }
+        prototypeToken = token;
+        password.value = "";
+        open("Discover");
+      });
+      if (prototypeToken) button(testerAccess, "Disable private preview", () => {
+        prototypeToken = "";
+        password.value = "";
+        render();
+      });
+
       const backup = card(content);
 
       make("h3", "Backup and restoration", backup);
@@ -5960,7 +6033,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
       make(
         "p",
-        "The Navigator retrieves existing material rather than generating theological or historical answers. Search matches are not evidence of accuracy. Consult the complete research workspace and its cited sources before drawing conclusions.",
+        "Public search retrieves existing research material. The optional private AI preview may generate explanations; its answers and search matches are not verified evidence. Consult the complete research workspace and its cited sources before drawing conclusions.",
         integrity
       );
 
@@ -5987,14 +6060,16 @@ const searchTask = search(contextualSearch).catch(error => {
 
       const isDiscoveryHome =
   currentTab === "Discover" &&
-  !conversation.length &&
-  !lastQuery;
+  (discoveryHome || (!conversation.length && !lastQuery));
 
 root.classList.toggle(
   "db-discover-mode",
   isDiscoveryHome
 );
 
+      // The primary site navigation already exposes Discover, My Studies
+      // and Settings. Keep tool tabs within workspaces, not on the home screen.
+      navigation.hidden = isDiscoveryHome;
       tabs.forEach(tab => {
         const control = button(navigation, tab, () => {
           open(tab);
@@ -6010,9 +6085,7 @@ root.classList.toggle(
         }
       });
 
-      button(navigation, "Close", () => {
-        root.hidden = true;
-      });
+      // Discover home and the site navigation replace the ambiguous Close action.
 
       applySettings();
 
@@ -6049,13 +6122,10 @@ root.classList.toggle(
 
     function open(tab = "Discover") {
       currentTab = tab;
+      if (tab === "Discover") discoveryHome = true;
       root.hidden = false;
       render();
-
-      root.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     // Replace the original category-filter search input.

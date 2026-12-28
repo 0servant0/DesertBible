@@ -1,0 +1,134 @@
+/* Phase 2: unified entry points and editorial visual identity.
+   Hero image is a generated, illustrative scene, not historical evidence. */
+body > header .db-skip-link {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  z-index: 500;
+  padding: 12px 16px;
+  background: #c9aa70;
+  color: #101210;
+  border-radius: 8px;
+  transform: translateY(-160%);
+}
+body > header .db-skip-link:focus { transform: translateY(0); }
+#db-main-content:focus { outline: none; }
+body > main > .layout { grid-template-columns: minmax(0, 1fr); }
+body > main > .layout > nav { display: none !important; }
+body > main > .layout > .content { width:100%; min-width:0; }
+body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto; }
+#dbNavigator .db-workspace-navigation[hidden] { display: none !important; }
+#dbNavigator .db-workspace-navigation { gap: 6px; border-bottom: 1px solid var(--dbn-line); padding-bottom: 12px; }
+#dbNavigator .db-workspace-navigation button { min-height:44px; padding: 8px 13px; font-size:.84em; }
+#dbNavigator .db-workspace-navigation button[aria-pressed="true"] { font-weight:700; border-color:var(--dbn-gold); }
+#dbNavigator.db-discover-mode { width:100%; max-width:1320px; padding:0; }
+#dbNavigator.db-discover-mode > p:empty { display:none; }
+#dbNavigator.db-discover-mode .db-discovery-home { display:flex; flex-direction:column; gap:24px; color:var(--dbn-text); }
+#dbNavigator .db-discovery-hero {
+  position:relative;
+  isolation:isolate;
+  min-height: 345px;
+  padding: clamp(30px, 5vw, 65px);
+  border: 1px solid #484234;
+  border-radius: 24px;
+  background-color:#181a15;
+  background-image:linear-gradient(90deg,rgba(15,17,14,.98) 0%,rgba(15,17,14,.92) 34%,rgba(15,17,14,.65) 57%,rgba(15,17,14,.18) 100%),url("./assets/discovery-hero.webp");
+  background-size:cover;
+  background-position:center,right 48%;
+  color:#f4f0e7;
+  overflow:hidden;
+}
+#dbNavigator .db-discovery-hero h1 { max-width: 650px; font-size:clamp(40px,4.7vw,68px); letter-spacing:-.045em; margin:14px 0 15px; line-height:1.08; color:#f5f0e6; text-wrap:balance; }
+#dbNavigator .db-discovery-hero p { max-width:540px; color:#e0dbce; font-size:17px; margin:0; line-height:1.65; }
+#dbNavigator .db-discovery-hero small { color:#e3c68e; font-size:11px; letter-spacing:1.2px; }
+#dbNavigator .db-discovery-hero .db-discovery-actions { gap:9px; margin-top:25px; }
+#dbNavigator .db-discovery-hero .db-discovery-actions button { min-height:48px; font-size:14px; font-weight:600; border:1px solid #817458; background:rgba(15,17,14,.81); color:#f5f0e6; padding:10px 18px; }
+#dbNavigator .db-discovery-hero .db-discovery-actions button:first-child { border-color:#e0be80; background:#d4b47b; color:#141610; }
+#dbNavigator .db-home-research { margin:0; padding:clamp(19px,3vw,32px); background:var(--dbn-panel); color:var(--dbn-text); border:1px solid var(--dbn-line); border-radius:20px; }
+#dbNavigator .db-home-research > small { color:var(--dbn-gold); letter-spacing:1.1px; }
+#dbNavigator .db-home-research h2 { margin:7px 0 17px; font-size:clamp(25px,3vw,36px); color:var(--dbn-text); }
+#dbNavigator .db-home-research textarea { min-height:64px; padding:14px; resize:vertical; background:var(--dbn-bg); border-color:var(--dbn-line); color:var(--dbn-text); }
+#dbNavigator .db-home-research .db-chat-composer > small,
+#dbNavigator .db-chat-composer > small { color:var(--dbn-muted); font-size:12px; letter-spacing:0; line-height:1.55; text-align:left; }
+#dbNavigator .db-chat-composer .db-research-submit {
+  width:auto; min-width:140px; height:auto; min-height:44px; padding:10px 18px; font-size:14px; font-weight:700;
+  border-radius:10px; background:#d4b47b; color:#13150f; margin-left:auto;
+}
+#dbNavigator .db-search-examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+#dbNavigator .db-search-examples button { min-height:44px; font-size:13px; padding:7px 12px; border-radius:999px; border-color:var(--dbn-line); color:var(--dbn-text); background:var(--dbn-bg); }
+#dbNavigator .db-search-examples button:hover { border-color:var(--dbn-gold); }
+#dbNavigator .db-chat-workspace.db-public-search:not(.db-home-search) { height:auto; max-height:none; min-height:0; overflow:visible; }
+#dbNavigator .db-public-search .db-chat-thread { max-height:none; overflow:visible; flex:auto; padding-bottom:12px !important; }
+#dbNavigator .db-public-search .db-chat-composer { border-bottom:1px solid var(--dbn-line); border-top:0; }
+#dbNavigator .db-public-search .db-search-results { margin-top:0; }
+#dbNavigator .db-public-search .db-search-results h2 { font-size:clamp(21px,3vw,30px); overflow-wrap:anywhere; }
+#dbNavigator .db-discovery-home .db-featured-discovery,
+#dbNavigator .db-discovery-home .db-daily-discovery,
+#dbNavigator .db-discovery-home .db-discovery-heading,
+#dbNavigator .db-discovery-home .db-discovery-tools,
+#dbNavigator .db-discovery-home .db-discovery-standard { margin:0; }
+#dbNavigator .db-featured-content { min-height:0; padding:clamp(20px,3.5vw,35px); }
+#dbNavigator .db-featured-content h2 { font-size:clamp(27px,3.6vw,43px); }
+#dbNavigator .db-featured-navigation { padding:12px 22px; }
+#dbNavigator .db-discovery-grid { gap:14px; }
+#dbNavigator button.db-discovery-tile { min-height:0; padding:18px; gap:5px; border-radius:16px; }
+#dbNavigator .db-discovery-artwork { width:calc(100% + 36px); height:125px; margin:-18px -18px 12px; }
+#dbNavigator .db-discovery-tile h3 { font-size:23px; }
+#dbNavigator .db-discovery-tile p { margin-bottom:14px; }
+#dbNavigator .db-discovery-tile .db-discovery-link { padding-top:12px; }
+#categoryGrid .category .number { display:none; }
+#categoryGrid .category { min-width:0; }
+#dbNavigator[data-theme="light"] .db-featured-discovery,
+#dbNavigator[data-theme="light"] .db-daily-card,
+#dbNavigator[data-theme="light"] .db-discovery-tile,
+#dbNavigator[data-theme="light"] .db-discovery-tools,
+#dbNavigator[data-theme="contrast"] .db-featured-discovery,
+#dbNavigator[data-theme="contrast"] .db-daily-card,
+#dbNavigator[data-theme="contrast"] .db-discovery-tile,
+#dbNavigator[data-theme="contrast"] .db-discovery-tools { background:var(--dbn-panel); color:var(--dbn-text); border-color:var(--dbn-line); }
+#dbNavigator[data-theme="light"] .db-discovery-tile p,
+#dbNavigator[data-theme="light"] .db-featured-content > p,
+#dbNavigator[data-theme="light"] .db-daily-card p,
+#dbNavigator[data-theme="contrast"] .db-discovery-tile p,
+#dbNavigator[data-theme="contrast"] .db-featured-content > p,
+#dbNavigator[data-theme="contrast"] .db-daily-card p { color:var(--dbn-muted); }
+@media (max-width: 900px) {
+  body > header .db-main-navigation button { padding-inline:8px; }
+}
+@media (max-width:720px) {
+  body > main { padding-top: 12px; padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
+  #dbNavigator.db-discover-mode .db-discovery-home { gap:16px; }
+  #dbNavigator .db-discovery-hero {
+    min-height:0;
+    padding:28px 20px 23px;
+    background-image:linear-gradient(90deg,rgba(15,17,14,.96),rgba(15,17,14,.79) 68%,rgba(15,17,14,.64)),url("./assets/discovery-hero.webp");
+    background-position:center,65% center;
+    border-radius:17px;
+  }
+  #dbNavigator .db-discovery-hero h1 { font-size:clamp(34px,9vw,47px); max-width:540px; }
+  #dbNavigator .db-discovery-hero p { font-size:15px; }
+  #dbNavigator .db-discovery-hero .db-discovery-actions { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:8px; }
+  #dbNavigator .db-discovery-hero .db-discovery-actions button { padding:10px 9px; font-size:13px; }
+  #dbNavigator .db-discovery-hero .db-discovery-actions button:first-child { grid-column:1/-1; }
+  #dbNavigator .db-home-research { border-radius:16px; padding:18px; }
+  #dbNavigator .db-home-research h2 { font-size:27px; }
+  #dbNavigator .db-home-research textarea { min-height:80px; }
+  #dbNavigator .db-featured-content { padding:20px; }
+  #dbNavigator .db-featured-navigation { padding:12px; }
+  #dbNavigator .db-discovery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  #dbNavigator button.db-discovery-tile { padding:14px; }
+  #dbNavigator .db-discovery-artwork { width:calc(100% + 28px); height:95px; margin:-14px -14px 10px; }
+  #dbNavigator .db-discovery-tile h3 { font-size:20px; line-height:1.25; }
+  #dbNavigator .db-discovery-tile p { font-size:13px; line-height:1.55; }
+  #dbNavigator .db-discovery-tile small { font-size:10px; letter-spacing:.6px; }
+  #dbNavigator .db-workspace-navigation button { flex:1 1 auto; font-size:13px; min-height:44px; }
+  body > header .db-main-navigation button { min-width:0; padding-inline:2px; }
+}
+@media (max-width:360px) {
+  #dbNavigator .db-discovery-grid { grid-template-columns:minmax(0, 1fr); }
+  #dbNavigator .db-discovery-artwork { height:120px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; }
+  #dbNavigator button.db-discovery-tile:hover { transform:none; }
+}
