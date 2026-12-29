@@ -497,3 +497,167 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
 @media(prefers-reduced-motion:reduce){#dbStudyResearch .db-translation-card{animation:none}#dbStudyResearch .db-verse-paths .category{transition:none}}
 
 #dbNavigator .db-verse-match-label{display:block;padding:8px 12px;margin:10px 0 3px;border-left:3px solid var(--dbn-gold,#c9aa70);background:#c9aa7010;overflow-wrap:anywhere}
+
+/* Discover: the investigation room. Decorative strings connect personal
+   study cards to the board, never historical claims to one another. */
+#dbNavigator.db-discover-mode {
+  border:0; background:transparent; box-shadow:none;
+}
+#dbNavigator.db-discover-mode .db-investigation-world {
+  --board-cream:#f6ead6; --board-ink:#2c241b; --board-gold:#e2bf83;
+  display:flex; gap:0; position:relative; isolation:isolate;
+  border:1px solid #64523b; border-radius:24px; overflow:hidden;
+  background:#201a15 url("./assets/investigation-room.webp") center top / 100% auto no-repeat;
+  box-shadow:0 20px 70px #0005;
+  color:var(--board-cream);
+}
+#dbNavigator .db-investigation-world .db-board-hero {
+  background:linear-gradient(90deg,#17130fe8 0%,#17130fa8 55%,#17130f35 100%);
+  padding:clamp(25px,4.5vw,58px) clamp(20px,4.5vw,60px) clamp(18px,3vw,34px);
+  border:0; border-radius:0; min-height:0; overflow:visible;
+}
+#dbNavigator .db-board-hero h1 {
+  font-family:Georgia,"Times New Roman",serif; font-weight:400;
+  font-size:clamp(42px,6vw,75px); letter-spacing:-.055em; line-height:1.03;
+  margin:10px 0 12px; text-wrap:balance; max-width:900px;
+}
+#dbNavigator .db-board-hero > p { max-width:610px; font-size:clamp(15px,1.6vw,18px); }
+#dbNavigator .db-board-hero .db-board-shortcuts {
+  display:flex; flex-wrap:wrap; gap:9px; margin:20px 0 0;
+}
+#dbNavigator .db-board-hero .db-board-shortcuts button {
+  background:#201a16e8; border:1px solid #b99563; color:#f6ead6;
+  font-size:14px; min-height:44px; padding:9px 17px; border-radius:8px;
+}
+#dbNavigator .db-board-hero .db-board-shortcuts button:first-child {background:#e2bf83;color:#221a11;}
+#dbNavigator .db-board-hero .db-home-research {
+  margin:24px 0 0; max-width:820px; padding:18px 20px 15px;
+  color:#f6ead6; background:#171611e8; border:1px solid #97805d; border-radius:12px;
+  box-shadow:0 8px 26px #0005;
+}
+#dbNavigator .db-board-hero .db-home-research h2 {
+  color:#f6ead6; font-family:Georgia,serif; font-size:clamp(21px,2.5vw,29px);
+  letter-spacing:-.015em; margin:0 0 10px; line-height:1.25;
+}
+#dbNavigator .db-board-hero .db-home-research .db-chat-composer {
+  padding:0; margin:0; border:0; background:transparent;
+}
+#dbNavigator .db-board-hero .db-home-research textarea {
+  border:1px solid #8d795a; background:#29251e; color:#fff7e9;
+  border-radius:8px; min-height:56px; padding:12px; font-size:16px;
+}
+#dbNavigator .db-board-hero .db-home-research textarea::placeholder {color:#c5b9a6;}
+#dbNavigator .db-board-hero .db-chat-composer > small { color:#d1c5b3; font-size:12px; }
+#dbNavigator .db-board-hero .db-chat-composer button:not(.db-research-submit),
+#dbNavigator .db-board-hero .db-search-examples button {background:#2b251d;color:#f4e7d0;border:1px solid #806e54;}
+#dbNavigator .db-board-hero .db-search-examples {margin-top:8px;gap:6px;}
+#dbNavigator .db-board-hero .db-search-examples button {font-size:12px;min-height:36px;padding:6px 11px;}
+#dbNavigator .db-investigation-board {
+  padding:clamp(22px,4vw,50px) clamp(20px,4.5vw,60px) 22px;
+  background:
+    linear-gradient(180deg,#291c1480,#39281bea 25%,#271d16f7 100%),
+    repeating-linear-gradient(120deg,#6d4c30 0 1px,#503720 1px 3px,#6a4b30 3px 5px);
+  border-top:1px solid #a2855c;
+}
+#dbNavigator .db-board-heading {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  margin-bottom:20px;
+}
+#dbNavigator .db-board-heading h2 {font:400 clamp(26px,3.7vw,39px)/1.17 Georgia,serif;color:#f6ead6;margin:0 0 5px;letter-spacing:-.035em;}
+#dbNavigator .db-board-heading p {font-size:14px;color:#e0d0bb;margin:0;}
+#dbNavigator .db-board-stage {position:relative;display:grid;gap:35px;min-width:0;}
+#dbNavigator .db-board-question {
+  width:min(100%,760px); justify-self:center; text-align:center; z-index:1;
+  background:linear-gradient(135deg,#fff2d8,#eddbb8) !important;
+  box-shadow:0 12px 25px #0006, inset 0 0 28px #9c68321a;
+}
+#dbNavigator .db-board-question h3 {font-size:clamp(22px,3vw,33px);line-height:1.22;margin:9px 0 16px;text-wrap:balance;}
+#dbNavigator .db-board-trail {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px);
+  position:relative;align-items:stretch;
+}
+#dbNavigator .db-board-trail::before {
+  content:"";position:absolute;top:-19px;left:16.66%;right:16.66%;height:19px;
+  border:1px solid #d4a775;border-bottom:0;pointer-events:none;opacity:.9;
+}
+#dbNavigator .db-board-trail::after {content:"";position:absolute;top:-35px;left:50%;height:35px;border-left:1px solid #d4a775;pointer-events:none;}
+#dbNavigator .db-board-pin {
+  position:relative; min-width:0; color:#2c241b; box-sizing:border-box; padding:23px 21px 18px;
+  background:linear-gradient(145deg,#f9edd5,#e6d5b5);
+  border:1px solid #bfa57c; border-radius:3px; box-shadow:0 9px 18px #100a0790;
+  display:flex;flex-direction:column; align-items:flex-start;
+  overflow-wrap:anywhere;
+}
+#dbNavigator .db-board-pin::before {
+  content:"";position:absolute;z-index:2;top:-7px;left:50%;width:12px;height:12px;
+  background:radial-gradient(circle at 35% 30%,#f4c591,#974c2d 47%,#4d2416 80%);
+  border-radius:50%;box-shadow:2px 4px 5px #0007;transform:translateX(-50%);pointer-events:none;
+}
+#dbNavigator .db-board-question {align-items:center;}
+#dbNavigator .db-board-pin small {color:#755230;text-transform:uppercase;letter-spacing:.095em;font-weight:700;font-size:11px;line-height:1.45;}
+#dbNavigator .db-board-pin h3 {font-family:Georgia,serif;font-weight:400;color:#2b2118;line-height:1.24;margin:8px 0 10px;}
+#dbNavigator .db-board-trail .db-board-pin h3 {font-size:clamp(21px,2.5vw,27px);}
+#dbNavigator .db-board-pin p {color:#4b3c2d;font-size:14px;line-height:1.6;margin:0 0 16px;}
+#dbNavigator .db-board-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+#dbNavigator .db-board-pin .db-board-action {
+  min-height:44px; border:1px solid #927b59; color:#392c1c; background:#f8ecd6;
+  border-radius:6px; padding:8px 14px; font-size:13px;font-weight:650;text-align:left;white-space:normal;
+}
+#dbNavigator .db-board-pin .db-board-action.db-board-primary {color:#fff3dc;background:#34271a;border-color:#34271a;}
+#dbNavigator .db-board-trail .db-board-action:first-of-type {margin-top:auto;}
+#dbNavigator .db-board-trail .db-board-action + .db-board-action {margin-top:8px;}
+#dbNavigator .db-board-heading button,#dbNavigator .db-board-footer button {border:1px solid #ad9675;background:#33271e;color:#f6ead6;border-radius:6px;min-height:44px;font-size:13px;padding:7px 12px;}
+#dbNavigator .db-board-case-image {
+  width:calc(100% + 42px);height:100px;margin:-23px -21px 14px;
+  background:linear-gradient(0deg,#33271920,#0000),url("./assets/history-4.webp") center 47% / cover;
+}
+#dbNavigator .db-board-footer {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:23px;}
+#dbNavigator .db-board-footer small {color:#e3d3bb;font-size:12px;line-height:1.6;letter-spacing:0;}
+#dbNavigator .db-investigation-world button:focus-visible,#dbNavigator .db-investigation-world textarea:focus-visible {outline:3px solid #dd9e43;outline-offset:3px;}
+#dbNavigator .db-investigation-world button:hover {filter:brightness(1.08);}
+.db-board-reveal {
+  position:fixed;inset:0;z-index:2147483000;pointer-events:none;
+  background: #030302;animation:dbBoardLights 1.15s cubic-bezier(.34,.1,.21,1) forwards;
+}
+@keyframes dbBoardLights {
+  0%,12% {opacity:1;clip-path:inset(0 0 0 0);}
+  40% {opacity:.96;clip-path:inset(0 0 0 0);}
+  70% {opacity:.45;}
+  100% {opacity:0;}
+}
+@media(max-width:720px) {
+  #dbNavigator.db-discover-mode .db-investigation-world {border-radius:16px;background-size:auto 560px;background-position:65% top;}
+  #dbNavigator .db-investigation-world .db-board-hero {padding:25px 16px 20px;background:linear-gradient(90deg,#17130feb,#17130f7a);}
+  #dbNavigator .db-board-hero h1 {font-size:clamp(39px,9.5vw,51px);}
+  #dbNavigator .db-board-hero .db-board-shortcuts {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:16px;}
+  #dbNavigator .db-board-hero .db-board-shortcuts button {font-size:13px;min-height:46px;padding:8px;}
+  #dbNavigator .db-board-hero .db-home-research {margin-top:16px;padding:14px 12px;}
+  #dbNavigator .db-board-hero .db-search-examples {display:none;}
+  #dbNavigator .db-investigation-board {padding:20px 14px;}
+  #dbNavigator .db-board-stage {gap:24px;}
+  #dbNavigator .db-board-trail {grid-template-columns:1fr;gap:24px;}
+  #dbNavigator .db-board-trail::before {left:50%;right:auto;top:-24px;height:24px;border-right:0;}
+  #dbNavigator .db-board-trail::after {display:none;}
+  #dbNavigator .db-board-trail .db-board-pin:not(:first-child)::after {content:"";position:absolute;top:-24px;left:50%;height:17px;border-left:1px solid #d4a775;}
+  #dbNavigator .db-board-heading {gap:8px;}
+  #dbNavigator .db-board-heading button {display:none;}
+  #dbNavigator .db-board-pin {padding:20px 17px 17px;}
+  #dbNavigator .db-board-case-image {width:calc(100% + 34px);margin:-20px -17px 13px;height:125px;}
+}
+#dbNavigator[data-theme="contrast"] .db-investigation-world,
+#dbNavigator[data-theme="contrast"] .db-board-hero,
+#dbNavigator[data-theme="contrast"] .db-investigation-board {background:#000!important;border-color:#fff;}
+#dbNavigator[data-theme="contrast"] .db-board-pin {background:#fff!important;border-color:#fff;color:#000;}
+#dbNavigator[data-theme="contrast"] .db-board-pin :is(h3,p,small) {color:#000;}
+#dbNavigator[data-theme="contrast"] .db-board-pin::before,
+#dbNavigator[data-theme="contrast"] .db-board-case-image {display:none;}
+@media(prefers-reduced-motion:reduce) {.db-board-reveal{display:none!important;animation:none!important;}}
+.db-board-reveal::after {
+  content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 64% 28%,transparent 12%,#030302ee 95%);
+  animation:dbBoardAperture 1.12s ease-out forwards;
+}
+@keyframes dbBoardAperture {
+  0%,20% {clip-path:inset(0);opacity:1;}
+  65% {clip-path:inset(8% 4% round 5%);opacity:.55;}
+  100% {clip-path:inset(45% 45% round 40%);opacity:0;}
+}

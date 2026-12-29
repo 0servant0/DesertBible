@@ -3019,6 +3019,179 @@ function renderInvestigationJourneys(parent) {
   renderEvidenceChallenge(body);
 }
     
+    // Discover reflects the user's actual saved work; it never invents evidence
+    // or silently submits private notes to the invited AI service.
+    function boardText(value, limit = 180) {
+      const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+      return text.length > limit ? text.slice(0, limit - 1).trimEnd() + "…" : text;
+    }
+    function boardRecent(items, predicate = () => true) {
+      return (Array.isArray(items) ? items : []).filter(item => item && predicate(item))
+        .slice().sort((a,b) => (Date.parse(b.updated || b.date) || 0) - (Date.parse(a.updated || a.date) || 0))[0] || null;
+    }
+    function boardModel(data) {
+      const notes = Array.isArray(data.notes) ? data.notes : [];
+      const note = boardRecent(notes, n => Boolean(boardText(n.title) || boardText(n.text)));
+      const unresolved = boardRecent(notes, n => n.noteType === "Question" && !n.resolved && Boolean(boardText(n.title) || boardText(n.text)));
+      const focus = unresolved || boardRecent(notes, n => !(n.noteType === "Question" && n.resolved) && Boolean(boardText(n.title) || boardText(n.text)));
+      const saved = boardRecent([...(data.bookmarks || []).map(item => ({...item, boardKind:"Bookmark"})), ...(data.highlights || []).map(item => ({...item,boardKind:"Highlight"}))], n => Boolean(boardText(n.title) || boardText(n.text)));
+      const recent = boardRecent(data.history, n => Boolean(boardText(n.query)));
+      const ref = focus?.reference;
+      const reference = ref && typeof ref.book === "string" && Number.isInteger(ref.chapter) && ref.chapter > 0
+        ? ref.book + " " + ref.chapter + (Number.isInteger(ref.verse) && ref.verse > 0 ? ":" + ref.verse : "") : "";
+      const title = boardText(focus?.title,100);
+      const excerpt = boardText(focus?.text,160);
+      const topic = title && !/^untitled note$/i.test(title) ? title : excerpt;
+      const observation = excerpt || topic;
+      const ownQuestion = focus?.noteType === "Question" && [focus.title,focus.text].find(v => typeof v === "string" && /\?\s*$/.test(v.trim()));
+      let question, term, origin;
+      if (focus) {
+        question = ownQuestion ? boardText(ownQuestion,300)
+          : reference ? "What does " + reference + " reveal in its wider context, and how does it relate to " + (observation ? "your note “"+observation+"”" : "your observation") + "?"
+          : "What passages or reliable sources could clarify your note" + (topic ? " “"+topic+"”" : "") + "?";
+        term = reference || topic || "Scripture";
+        origin = "Based on your saved note";
+      } else if (recent) {
+        term = boardText(recent.query,500);
+        question = "What does the evidence establish about “" + boardText(term,150) + "”, and what is still uncertain?";
+        origin = "Based on your recent search";
+      } else if (saved) {
+        term = boardText(saved.title || saved.text,150);
+        question = "What can you learn by examining the context and sources for “" + boardText(term,120) + "”?";
+        origin = "Based on your saved discovery";
+      } else {
+        term = "Pilate Stone";
+        question = "What does the Pilate Stone tell us about Pontius Pilate — and what can it not establish?";
+        origin = "A place to begin";
+      }
+      return {note,focus,saved,recent,reference,question,term,origin};
+    }
+    function boardOpenNote(item) {
+      if (studyUI.editor?.dirty && !confirm("Discard your unsaved draft and open this saved note?")) return;
+      studyUI.editor = {item, draft:{...item}};
+      studyUI.folder = item.folder || "General";
+      studyUI.type = "notes";
+      studyUI.query = "";
+      studyUI.day = "";
+      open("Notebook");
+    }
+    function boardAction(parent, label, action) {
+      const control = button(parent,label,action);
+      control.className = "db-board-action";
+      return control;
+    }
+    function renderInvestigationBoard(welcome) {
+      const model = boardModel(store);
+      welcome.classList.add("db-investigation-world");
+      const hero = make("section",null,welcome);
+      hero.className = "db-discovery-hero db-board-hero";
+      make("small","CONSUME THE WORD · EXPLORE HIS EVIDENCE",hero);
+      make("h1","Follow the evidence.",hero);
+      make("p","Every passage opens a new investigation. Pick up where you left off, or follow your curiosity.",hero);
+      const shortcuts = make("div",null,hero);
+      shortcuts.className = "db-discovery-actions db-board-shortcuts";
+      for (const [label,target,tab] of [["Read Scripture","scripture",null],["Research library","categories","Research"],["My studies","studies","Notebook"]]) {
+        boardAction(shortcuts,label+" →",() => {
+          const link = document.querySelector('.db-main-navigation [data-destination="'+target+'"]');
+          if (link) link.click(); else if (tab) open(tab); else openScripture({book:"John",chapter:1});
+        });
+      }
+
+      const board = make("section",null,welcome);
+      board.className = "db-investigation-board";
+      board.setAttribute("aria-label","Personal investigation board");
+      const heading = make("header",null,board);
+      heading.className = "db-board-heading";
+      const intro = make("div",null,heading);
+      make("h2","Your investigation board",intro);
+      make("p","Your connections, questions and discoveries stay on this device.",intro);
+      boardAction(heading,"Open study journal",() => open("Notebook"));
+
+      const stage = make("div",null,board);
+      stage.className = "db-board-stage";
+      const question = make("article",null,stage);
+      question.className = "db-board-pin db-board-question";
+      make("small",model.origin,question);
+      make("h3",model.question,question);
+      const actions = make("div",null,question);
+      actions.className = "db-board-actions";
+      boardAction(actions,"Find related sources →",() => {
+        if (model.reference && model.focus?.reference) {
+          openPassageResearch(model.focus.reference);
+        } else {
+          chatDraft = "";
+          search(model.term);
+        }
+      }).classList.add("db-board-primary");
+      if (model.focus) {
+        boardAction(actions,"Open the note",() => boardOpenNote(model.focus));
+        if (model.focus.recordId) boardAction(actions,"Open linked source",() => reopenSavedDiscovery(model.focus));
+      }
+      else if (!model.recent && !model.saved) boardAction(actions,"Read John 18:28",() => openScripture({book:"John",chapter:18,verse:28}));
+      if (prototypeToken) boardAction(actions,"Ask Navigator",() => investigate(model.question,model.term));
+
+      // These threads associate items only with the visitor's own study trail.
+      const cards = make("div",null,stage);
+      cards.className = "db-board-trail";
+      const note = make("article",null,cards);
+      note.className = "db-board-pin db-board-note";
+      make("small","Latest note",note);
+      make("h3",model.note ? boardText(model.note.title,100) || "Untitled note" : "Start with an observation",note);
+      make("p",model.note ? boardText(model.note.text,170) || "Your saved journal page." : "What stands out in the passage? Record a thought or a question.",note);
+      boardAction(note,model.note ? "Open note →" : "Write a note →",() => {
+        if (model.note) boardOpenNote(model.note);
+        else createNote();
+      });
+
+      const searchCard = make("article",null,cards);
+      searchCard.className = "db-board-pin db-board-search";
+      make("small","Recent investigation",searchCard);
+      make("h3",model.recent ? boardText(model.recent.query,130) : "Explore the ancient world",searchCard);
+      make("p",model.recent ? "Resume this search and examine the research records." : "Begin with a person, place, manuscript or biblical event.",searchCard);
+      boardAction(searchCard,model.recent ? "Continue research →" : "Explore history →",() => model.recent ? search(model.recent.query) : open("Research"));
+      if (conversation.length || lastQuery) boardAction(searchCard,"Resume current session",() => {
+        discoveryHome = false;
+        render();
+        root.scrollIntoView({block:"start",behavior:"auto"});
+      });
+
+      const savedCard = make("article",null,cards);
+      savedCard.className = "db-board-pin db-board-saved";
+      if (!model.saved) {
+        const art = make("div",null,savedCard);
+        art.className = "db-board-case-image";
+        art.setAttribute("role","img");
+        art.setAttribute("aria-label","Illustrative reconstruction of a landscape in Roman Judea");
+      }
+      make("small",model.saved ? "Saved "+model.saved.boardKind.toLowerCase() : "Featured investigation",savedCard);
+      make("h3",model.saved ? boardText(model.saved.title,120) || "Saved discovery" : "The world of Jesus",savedCard);
+      make("p",model.saved ? boardText(model.saved.text || model.saved.description,145) || "Return to the original source." : "Follow the biblical accounts and historical context of Roman Judea.",savedCard);
+      boardAction(savedCard,model.saved ? "Return to source →" : "Explore John 18 →",() => model.saved ? reopenSavedDiscovery(model.saved) : openPassageResearch({book:"John",chapter:18}));
+      if (model.saved) boardAction(savedCard,"See all saved discoveries",() => open("Notebook"));
+      const footer = make("div",null,board);
+      footer.className = "db-board-footer";
+      make("small","Personal study connections are prompts for investigation, not historical conclusions. Illustrations are artistic reconstructions.",footer);
+      boardAction(footer,"Research history",() => open("History"));
+
+      maybeRevealInvestigation();
+    }
+    function maybeRevealInvestigation() {
+      if (document.documentElement.dataset.dbBoardRevealed) return;
+      document.documentElement.dataset.dbBoardRevealed = "true";
+      if (new URLSearchParams(location.search).has("book") || location.hash) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      try {
+        if (sessionStorage.getItem("DesertBible.BoardReveal.v1")) return;
+        sessionStorage.setItem("DesertBible.BoardReveal.v1","1");
+      } catch {}
+      const curtain = make("div",null,document.body);
+      curtain.className = "db-board-reveal";
+      curtain.setAttribute("aria-hidden","true");
+      curtain.addEventListener("animationend",() => curtain.remove(),{once:true});
+      setTimeout(() => curtain.remove(),1600);
+    }
+
+
 function renderDiscover() {
   const panel = make("section", null, content);
   panel.className = "db-chat-workspace";
@@ -3073,1166 +3246,12 @@ function renderDiscover() {
   chatScroll = thread.scrollTop;
 }, { passive: true });
 
-    if (discoveryHome || (!conversation.length && !lastQuery)) {
-      
+  if (discoveryHome || (!conversation.length && !lastQuery)) {
     const welcome = make("div", null, content);
-
-content.insertBefore(welcome, panel);
-
-panel.classList.add("db-home-search");
-      
     welcome.className = "db-discovery-home";
-
-    const hero = make("section", null, welcome);
-    hero.className = "db-discovery-hero";
-
-    make(
-      "small",
-      "CONSUME THE WORD · EXPLORE HIS EVIDENCE",
-      hero
-    );
-
-    make(
-      "h1",
-      "Discover the world behind Scripture.",
-      hero
-    );
-
-    make(
-      "p",
-      "Read the Bible. Examine the history and evidence. Make every discovery part of your own study.",
-      hero
-    );
-
-    const actions = make("div", null, hero);
-    actions.className = "db-discovery-actions";
-
-    button(actions, "Read Scripture", () => {
-      document.querySelector('.db-main-navigation [data-destination="scripture"]')?.click();
-    });
-
-    button(actions, "Research library", () => {
-      document.querySelector('.db-main-navigation [data-destination="categories"]')?.click();
-    });
-
-    button(actions, "My studies", () => open("Notebook"));
-
-    if (conversation.length || lastQuery) {
-      button(actions, "Resume research", () => {
-        discoveryHome = false;
-        render();
-        root.scrollIntoView({block:"start", behavior:"auto"});
-      });
-    }
-
-    const featuredDiscoveries = [
-  {
-    category: "ARCHAEOLOGICAL INVESTIGATION",
-    title: "The stone that names Pontius Pilate",
-    date: "First century AD",
-    location: "Caesarea Maritima",
-    description:
-      "An ancient inscription preserves the name of Pontius Pilate. Investigate its historical significance and what it establishes independently of the Gospel accounts.",
-    reference: {
-      book: "John",
-      chapter: 18,
-      verse: 28
-    },
-    passage: "John 18:28",
-    question:
-      "Investigate the Pilate Stone, its discovery, surviving Latin inscription, historical significance, primary sources and limitations."
-  },
-  {
-    category: "MANUSCRIPT INVESTIGATION",
-    title: "Isaiah through the centuries",
-    date: "Approximately second century BC",
-    location: "Qumran",
-    description:
-      "Explore the Great Isaiah Scroll and discover how ancient manuscripts contribute to our understanding of biblical textual transmission.",
-    reference: {
-      book: "Isaiah",
-      chapter: 53,
-      verse: 1
-    },
-    passage: "Isaiah 53:1",
-    question:
-      "Investigate the Great Isaiah Scroll, manuscript 1QIsaᵃ, its dating, textual differences and significance for biblical textual transmission."
-  },
-  {
-    category: "ANCIENT HISTORY",
-    title: "The siege of Lachish",
-    date: "701 BC",
-    location: "Lachish, Judah",
-    description:
-      "Compare Assyrian royal reliefs, archaeological discoveries and biblical accounts to investigate Sennacherib's campaign against Judah.",
-    reference: {
-      book: "2 Kings",
-      chapter: 18,
-      verse: 13
-    },
-    passage: "2 Kings 18:13",
-    question:
-      "Investigate Sennacherib's siege of Lachish in 701 BC using Assyrian reliefs, archaeological evidence and biblical accounts. Distinguish established findings from interpretations."
-  },
-  {
-    category: "ANCIENT INSCRIPTIONS",
-    title: "The House of David",
-    date: "Approximately ninth century BC",
-    location: "Tel Dan",
-    description:
-      "Examine the fragmentary Aramaic inscription commonly known as the Tel Dan Stele and the scholarly interpretation of its reference to the House of David.",
-    reference: {
-      book: "2 Samuel",
-      chapter: 7,
-      verse: 16
-    },
-    passage: "2 Samuel 7:16",
-    question:
-      "Investigate the Tel Dan Stele, its archaeological context, Aramaic inscription, House of David reading, scholarly debates and historical limitations."
-  },
-  {
-    category: "ANCIENT ENGINEERING",
-    title: "Beneath ancient Jerusalem",
-    date: "Commonly dated to the late eighth century BC",
-    location: "Jerusalem",
-    description:
-      "Investigate the Siloam Inscription and Jerusalem's ancient water system, including the evidence connecting the tunnel with Hezekiah's reign.",
-    reference: {
-      book: "2 Kings",
-      chapter: 20,
-      verse: 20
-    },
-    passage: "2 Kings 20:20",
-    question:
-      "Investigate the Siloam Inscription and Hezekiah's Tunnel, their dating, archaeological context, biblical connections and uncertainties."
-  }
-];
-
-const featuredSearchTerms = [
-  "Pontius Pilate", "Great Isaiah Scroll", "Lachish", "Tel Dan Stele", "Siloam Inscription"
-];
-
-const featured = make(
-  "section", null, welcome
-);
-
-featured.className = "db-featured-discovery";
-
-const featuredHeader = make(
-  "div", null, featured
-);
-
-featuredHeader.className = "db-featured-header";
-
-make(
-  "small",
-  "FEATURED DISCOVERIES",
-  featuredHeader
-);
-
-const featuredCounter = make(
-  "span", "", featuredHeader
-);
-
-const featuredContent = make(
-  "div", null, featured
-);
-
-featuredContent.className =
-  "db-featured-content";
-
-featuredContent.setAttribute(
-  "aria-live", "polite"
-);
-
-const featuredNavigation = make(
-  "div", null, featured
-);
-
-featuredNavigation.className =
-  "db-featured-navigation";
-
-let featuredIndex = 0;
-
-function renderFeaturedDiscovery() {
-  featuredContent.replaceChildren();
-
-  const discovery =
-    featuredDiscoveries[featuredIndex];
-
-  featuredCounter.textContent =
-    `${featuredIndex + 1} / ${
-      featuredDiscoveries.length
-    }`;
-
-  make(
-    "small",
-    discovery.category,
-    featuredContent
-  );
-
-  make(
-    "h2",
-    discovery.title,
-    featuredContent
-  );
-
-  const metadata = make(
-    "div", null, featuredContent
-  );
-
-  metadata.className = "db-featured-metadata";
-
-  make("span", discovery.date, metadata);
-  make("span", discovery.location, metadata);
-
-  make(
-    "p",
-    discovery.description,
-    featuredContent
-  );
-
-  const actions = make(
-    "div", null, featuredContent
-  );
-
-  actions.className = "db-discovery-actions";
-
-  button(
-    actions,
-    "Investigate the evidence",
-    () => investigate(prototypeToken ? discovery.question : featuredSearchTerms[featuredIndex])
-  );
-
-  button(
-    actions,
-    `Read ${discovery.passage}`,
-    () => openScripture(discovery.reference)
-  );
-
-  make(
-    "p",
-    "Explore the evidence, competing interpretations and historical limitations.",
-    featuredContent
-  ).className = "db-featured-note";
-}
-
-button(
-  featuredNavigation,
-  "← Previous discovery",
-  () => {
-    featuredIndex =
-      (
-        featuredIndex - 1 +
-        featuredDiscoveries.length
-      ) % featuredDiscoveries.length;
-
-    renderFeaturedDiscovery();
-  }
-);
-
-button(
-  featuredNavigation,
-  "Next discovery →",
-  () => {
-    featuredIndex =
-      (featuredIndex + 1) %
-      featuredDiscoveries.length;
-
-    renderFeaturedDiscovery();
-  }
-);
-
-renderFeaturedDiscovery();
-
-      const dailySection = make("section", null, welcome);
-dailySection.className = "db-daily-discovery";
-
-const challenges = [
-  {
-    title: "Evidence or interpretation?",
-    question:
-      "An ancient inscription names a biblical ruler. What does this establish by itself?",
-    answers: [
-      "Every biblical event involving the ruler occurred.",
-      "The inscription attests to the ruler's name.",
-      "Every statement in the inscription is accurate."
-    ],
-    correct: 1,
-    explanation:
-      "An inscription can attest to a historical name without independently establishing every associated event or claim.",
-    research:
-      "Explain how historians evaluate ancient inscriptions and distinguish direct evidence from interpretation."
-  },
-  {
-    title: "Understanding ancient manuscripts",
-    question:
-      "Two ancient biblical manuscripts contain different readings. What should a researcher do?",
-    answers: [
-      "Compare their dates, readings and textual relationships.",
-      "Automatically reject the older manuscript.",
-      "Assume every difference changes Christian doctrine."
-    ],
-    correct: 0,
-    explanation:
-      "Textual criticism compares manuscript readings, transmission history and other evidence to evaluate textual differences.",
-    research:
-      "Explain biblical textual criticism, manuscript variants and the methods scholars use to evaluate readings."
-  },
-  {
-    title: "The meaning behind words",
-    question:
-      "What is the best way to determine the meaning of a biblical Hebrew or Greek word?",
-    answers: [
-      "Use its earliest known meaning in every passage.",
-      "Combine all its possible meanings.",
-      "Examine its grammar, usage and immediate context."
-    ],
-    correct: 2,
-    explanation:
-      "Word meanings depend on usage and context. A word does not necessarily carry every possible meaning into each occurrence.",
-    research:
-      "Explain contextual word studies in biblical Hebrew and Greek, including common interpretive fallacies."
-  },
-  {
-    title: "Investigating historical claims",
-    question:
-      "Which approach provides the strongest historical investigation?",
-    answers: [
-      "Accept the first source that agrees with you.",
-      "Compare relevant sources and evaluate their independence.",
-      "Assume the most popular explanation is correct."
-    ],
-    correct: 1,
-    explanation:
-      "Historical investigation evaluates source independence, proximity to events, context, reliability and competing explanations.",
-    research:
-      "Explain how historians evaluate independent ancient sources and corroborating evidence."
-  },
-  {
-    title: "Reading archaeological evidence",
-    question:
-      "What does the absence of an archaeological discovery necessarily establish?",
-    answers: [
-      "The associated event never happened.",
-      "The associated event definitely happened.",
-      "Neither conclusion follows automatically."
-    ],
-    correct: 2,
-    explanation:
-      "Missing evidence must be evaluated against preservation conditions, excavation coverage and whether evidence would reasonably be expected.",
-    research:
-      "Explain the significance and limitations of archaeological silence in biblical historical research."
-  },
-  {
-    title: "Primary and secondary sources",
-    question:
-      "Which is a primary source for investigating an ancient royal inscription?",
-    answers: [
-      "The surviving ancient inscription itself.",
-      "A modern documentary discussing it.",
-      "A recent encyclopedia entry."
-    ],
-    correct: 0,
-    explanation:
-      "The inscription is primary evidence for its own text and production. Modern discussions generally interpret that evidence.",
-    research:
-      "Explain primary and secondary historical sources using examples from biblical archaeology."
-  },
-  {
-    title: "Responsible biblical research",
-    question:
-      "An AI-generated answer contains several citations. What should you do before relying on it?",
-    answers: [
-      "Assume the citations establish accuracy.",
-      "Check that the sources exist and support the claims.",
-      "Accept the answer because it sounds scholarly."
-    ],
-    correct: 1,
-    explanation:
-      "AI can misrepresent genuine sources or generate inaccurate references. Check the original material before relying on its conclusions.",
-    research:
-      "Explain how to verify citations and historical claims generated by artificial intelligence."
-  }
-];
-
-const now = new Date();
-
-const dailyKey = [
-  now.getFullYear(),
-  String(now.getMonth() + 1).padStart(2, "0"),
-  String(now.getDate()).padStart(2, "0")
-].join("-");
-
-const dayNumber = Math.floor(
-  Date.UTC(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  ) / 86400000
-);
-
-const challengeIndex =
-  dayNumber % challenges.length;
-
-const challenge = challenges[challengeIndex];
-
-const dailyDiscovery =
-  featuredDiscoveries[
-    dayNumber % featuredDiscoveries.length
-  ];
-
-const storageKey =
-  "DesertBible.DailyChallenge.v1";
-
-let dailyHistory = {};
-
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(storageKey) || "{}"
-  );
-
-  if (saved && typeof saved === "object" &&
-      !Array.isArray(saved)) {
-    dailyHistory = saved;
-  }
-} catch (_) {}
-
-const savedAnswer = dailyHistory[dailyKey];
-
-let selectedAnswer =
-  Number.isInteger(savedAnswer) &&
-  savedAnswer >= 0 &&
-  savedAnswer < challenge.answers.length
-    ? savedAnswer
-    : null;
-
-make(
-  "small",
-  "A NEW REASON TO EXPLORE",
-  dailySection
-);
-
-make(
-  "h2",
-  "Your daily discovery",
-  dailySection
-);
-
-make(
-  "p",
-  now.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  }),
-  dailySection
-).className = "db-daily-date";
-
-const dailyGrid = make(
-  "div", null, dailySection
-);
-
-dailyGrid.className = "db-daily-grid";
-
-const discoveryCard = make(
-  "article", null, dailyGrid
-);
-
-discoveryCard.className = "db-daily-card";
-
-make(
-  "small",
-  "TODAY'S INVESTIGATION",
-  discoveryCard
-);
-
-make(
-  "h3",
-  dailyDiscovery.title,
-  discoveryCard
-);
-
-make(
-  "p",
-  dailyDiscovery.description,
-  discoveryCard
-);
-
-button(
-  discoveryCard,
-  "Explore today's discovery",
-  () => investigate(prototypeToken ? dailyDiscovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(dailyDiscovery)])
-);
-
-button(
-  discoveryCard,
-  `Read ${dailyDiscovery.passage}`,
-  () => openScripture(dailyDiscovery.reference)
-);
-
-const challengeCard = make(
-  "article", null, dailyGrid
-);
-
-challengeCard.className = "db-daily-card";
-
-function renderDailyChallenge() {
-  challengeCard.replaceChildren();
-
-  make(
-    "small",
-    "RESEARCH CHALLENGE",
-    challengeCard
-  );
-
-  make(
-    "h3",
-    challenge.title,
-    challengeCard
-  );
-
-  make(
-    "p",
-    challenge.question,
-    challengeCard
-  );
-
-  const options = make(
-    "div", null, challengeCard
-  );
-
-  options.className = "db-challenge-options";
-
-  challenge.answers.forEach((answer, index) => {
-    const option = make(
-      "button", answer, options
-    );
-
-    option.type = "button";
-    option.className = "db-challenge-option";
-
-    if (selectedAnswer !== null) {
-      option.disabled = true;
-
-      if (index === challenge.correct) {
-        option.classList.add("db-answer-correct");
-        option.textContent = "✓ " + answer;
-      } else if (index === selectedAnswer) {
-        option.classList.add("db-answer-incorrect");
-        option.textContent = "✕ " + answer;
-      }
-    }
-
-    option.addEventListener("click", () => {
-      if (selectedAnswer !== null) return;
-
-      selectedAnswer = index;
-      dailyHistory[dailyKey] = index;
-
-      try {
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify(dailyHistory)
-        );
-      } catch (_) {}
-
-      renderDailyChallenge();
-
-      challengeCard.querySelector(
-        ".db-challenge-feedback"
-      )?.focus();
-    });
-  });
-
-  if (selectedAnswer !== null) {
-    const feedback = make(
-      "div", null, challengeCard
-    );
-
-    feedback.className =
-      "db-challenge-feedback";
-
-    feedback.tabIndex = -1;
-
-    feedback.setAttribute("role", "status");
-
-    make(
-      "strong",
-      selectedAnswer === challenge.correct
-        ? "Correct — discovery completed!"
-        : "Discovery completed — here's why.",
-      feedback
-    );
-
-    make(
-      "p",
-      challenge.explanation,
-      feedback
-    );
-
-    button(
-      feedback,
-      "Explore this topic further",
-      () => investigate(challenge.research)
-    );
-  }
-
-  const completedDays = Object.keys(
-    dailyHistory
-  ).filter(key =>
-    /^\d{4}-\d{2}-\d{2}$/.test(key) &&
-    Number.isInteger(dailyHistory[key])
-  ).length;
-
-  make(
-    "p",
-    `${completedDays} daily challenges completed`,
-    challengeCard
-  ).className = "db-challenge-progress";
-}
-
-renderDailyChallenge();
-
-      renderInvestigationJourneys(welcome);
-
-      const progressKey = "DesertBible.DiscoveryProgress.v1";
-
-let discoveryProgress = {
-  visited: {},
-  recent: []
-};
-
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(progressKey) || "null"
-  );
-
-  if (
-    saved &&
-    saved.visited &&
-    typeof saved.visited === "object" &&
-    Array.isArray(saved.recent)
-  ) {
-    discoveryProgress = saved;
-  }
-} catch (_) {}
-
-const progressSection = make(
-  "section", null, welcome
-);
-
-progressSection.className =
-  "db-discovery-progress";
-
-function saveDiscoveryProgress() {
-  try {
-    localStorage.setItem(
-      progressKey,
-      JSON.stringify(discoveryProgress)
-    );
-  } catch (_) {}
-}
-
-function trackDiscovery(discovery) {
-  const key = discovery.title;
-
-  discoveryProgress.visited[key] = {
-    title: discovery.title,
-    passage: discovery.passage,
-    date: new Date().toISOString()
-  };
-
-  discoveryProgress.recent =
-    discoveryProgress.recent.filter(
-      item => item !== key
-    );
-
-  discoveryProgress.recent.unshift(key);
-
-  discoveryProgress.recent =
-    discoveryProgress.recent.slice(0, 5);
-
-  saveDiscoveryProgress();
-  renderDiscoveryProgress();
-}
-
-function renderDiscoveryProgress() {
-  progressSection.replaceChildren();
-
-  make(
-    "small",
-    "YOUR DISCOVERY JOURNEY",
-    progressSection
-  );
-
-  make(
-    "h2",
-    "Every discovery takes you deeper.",
-    progressSection
-  );
-
-  make(
-    "p",
-    "Return to previous investigations, explore unfamiliar evidence and build your understanding at your own pace.",
-    progressSection
-  );
-
-  const visited = featuredDiscoveries.filter(
-    discovery =>
-      Object.prototype.hasOwnProperty.call(
-        discoveryProgress.visited,
-        discovery.title
-      )
-  );
-
-  const completed = visited.length;
-  const total = featuredDiscoveries.length;
-
-  const completedChallenges = Object.keys(
-    dailyHistory
-  ).filter(key =>
-    /^\d{4}-\d{2}-\d{2}$/.test(key) &&
-    Number.isInteger(dailyHistory[key])
-  ).length;
-
-  const metrics = make(
-    "div", null, progressSection
-  );
-
-  metrics.className = "db-progress-metrics";
-
-  [
-    [completed, "Featured discoveries opened"],
-    [completedChallenges, "Daily challenges answered"],
-    [total - completed, "Discoveries remaining"]
-  ].forEach(([value, label]) => {
-    const metric = make(
-      "div", null, metrics
-    );
-
-    metric.className = "db-progress-metric";
-
-    make("strong", String(value), metric);
-    make("span", label, metric);
-  });
-
-  make(
-    "p",
-    `${completed} of ${total} featured discoveries explored`,
-    progressSection
-  );
-
-  const track = make(
-    "div", null, progressSection
-  );
-
-  track.className = "db-progress-track";
-
-  track.setAttribute("role", "progressbar");
-
-  track.setAttribute(
-    "aria-label",
-    "Featured discoveries opened"
-  );
-
-  track.setAttribute("aria-valuemin", "0");
-  track.setAttribute(
-    "aria-valuemax", String(total)
-  );
-  track.setAttribute(
-    "aria-valuenow", String(completed)
-  );
-
-  const fill = make(
-    "div", null, track
-  );
-
-  fill.className = "db-progress-fill";
-
-  fill.style.width =
-    `${total ? completed / total * 100 : 0}%`;
-
-  const nextDiscovery =
-    featuredDiscoveries.find(
-      discovery =>
-        !Object.prototype.hasOwnProperty.call(
-          discoveryProgress.visited,
-          discovery.title
-        )
-    );
-
-  if (nextDiscovery) {
-    const recommendation = make(
-      "article", null, progressSection
-    );
-
-    recommendation.className =
-      "db-progress-recommendation";
-
-    make(
-      "small",
-      "CONTINUE EXPLORING",
-      recommendation
-    );
-
-    make(
-      "h3",
-      nextDiscovery.title,
-      recommendation
-    );
-
-    make(
-      "p",
-      nextDiscovery.description,
-      recommendation
-    );
-
-    button(
-      recommendation,
-      "Begin investigation",
-      () => {
-        trackDiscovery(nextDiscovery);
-        investigate(prototypeToken ? nextDiscovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(nextDiscovery)]);
-      }
-    );
-  } else {
-    make(
-      "h3",
-      "You've opened every featured discovery.",
-      progressSection
-    );
-
-    make(
-      "p",
-      "Revisit an investigation, examine its sources or ask a new research question.",
-      progressSection
-    );
-  }
-
-  const recent = discoveryProgress.recent
-    .map(title =>
-      featuredDiscoveries.find(
-        discovery => discovery.title === title
-      )
-    )
-    .filter(Boolean);
-
-  if (recent.length) {
-    make(
-      "h3",
-      "Recently explored",
-      progressSection
-    );
-
-    recent.forEach(discovery => {
-      const entry = make(
-        "div", null, progressSection
-      );
-
-      entry.className = "db-progress-recent";
-
-      make("strong", discovery.title, entry);
-
-      make("p", discovery.passage, entry);
-
-      const actions = make(
-        "div", null, entry
-      );
-
-      actions.className =
-        "db-discovery-actions";
-
-      button(actions, "Revisit", () => {
-        trackDiscovery(discovery);
-        investigate(prototypeToken ? discovery.question : featuredSearchTerms[featuredDiscoveries.indexOf(discovery)]);
-      });
-
-      button(actions, "Read Scripture", () => {
-        openScripture(discovery.reference);
-      });
-    });
-  }
-
-  make(
-    "p",
-    "Progress is stored on this device. Opening an investigation does not indicate mastery or independent verification.",
-    progressSection
-  ).className = "db-progress-note";
-}
-
-featured.addEventListener("click", event => {
-  const target = event.target.closest("button");
-
-  if (
-    target &&
-    target.textContent.trim() ===
-      "Investigate the evidence"
-  ) {
-    trackDiscovery(
-      featuredDiscoveries[featuredIndex]
-    );
-  }
-}, true);
-
-discoveryCard.addEventListener("click", event => {
-  const target = event.target.closest("button");
-
-  if (
-    target &&
-    target.textContent.trim() ===
-      "Explore today's discovery"
-  ) {
-    trackDiscovery(dailyDiscovery);
-  }
-}, true);
-
-challengeCard.addEventListener("click", () => {
-  renderDiscoveryProgress();
-});
-
-renderDiscoveryProgress();
-
-    const heading = make(
-      "div", null, welcome
-    );
-
-    heading.className = "db-discovery-heading";
-
-    make("small", "FOLLOW YOUR CURIOSITY", heading);
-    make("h2", "Where will you begin?", heading);
-
-    const grid = make("div", null, welcome);
-    grid.className = "db-discovery-grid";
-
-    const journeys = [
-      {
-        number: "01",
-        icon: "◈",
-        label: "ARCHAEOLOGY",
-        title: "Unearth the ancient world",
-        description:
-          "Investigate inscriptions, excavations, artifacts and the civilizations surrounding Scripture.",
-        question:
-          "What archaeological discoveries illuminate the historical world of the Bible, and what are their limitations?"
-      },
-      {
-        number: "02",
-        icon: "✦",
-        label: "THE LIFE OF JESUS",
-        title: "Investigate the historical Jesus",
-        description:
-          "Explore first-century Judea, Roman authority, ancient testimony and the Gospel accounts.",
-        question:
-          "What ancient sources discuss Jesus, and what can historians establish from them?"
-      },
-      {
-        number: "03",
-        icon: "א",
-        label: "ORIGINAL LANGUAGES",
-        title: "Beyond the translation",
-        description:
-          "Discover how Hebrew, Aramaic and Greek illuminate the meaning of biblical passages.",
-        question:
-          "How can biblical Hebrew and Greek help readers understand Scripture without misinterpreting word meanings?"
-      },
-      {
-        number: "04",
-        icon: "◷",
-        label: "ANCIENT HISTORY",
-        title: "Enter the biblical timeline",
-        description:
-          "Explore kingdoms, empires, historical events and the chronology of the biblical world.",
-        question:
-          "How do the Assyrian and Babylonian empires relate to the history of Israel and Judah?"
-      },
-      {
-        number: "05",
-        icon: "▤",
-        label: "MANUSCRIPTS",
-        title: "Trace the ancient text",
-        description:
-          "Investigate biblical manuscripts, textual transmission and the preservation of Scripture.",
-        question:
-          "What do the Dead Sea Scrolls reveal about the transmission of biblical texts?"
-      },
-      {
-        number: "06",
-        icon: "◎",
-        label: "CRITICAL INVESTIGATION",
-        title: "Examine the evidence",
-        description:
-          "Ask difficult questions, compare sources and distinguish historical evidence from interpretation.",
-        question:
-          "How should someone critically evaluate the historical reliability of biblical accounts?"
-      }
-    ];
-
-    journeys.forEach(journey => {
-      const tile = make("button", null, grid);
-
-      tile.type = "button";
-      tile.className = "db-discovery-tile";
-
-      tile.dataset.journey = journey.number;
-
-const artwork = make("div", null, tile);
-
-artwork.className = "db-discovery-artwork";
-
-artwork.setAttribute("aria-hidden", "true");
-
-const illustration = {
-  "01": `
-    <path d="M20 145H300M40 145V90H105V145
-    M120 145V55H195V145M210 145V105H280V145"/>
-    <path d="M120 55L157 20L195 55
-    M137 145V85H178V145"/>
-    <path d="M35 165H285M60 180H260"/>
-    <circle cx="255" cy="38" r="22"/>
-  `,
-  "02": `
-    <path d="M10 160L85 95L145 140L220 65L310 160"/>
-    <path d="M105 160V100H145V160
-    M170 160V115H215V160
-    M235 160V95H275V160"/>
-    <path d="M80 160H300M40 180H280"/>
-    <circle cx="65" cy="40" r="24"/>
-  `,
-  "03": `
-    <rect x="45" y="25" width="230"
-    height="150" rx="8"/>
-    <path d="M160 25V175M65 145H140
-    M180 145H255M65 155H130M180 155H245"/>
-    <text x="102" y="112"
-    text-anchor="middle"
-    font-size="62" fill="currentColor"
-    stroke="none">א</text>
-    <text x="218" y="112"
-    text-anchor="middle"
-    font-size="62" fill="currentColor"
-    stroke="none">Ω</text>
-  `,
-  "04": `
-    <circle cx="160" cy="100" r="75"/>
-    <circle cx="160" cy="100" r="60"/>
-    <path d="M160 25V40M160 160V175
-    M85 100H100M220 100H235
-    M160 55V100L200 125"/>
-    <path d="M20 180H300"/>
-    <circle cx="160" cy="100" r="5"/>
-  `,
-  "05": `
-    <path d="M65 30H255V165H65Z"/>
-    <ellipse cx="65" cy="97" rx="14" ry="67"/>
-    <ellipse cx="255" cy="97" rx="14" ry="67"/>
-    <path d="M90 55H230M90 75H215
-    M90 95H235M90 115H210M90 135H230"/>
-  `,
-  "06": `
-    <circle cx="140" cy="85" r="55"/>
-    <circle cx="140" cy="85" r="43"/>
-    <path d="M180 125L250 180
-    M190 115L260 170
-    M250 180L260 170"/>
-    <path d="M110 70H170M110 85H160
-    M110 100H150"/>
-    <path d="M35 180H190"/>
-  `
-};
-
-artwork.innerHTML = `
-  <svg
-    viewBox="0 0 320 200"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    focusable="false"
-    aria-hidden="true"
-  >
-    ${illustration[journey.number] || ""}
-  </svg>
-`;
-
-      make("small", journey.label, tile);
-      make("h3", journey.title, tile);
-      make("p", journey.description, tile);
-
-      make(
-        "span",
-        "Begin investigation →",
-        tile
-      ).className = "db-discovery-link";
-
-      tile.addEventListener("click", () => {
-        if (prototypeToken) {
-          investigate(journey.question);
-          return;
-        }
-        const categories = {
-          "01": "Archaeology", "03": "Original languages",
-          "04": "Historical timeline", "05": "Manuscripts"
-        };
-        if (categories[journey.number]) openCategory(categories[journey.number]);
-        else if (journey.number === "02") search("Jesus");
-        else search("historical evidence");
-      });
-    });
-
-    const tools = make("section", null, welcome);
-    tools.className = "db-discovery-tools";
-
-    make("small", "YOUR RESEARCH TOOLS", tools);
-    make("h2", "Make discoveries your own.", tools);
-
-    const shortcuts = make("div", null, tools);
-    shortcuts.className = "db-discovery-actions";
-
-    button(shortcuts, "Research connections", () => {
-      open("Connections");
-    });
-
-    button(shortcuts, "My study workspace", () => {
-      open("Notebook");
-    });
-
-    button(shortcuts, "Historical context", () => {
-      openCategory("Historical context");
-    });
-
-    button(shortcuts, "Ancient documents", () => {
-      openCategory("Ancient documents");
-    });
-
-    const standard = make(
-      "section", null, welcome
-    );
-
-    standard.className = "db-discovery-standard";
-
-    make("small", "THE DESERTBIBLE STANDARD", standard);
-
-    make(
-      "h3",
-      "Faith welcomes investigation.",
-      standard
-    );
-
-    make(
-      "p",
-      "Examine sources, acknowledge uncertainty, distinguish evidence from interpretation, and pursue a deeper understanding of Scripture.",
-      standard
-    );
-
-    make(
-      "p",
-      "Research prototype • Independent scholarly review has not yet been completed.",
-      standard
-    );
+    content.insertBefore(welcome, panel);
+    panel.classList.add("db-home-search");
+    renderInvestigationBoard(welcome);
   }
   conversation.forEach((message, index) => {
     const entry = make("article", null, thread);
@@ -4499,13 +3518,7 @@ artwork.innerHTML = `
 
     searchSection.className = "db-home-research";
 
-    heroSection.after(searchSection);
-
-    make(
-      "small",
-      "SEARCH SCRIPTURE & RESEARCH",
-      searchSection
-    );
+    heroSection.appendChild(searchSection);
 
     make(
       "h2",

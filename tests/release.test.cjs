@@ -132,3 +132,41 @@ test("all fifteen verse paths route to an exact text tool or a scoped research s
  for(const param of ["book","chapter","verse","translation"])assert.ok(study.includes('url.searchParams.set("'+param+'"'));
  assert.ok(study.includes("openScripture(ref,{openResearch:true})"));
 });
+
+test("investigation board restores saved notes, unresolved questions and recent discoveries without mutating data",()=>{
+  const nav=read("Research Navigator.js");
+  const start=nav.indexOf("    function boardText("),end=nav.indexOf("    function boardOpenNote(",start);
+  const boardModel=new Function(nav.slice(start,end)+";return boardModel;")();
+  const data={notes:[
+    {title:"Answered",noteType:"Question",resolved:true,date:"2026-12-29"},
+    {title:"Pilate question",text:"Why was Pilate in Jerusalem?",noteType:"Question",reference:{book:"John",chapter:18,verse:28},date:"2026-12-27"},
+    {title:"Latest journal",text:"A reflection",date:"2026-12-28"}
+  ],history:[{query:"Pilate Stone",date:"2026-12-28"},{query:"Isaiah",date:"2026-12-25"}],
+  bookmarks:[{title:"Inscription",date:"2026-12-26"}],highlights:[{title:"John 18:28",date:"2026-12-29"}]};
+  const previous=JSON.stringify(data),model=boardModel(data);
+  assert.equal(model.note.title,"Answered");
+  assert.equal(model.question,"Why was Pilate in Jerusalem?");
+  assert.equal(model.term,"John 18:28");
+  assert.equal(model.recent.query,"Pilate Stone");
+  assert.equal(model.saved.boardKind,"Highlight");
+  assert.equal(model.origin,"Based on your saved note");
+  assert.equal(JSON.stringify(data),previous);
+  const fallback=boardModel({notes:[],bookmarks:[],highlights:[],history:[]});
+  assert.equal(fallback.origin,"A place to begin");
+  assert.equal(fallback.term,"Pilate Stone");
+  assert.equal(boardModel({notes:[{title:"Untitled note",text:"Grace and mercy"}]}).term,"Grace and mercy");
+  assert.equal(boardModel({notes:[{title:"Resolved",noteType:"Question",resolved:true}],history:[{query:"Lachish"}]}).origin,"Based on your recent search");
+});
+test("investigation room preserves the public search boundary and accessible reduced-motion opening",()=>{
+  const nav=read("Research Navigator.js"),css=read("DesertBible Experience.css");
+  const board=nav.slice(nav.indexOf("    function renderInvestigationBoard"),nav.indexOf("function renderDiscover()"));
+  assert.ok(board.includes('if (prototypeToken) boardAction(actions,"Ask Navigator"'));
+  assert.ok(board.includes('search(model.term)'));
+  assert.ok(board.includes('openPassageResearch(model.focus.reference)'));
+  assert.ok(board.includes('reopenSavedDiscovery(model.saved)'));
+  assert.ok(board.includes('boardOpenNote(model.note)'));
+  assert.ok(board.includes('prefers-reduced-motion: reduce'));
+  assert.ok(board.includes('sessionStorage.getItem("DesertBible.BoardReveal.v1")'));
+  assert.ok(css.includes('pointer-events:none;\n  background: #030302;'));
+  assert.ok(fs.existsSync(path.join(root,"assets/investigation-room.webp")));
+});
