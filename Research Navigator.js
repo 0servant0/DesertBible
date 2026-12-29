@@ -3104,6 +3104,7 @@ function renderInvestigationJourneys(parent) {
 
       const board = make("section",null,welcome);
       board.className = "db-investigation-board";
+      board.id = "db-investigation-board";
       board.setAttribute("aria-label","Personal investigation board");
       const heading = make("header",null,board);
       heading.className = "db-board-heading";
@@ -3538,6 +3539,7 @@ function renderDiscover() {
       button(examples, example, () => investigate(example));
     }
 
+    button(heroSection, "Your investigation board ↓", () => document.getElementById("db-investigation-board")?.scrollIntoView({block:"start"})).className = "db-opening-scroll";
     panel.hidden = true;
   }
 }
@@ -4947,7 +4949,8 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       button(heroActions, "+ New note", () => newJournalNote()).className = "dbn-primary";
       button(heroActions, "Explore research", () => open("Research"));
       button(heroActions, dueStudyCards().length ? "Review " + dueStudyCards().length + " due cards" : "Manage flashcards", () => open("Learning"));
-      const metrics = make("div", null, header); metrics.className = "ms-stats";
+      const metrics = make("div", null, workspace); metrics.className = "ms-stats ms-opening-metrics"; metrics.id = "ms-study-overview";
+      button(header, "Your study journal ↓", () => metrics.scrollIntoView({block:"start"})).className = "db-opening-scroll";
       [["notes", "Notes", store.notes.length], ["bookmarks", "Bookmarks", store.bookmarks.length],
         ["highlights", "Highlights", store.highlights.length], ["questions", "Open questions", store.notes.filter(item => item.noteType === "Question" && !item.resolved).length]]
         .forEach(([type, label, count]) => {
@@ -5404,7 +5407,39 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       "Settings"
     ];
 
+    // A full-bleed opening is reserved for the three landing pages. Record
+    // details, note editors, search results and learning tools stay compact.
+    function syncOpeningNavigation() {
+      const hero = !root.hidden && root.querySelector(".db-fullscreen-hero");
+      const bar = document.querySelector("body > header");
+      if (!hero || !bar) {
+        document.body.classList.remove("db-opening-nav-solid");
+        return;
+      }
+      const height = bar.offsetHeight || 72;
+      document.documentElement.style.setProperty("--db-opening-nav-height", height+"px");
+      document.body.classList.toggle("db-opening-nav-solid", hero.getBoundingClientRect().bottom <= height + 40);
+    }
+
+    function arrangeFullscreenOpening() {
+      const hero = content.querySelector(".db-board-hero, .db-history-hero:not([hidden]), #dbMyStudies > .ms-hero");
+      const active = Boolean(hero && (currentTab === "Discover" || currentTab === "Research" || currentTab === "Notebook"));
+      root.classList.toggle("db-immersive-opening", active);
+      if (active) {
+        hero.classList.add("db-fullscreen-hero");
+        // Main site navigation stays visible over the image. Workspace
+        // controls and live status remain available right below the image.
+        hero.after(navigation, status);
+      }
+      requestAnimationFrame(syncOpeningNavigation);
+    }
+    window.addEventListener("scroll", syncOpeningNavigation, {passive:true});
+    window.addEventListener("resize", syncOpeningNavigation, {passive:true});
+
     function render() {
+      // Reattach these nodes before clearing the previously rendered workspace.
+      root.insertBefore(navigation, content);
+      root.insertBefore(status, content);
       navigation.replaceChildren();
       content.replaceChildren();
 
@@ -5474,6 +5509,7 @@ root.classList.toggle("db-studies-mode", ["Notebook", "Library", "Learning"].inc
           renderSettings();
           break;
       }
+      arrangeFullscreenOpening();
     }
 
     function open(tab = "Discover") {

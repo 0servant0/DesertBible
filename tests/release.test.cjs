@@ -172,3 +172,21 @@ test("investigation room preserves the public search boundary and accessible red
   assert.ok(css.includes('pointer-events:none;\n  background: #030302;'));
   assert.ok(fs.existsSync(path.join(root,"assets/investigation-room.webp")));
 });
+
+test("full-screen openings are scoped to landing pages and preserve workspace navigation",()=>{
+ const nav=read("Research Navigator.js"),css=read("DesertBible Experience.css");
+ assert.ok(nav.includes('currentTab === "Discover" || currentTab === "Research" || currentTab === "Notebook"'));
+ assert.ok(nav.includes('.db-history-hero:not([hidden])'));
+ assert.ok(nav.includes('hero.after(navigation, status)'));
+ assert.ok(nav.includes('root.insertBefore(navigation, content)'));
+ assert.ok(nav.includes('root.insertBefore(status, content)'));
+ assert.ok(nav.includes('arrangeFullscreenOpening();'));
+ assert.ok(css.includes('min-height:100svh'));
+ assert.ok(css.includes('body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header'));
+ assert.ok(css.includes('--db-opening-content-width:min(92%,1320px)'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ for(const img of ["investigation-room.webp","research-journey-hero.webp","study-journal-hero.webp"]){
+  assert.ok(fs.existsSync(path.join(root,"assets",img)));
+  assert.ok(css.includes(img));
+ }
+});
