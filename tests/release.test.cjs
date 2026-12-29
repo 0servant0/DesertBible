@@ -99,3 +99,33 @@ test("journal and recall actions preserve storage and backup compatibility",()=>
  assert.ok(nav.includes('journalActivity:journalActivityPatch("write")'));
  assert.ok(nav.includes('lastReviewed: new Date(now).toISOString()'));
 });
+
+test("verse topic routing distinguishes verse-specific from chapter-only links",()=>{
+ const nav=read("Research Navigator.js");
+ const a=nav.slice(nav.indexOf("    const verseTopics ="),nav.indexOf("    function investigatePassage"));
+ const b=nav.slice(nav.indexOf("    function parseResearchRange("),nav.indexOf("    function libraryMatches("));
+ const normalize=v=>String(v||"").toLowerCase().trim();
+ const {scopedVerseRecords,verseTopics}=new Function("normalize",a+b+";return {scopedVerseRecords,verseTopics};")(normalize);
+ const counts={John:21,Genesis:50};
+ const scope={references:[{book:"John",chapter:18,verse:28}],categories:verseTopics.Archaeology};
+ const items=[
+  {title:"Exact",category:"Archaeology",passages:["John 18:28-30"]},
+  {title:"Chapter only",category:"Archaeology",passages:["John 18"]},
+  {title:"Wrong verse",category:"Archaeology",passages:["John 18:1-5"]},
+  {title:"Wrong category",category:"Theology",passages:["John 18:28"]},
+  {title:"Wrong book",category:"Archaeology",passages:["Genesis 18:28"]}
+ ];
+ assert.deepEqual(scopedVerseRecords(items,scope,counts).map(r=>r.title),["Exact"]);
+ assert.deepEqual(scopedVerseRecords(items,{...scope,chapter:true},counts).map(r=>r.title),["Exact","Chapter only","Wrong verse"]);
+ assert.deepEqual(scopedVerseRecords(items,{...scope,references:[{book:"John",chapter:19,verse:1}]},counts),[]);
+});
+test("all fifteen verse paths route to an exact text tool or a scoped research subject",()=>{
+ const html=read("index.html"),nav=read("Research Navigator.js"),study=read("DesertBible Study.js");
+ const section=html.slice(html.indexOf("  const categories = [",html.indexOf("function showBibleVerseResearch")),html.indexOf("  const grid = make",html.indexOf("function showBibleVerseResearch")));
+ assert.equal([...section.matchAll(/^\s*\["[^"]+",/gm)].length,15);
+ assert.ok(html.includes("openVerseTopic({...reference,translation:dbTranslationSelect.value},topic)"));
+ assert.ok(nav.includes("if (!chapterMatches.length)"));
+ assert.ok(nav.includes("investigatePassage(ref,topic)"));
+ for(const param of ["book","chapter","verse","translation"])assert.ok(study.includes('url.searchParams.set("'+param+'"'));
+ assert.ok(study.includes("openScripture(ref,{openResearch:true})"));
+});

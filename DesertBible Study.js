@@ -761,6 +761,11 @@ function closeResearch(restoreFocus = true) {
   const url = new URL(window.location.href);
 
   url.hash = "";
+  url.search = "";
+  url.searchParams.set("book",reference.book);
+  url.searchParams.set("chapter",String(reference.chapter));
+  url.searchParams.set("verse",String(reference.verse));
+  url.searchParams.set("translation",translation);
 
   async function copyText(value) {
     try {
@@ -816,11 +821,11 @@ function closeResearch(restoreFocus = true) {
         });
       } catch (error) {
         if (error.name !== "AbortError") {
-          await copyText(text);
+          await copyText(text+"\n"+url.href);
         }
       }
     } else {
-      await copyText(text);
+      await copyText(text+"\n"+url.href);
     }
   });
 
@@ -829,10 +834,9 @@ function closeResearch(restoreFocus = true) {
     closeResearch();api.openPassageResearch(savedReference,category);
   }
   button(actions,"Travel into this passage →",()=>journey()).classList.add("db-verse-journey");
-  button(actions,"Explore historical context",()=>journey("Historical context"));
-  button(actions,"Explore archaeology",()=>journey("Archaeology"));
-  button(actions,"Explore deeper meaning",()=>journey("Literary analysis"));
-  button(actions,"Ask Navigator",()=>{const api=window.DesertBibleNavigator;if(typeof api?.investigate!=="function")return;closeResearch();api.open("Discover");api.investigate("Investigate "+passage+" using documented research. Distinguish Scripture, interpretation and historical evidence.",passage);});
+  button(actions,"Ask Navigator",()=>{const api=window.DesertBibleNavigator;if(typeof api?.investigatePassage!=="function"){feedback.textContent="Navigator is unavailable.";return;}closeResearch();api.investigatePassage(savedReference,"this passage");});
+  button(actions,"Open My Studies",()=>{const api=window.DesertBibleNavigator;if(!api?.open){feedback.textContent="My Studies is unavailable.";return;}closeResearch();api.open("Notebook");});
+  button(actions,"Copy passage link",()=>copyText(url.href));
 }
 
     const originalResearch =
@@ -974,6 +978,14 @@ workspace.classList.remove("db-research-closed");
     updateChapterButtons();
     refreshMarks();
     schedulePosition();
+    const shared = new URLSearchParams(window.location.search);
+    const sharedBook=shared.get("book"), sharedChapter=Number(shared.get("chapter")), sharedVerse=Number(shared.get("verse")), sharedTranslation=shared.get("translation");
+    if (sharedBook && books.includes(sharedBook) && Number.isInteger(sharedChapter) && sharedChapter>=1 && sharedChapter<=bibleChapterCounts[sharedBook] && Number.isInteger(sharedVerse) && sharedVerse>=1) {
+      const ref={book:sharedBook,chapter:sharedChapter,verse:sharedVerse};
+      if(["WEB","BSB","LXX"].includes(sharedTranslation)) ref.translation=sharedTranslation;
+      if(ref.translation==="LXX" && typeof dbTranslationReady!=="undefined") dbTranslationReady.then(()=>window.DesertBibleNavigator?.openScripture(ref,{openResearch:true}));
+      else window.DesertBibleNavigator?.openScripture(ref,{openResearch:true});
+    }
   }
 
   if (document.readyState === "loading") {

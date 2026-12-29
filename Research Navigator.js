@@ -50,6 +50,7 @@
     let results = [];
     let lastQuery = "";
     let lastReference = null;
+    let lastVerseScope = null;
     let activeFolder = store.folders?.includes(store.activeFolder) ? store.activeFolder : "General";
     let currentTab = "Discover";
     let visibleCount = 20;
@@ -572,7 +573,10 @@ async function openScripture(reference, options = {}) {
 
     if (reference.translation && typeof dbTranslationSelect !== "undefined" &&
         dbTranslationSelect.value !== reference.translation) {
-      say("The saved translation is unavailable for this book.");
+      root.hidden = true;
+      showView("scripture");
+      const status=document.getElementById("bibleStatus");
+      if(status)status.textContent="The requested edition is unavailable for "+reference.book+". Choose an available edition and retry.";
       return;
     }
 
@@ -826,7 +830,7 @@ async function openScripture(reference, options = {}) {
 
     let searchSequence = 0;
 
-    async function search(query) {
+    async function search(query, scope = null) {
       query = String(query || "").trim();
 
       if (!query) {
@@ -837,6 +841,7 @@ async function openScripture(reference, options = {}) {
       const sequence = ++searchSequence;
 
       lastQuery = query;
+      lastVerseScope = scope;
       discoveryHome = false;
       searchPending = true;
       searchFailure = false;
@@ -887,7 +892,7 @@ async function openScripture(reference, options = {}) {
           ? `${query} ${lastReference.title}`
           : query;
 
-      results = records
+      results = scope ? scopedVerseRecords(records, scope, typeof bibleChapterCounts === "object" ? bibleChapterCounts : {}).map(item => ({...item, score:100})) : records
         .map(item => ({
           ...item,
           score: rank(item, contextualQuery)
@@ -3044,6 +3049,7 @@ function renderDiscover() {
     searchFailure = false;
     lastQuery = "";
     lastReference = null;
+    lastVerseScope = null;
     chatDraft = "";
     chatScroll = 0;
     chatFollowLatest = true;
@@ -4429,14 +4435,25 @@ artwork.innerHTML = `
     if (searchPending) make("p", "Loading the research index…", body);
     if (searchFailure) {
       make("p", "Research records could not be loaded.", body);
-      button(body, "Try again", () => search(lastQuery));
+      button(body, "Try again", () => search(lastQuery, lastVerseScope));
+    } else if (!searchPending && !results.length && lastVerseScope) {
+      make("p", "No indexed records explicitly connect this passage and subject. This is a coverage gap, not a conclusion about Scripture.", body);
     } else if (!searchPending && !results.length && !findReference(lastQuery)) {
       make("p", "No matching records. Try a person's name, an artifact, or a Bible reference such as John 18:28.", body);
     }
 
     const reference = findReference(lastQuery);
-
-    if (reference) {
+    if (lastVerseScope) {
+      const scope = lastVerseScope;
+      make("p", scope.question || "Passage-specific investigation", body).className = "db-verse-search-question";
+      make("small", "Results use explicit Scripture ranges (including broader chapter context) and the selected subject. A listed connection is not independent verification.", body);
+      (scope.references || []).forEach(ref => {
+        const label = ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:"");
+        button(body, "Read "+label+" in context", () => openScripture(ref,{openResearch:true}));
+        button(body, "Explore all research for "+label, () => openPassageResearch(ref));
+      });
+      if (!prototypeToken && !searchPending) make("small","Public prototype: source search is available; generated answers require invited AI access.",body);
+    } else if (reference) {
       renderScriptureCard(reference.title, body);
     }
 
@@ -4507,7 +4524,7 @@ artwork.innerHTML = `
 
   const query = make("textarea", null, composer);
 
-  query.value = chatDraft || (!prototypeToken && !discoveryHome ? lastQuery : "");
+  query.value = chatDraft || (!prototypeToken && !discoveryHome ? (lastVerseScope?.question || lastQuery) : "");
 
   query.placeholder = prototypeToken
     ? "Ask your research question…"
@@ -4533,7 +4550,8 @@ query.addEventListener("input", () => {
     query.value = "";
     chatFollowLatest = true;
 
-    investigate(value);
+    if (lastVerseScope && value===lastVerseScope.question) investigate(value,lastQuery,lastVerseScope);
+    else investigate(value);
   }
 
   button(actions, "🎙 Voice", () => {
@@ -4630,7 +4648,7 @@ requestAnimationFrame(() => {
 let prototypeToken = "";
 let aiRequestSequence = 0;
 
-async function investigate(value, publicQuery = "") {
+async function investigate(value, publicQuery = "", scope = null) {
 
   const question = String(value || "").trim();
 
@@ -4644,7 +4662,7 @@ async function investigate(value, publicQuery = "") {
   // Public visitors use the real research index. Only invited testers
   // who explicitly enable the private preview in Settings reach the AI API.
   if (!prototypeToken) {
-    return search(typeof publicQuery === "string" && publicQuery.trim() ? publicQuery : question);
+    return search(typeof publicQuery === "string" && publicQuery.trim() ? publicQuery : question, scope);
   }
 
   const guidance = "Christ-centered Bible research. Answer directly only from relevant sources. Separate Scripture, Christian convictions, historical evidence and scholarly interpretation. Cite exact numbered local research records next to claims; never invent a source or quote. State uncertainty. No external URLs unless indexed. Current question: ";
@@ -4777,7 +4795,7 @@ const contextualSearch =
     ? `${question} ${previousTopic.text.slice(0, 300)}`
     : question;
 
-const searchTask = search(contextualSearch).catch(error => {
+const searchTask = search(publicQuery || contextualSearch, scope).catch(error => {
     console.error("Research search:", error);
   });
 
@@ -4890,13 +4908,58 @@ const searchTask = search(contextualSearch).catch(error => {
       const art=make("div",null,parent); art.className="db-journey-art"; art.dataset.scene=String(era.art); art.setAttribute("aria-hidden","true"); return art;
     }
     function resetJourneyFilters() {
-      Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false});
+      Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false,verseTopic:null,verseScopeChapter:false});
     }
     function openPassageResearch(reference,category="") {
       if(!reference?.book||!reference?.chapter)return;
       resetJourneyFilters(); researchState.passage={...reference};
       researchState.query=reference.book+" "+reference.chapter+(reference.verse?":"+reference.verse:"");
       researchState.category=category;open("Research");
+    }
+    const verseTopics = Object.freeze({
+      "Historical context": ["Historical context","Historical timeline"],
+      "Archaeology": ["Archaeology"],
+      "Ancient documents": ["Ancient documents"],
+      "Scholarly commentary": ["Scholarly commentary"],
+      "Evidence assessment": ["Archaeology","Ancient documents","Manuscripts","Historical context","Historical timeline"],
+      "Literary analysis": ["Literary analysis"],
+      "Original languages": ["Original languages"],
+      "Translation comparison": ["Original languages","Manuscripts"],
+      "Cross-references": [],
+      "Places & geography": ["Places & geography"],
+      "Culture & daily life": ["Culture & daily life"],
+      "Theology": ["Theology"],
+      "Prophecy & fulfillment": ["Prophecy & fulfillment"],
+      "Manuscripts": ["Manuscripts"],
+      "Visual exploration": ["Visual exploration"]
+    });
+    function verseLabel(ref) { return ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:""); }
+    function scopedVerseRecords(items, scope, counts) {
+      const refs=(scope.references||[]).map(ref=>parseResearchRange(verseLabel(ref),counts)).filter(Boolean);
+      const chapters=(scope.references||[]).map(ref=>parseResearchRange(ref.book+" "+ref.chapter,counts)).filter(Boolean);
+      const categories=scope.categories||[];
+      const matches=(ranges,record,strict=false)=>recordRanges(record,counts).some(r=>(!strict||r.verse!==null)&&ranges.some(q=>researchRangeOverlap(q,r)));
+      return items.filter(record=>(!categories.length||categories.some(c=>normalize(c)===normalize(record.category)))&&matches(scope.chapter?chapters:refs,record,!scope.chapter&&(scope.references||[]).every(ref=>ref.verse)))
+        .sort((a,b)=>Number(matches(refs,b,true))-Number(matches(refs,a,true))||Number(Boolean(b.citations?.length))-Number(Boolean(a.citations?.length))||a.title.localeCompare(b.title));
+    }
+    function investigatePassage(reference, topic, question, otherReferences = []) {
+      const refs=[{...reference},...otherReferences];
+      const label=verseLabel(reference);
+      const prompt=String(question||("Investigate "+topic+" in "+label+". Distinguish Scripture, interpretation, and documented evidence. Cite relevant sources and acknowledge gaps."));
+      const scope={references:refs,categories:verseTopics[topic]||[],question:prompt,chapter:true};
+      chatDraft="";
+      open("Discover");
+      return investigate(prompt,label,scope);
+    }
+    function openVerseTopic(reference,topic) {
+      if (!reference?.book||!reference?.chapter) return;
+      resetJourneyFilters();
+      researchState.passage={...reference};
+      researchState.query=verseLabel(reference);
+      researchState.verseTopic=topic;
+      const categories=verseTopics[topic]||[];
+      researchState.category=categories.length===1?categories[0]:"";
+      open("Research");
     }
     function renderJourneyTimeline(workspace,items,counts) {
       const timeline=make("section",null,workspace);timeline.className="db-history-journey";timeline.id="db-history-journey";
@@ -4928,16 +4991,25 @@ const searchTask = search(contextualSearch).catch(error => {
       const banner=make("header",null,parent);banner.className="db-passage-journey";if(eras.length)journeyArt(banner,eras[0]);
       const info=make("div",null,banner);info.className="db-passage-journey-copy";
       make("small","Your Scripture journey",info);make("h1",text,info);make("p",connected.length+" linked records · "+broader.length+" additional chapter connections",info);
+      if (researchState.verseTopic) {
+        make("h2",researchState.verseTopic,info);
+        const scope={references:[ref],categories:verseTopics[researchState.verseTopic]||[]};
+        const direct=scopedVerseRecords(items,scope,counts);
+        const chapterMatches=scopedVerseRecords(items,{...scope,chapter:true},counts);
+        make("p",direct.length ? direct.length+" records with overlapping Scripture references in this subject." : chapterMatches.length ? "No verse-specific match. Showing broader chapter connections, not direct evidence for this verse." : "No indexed connections for this subject.",info);
+      }
       make("p",eras.length?"Timeline connections: "+eras.map(era=>era.title).join(" · "):"No explicit timeline-event connection is indexed for this chapter. Explore its textual research below.",info);
       const actions=make("div",null,info);actions.className="db-research-actions";
       button(actions,"← Return to Scripture",()=>openScripture(ref,{openResearch:false}));
-      button(actions,"Study this passage",()=>{researchState.query=text;researchState.category="";researchState.limit=18;render();});
-      button(actions,"Explore whole chapter",()=>{researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
+      button(actions,"Ask Navigator about "+(researchState.verseTopic||"this passage"),()=>investigatePassage(ref,researchState.verseTopic||"this passage"));
+      button(actions,"Study this passage",()=>{researchState.verseTopic=null;researchState.query=text;researchState.category="";researchState.limit=18;render();});
+      button(actions,"Explore whole chapter",()=>{researchState.verseTopic=null;researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
+      if(researchState.verseTopic && connected.length)button(actions,"Explore all linked subjects",()=>openPassageResearch(ref));
       button(actions,"All history",()=>{resetJourneyFilters();render();window.scrollTo({top:0,behavior:"auto"});});
       make("small","Connections reflect listed Scripture references, not proof of a historical claim. Artwork is illustrative.",info);
       const subjects=make("div",null,parent);subjects.className="db-journey-subjects";
       const groups=new Map();[...connected,...broader].forEach(item=>groups.set(item.category,(groups.get(item.category)||0)+1));
-      [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
+      [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.verseTopic=null;researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
     }
 
     function researchWords(value) {
@@ -5208,6 +5280,7 @@ const searchTask = search(contextualSearch).catch(error => {
           if (!workspace.isConnected) return;
           waiting.textContent = "The research index could not be loaded.";
           button(workspace, "Try again", () => render());
+          if(researchState.passage) button(workspace,"Investigate this passage in Navigator",()=>investigatePassage(researchState.passage,researchState.verseTopic||"this passage"));
           button(workspace, "Open category workspaces", () => {
             root.hidden = true;
             showView("categories");
@@ -5223,6 +5296,19 @@ const searchTask = search(contextualSearch).catch(error => {
         make("p", "The requested research record is no longer available in the index.", workspace);
       }
       const countsForJourney=typeof bibleChapterCounts==="object"?bibleChapterCounts:{};
+      if (researchState.passage && researchState.verseTopic) {
+        const scope={references:[researchState.passage],categories:verseTopics[researchState.verseTopic]||[]};
+        const direct=scopedVerseRecords(items,scope,countsForJourney);
+        const chapterMatches=scopedVerseRecords(items,{...scope,chapter:true},countsForJourney);
+        if (!chapterMatches.length) {
+          const ref=researchState.passage, topic=researchState.verseTopic;
+          researchState.verseTopic=null;
+          investigatePassage(ref,topic);
+          return;
+        }
+        researchState.verseScopeChapter=!direct.length;
+        researchState.query=direct.length?verseLabel(researchState.passage):researchState.passage.book+" "+researchState.passage.chapter;
+      }
       if(researchState.passage)renderPassageJourney(workspace,items,countsForJourney);
       const header = make("div", null, workspace);
       header.className = "db-research-hero db-history-hero";header.hidden=Boolean(researchState.passage);
@@ -5316,7 +5402,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
       function draw() {
         shortcuts.replaceChildren();
-        if (researchState.category) {
+        if (researchState.category && !researchState.passage) {
           const match = categories.find(c => normalize(c.title) === normalize(researchState.category));
           if (match) {
             make("p", match.description, shortcuts);
@@ -5325,7 +5411,8 @@ const searchTask = search(contextualSearch).catch(error => {
         }
         const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
         const filters = {...researchState, trailIds: activeTrail?.ids || eraIds};
-        const filtered = libraryMatches(items, filters, counts);
+        const scopedIds=researchState.verseTopic?new Set(scopedVerseRecords(items,{references:[researchState.passage],categories:verseTopics[researchState.verseTopic]||[],chapter:researchState.verseScopeChapter},counts).map(item=>item.id)):null;
+        const filtered = libraryMatches(items, filters, counts).filter(item=>!scopedIds||scopedIds.has(item.id));
         resultStatus.textContent = filtered.length.toLocaleString() + " matching records" +
           (parseResearchRange(researchState.query, counts) ? " · explicit Scripture-reference matches" : "");
         list.replaceChildren();
@@ -5344,10 +5431,14 @@ const searchTask = search(contextualSearch).catch(error => {
           const action = button(tile, "Inspect record →", () => openResearchRecord(item.id));
           action.setAttribute("aria-label", "Inspect " + item.title);
         });
-        if (!filtered.length) make("p", "No indexed records match these filters. Try a different topic or open a specialized workspace where available.", list);
+        if (!filtered.length) {
+          make("p", "No indexed records match these filters. Broader links are not evidence for the selected verse.", list);
+          if(researchState.passage) button(list,"Investigate with Navigator",()=>investigatePassage(researchState.passage,researchState.verseTopic||researchState.category||"this passage"));
+        }
         more.hidden = filtered.length <= researchState.limit;
       }
       function updateFilters() {
+        researchState.verseTopic = null;
         researchState.query = query.value;
         researchState.category = category.value;
         researchState.citations = citations.value;
@@ -6411,6 +6502,8 @@ toolbar.style.display = "none";
       openScripture,
       openResearchRecord,
       openPassageResearch,
+      openVerseTopic,
+      investigatePassage,
       openCategory,
       savePassage,
       getPassageMarks,

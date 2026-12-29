@@ -479,3 +479,19 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
  #dbNavigator #dbMyStudies .ms-save-success{animation:msPageOpen .25s ease-out}
  @keyframes msPageOpen{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:none}}
 }
+
+/* Verse-to-research pathways: an atlas inside the selected passage. */
+#dbStudyResearch .db-verse-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:18px 0}
+#dbStudyResearch .db-verse-paths .category{min-width:0;min-height:112px;text-align:left;border:1px solid #b79b6540;border-radius:14px;padding:13px;background:linear-gradient(150deg,#c5a56a12,transparent);transition:background .2s,border-color .2s,transform .2s}
+#dbStudyResearch .db-verse-paths .category h3{font-size:1rem;margin:0 0 6px;overflow-wrap:anywhere}
+#dbStudyResearch .db-verse-paths .category p{font-size:.83rem;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere}
+#dbStudyResearch .db-verse-paths .category small{color:var(--dbn-gold,#c9aa70);font-size:.76rem}
+#dbStudyResearch .db-verse-paths .category:hover,#dbStudyResearch .db-verse-paths .category[aria-pressed=true]{border-color:#c9aa70;background:#c9aa7020}
+#dbStudyResearch .db-verse-path-actions,#dbStudyResearch .db-edition-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#dbStudyResearch .db-verse-path-actions>button,#dbStudyResearch .db-edition-actions>button{flex:1 1 130px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#dbStudyResearch #researchDetails,#dbStudyResearch .db-language-word-details{scroll-margin-top:72px}
+#dbStudyResearch .db-translation-card{animation:db-verse-enter .28s ease-out}
+#dbStudyResearch [data-selected-verse]{background:#c9aa7016;border-radius:6px;padding:8px 10px}
+#dbNavigator .db-verse-search-question{border-left:3px solid var(--dbn-gold,#c9aa70);padding:12px;background:#c9aa7010;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes db-verse-enter{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#dbStudyResearch .db-translation-card{animation:none}#dbStudyResearch .db-verse-paths .category{transition:none}}
