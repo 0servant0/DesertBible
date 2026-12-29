@@ -5468,27 +5468,36 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
     mobileOpening.addEventListener("change", arrangeMobileOpening);
 
     // Decorative background motion must not move the actual reading controls.
-    const motionPreferenceKey = "DesertBible.heroMotionPaused.v1";
-    let motionPaused = false;
-    try { motionPaused = localStorage.getItem(motionPreferenceKey) === "1"; } catch {}
-    let motionObserver = null;
+    // Every new visit autoplays. A visitor's manual Pause is kept only
+    // while navigating this visit, never carried into a fresh page load.
+    // Honor an explicit device Reduce Motion preference with a visible Play option.
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let motionPaused = motionPreference.matches;
     let livingArt = null;
     let activeMotionHero = null;
-    let motionInView = true;
+    let activeMotionToggle = null;
     function syncHeroMotion() {
       if (!activeMotionHero) return;
       activeMotionHero.classList.toggle("db-motion-paused", motionPaused);
-      activeMotionHero.classList.toggle("db-motion-offscreen", !motionInView || document.hidden || root.hidden);
-      livingArt?.setPlaying(!motionPaused && motionInView && !document.hidden && !root.hidden);
+      if (activeMotionToggle) {
+        activeMotionToggle.textContent = motionPaused ? "▶" : "Ⅱ";
+        const label = motionPaused ? "Play background animation" : "Pause background animation";
+        activeMotionToggle.setAttribute("aria-label", label);
+        activeMotionToggle.title = label;
+      }
+      livingArt?.setPlaying(!motionPaused);
     }
-    document.addEventListener("visibilitychange", syncHeroMotion);
+    motionPreference.addEventListener("change", event => {
+      if (event.matches) {
+        motionPaused = true;
+        syncHeroMotion();
+      }
+    });
     function mountHeroMotion(hero) {
-      motionObserver?.disconnect();
       livingArt?.destroy();
       livingArt = null;
-      motionObserver = null;
       activeMotionHero = hero;
-      motionInView = true;
+      activeMotionToggle = null;
       if (!hero) return;
       const scene = make("div", null, hero);
       scene.className = "db-live-scene";
@@ -5497,28 +5506,12 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       livingArt = window.DesertBibleLiveArt?.mount(scene, hero) || null;
       const holder = make("div", null, hero);
       holder.className = "db-live-control";
-      const toggle = button(holder, "", () => {
+      activeMotionToggle = button(holder, "", () => {
         motionPaused = !motionPaused;
-        try { localStorage.setItem(motionPreferenceKey, motionPaused ? "1" : "0"); } catch {}
-        updateToggle();
-      });
-      toggle.className = "db-live-toggle";
-      const updateToggle = () => {
-        toggle.textContent = motionPaused ? "▶" : "Ⅱ";
-        const label = motionPaused ? "Play background animation" : "Pause background animation";
-        toggle.setAttribute("aria-label", label);
-        toggle.title = label;
         syncHeroMotion();
-      };
-      updateToggle();
-      if ("IntersectionObserver" in window) {
-        motionObserver = new IntersectionObserver(entries => {
-          if (activeMotionHero !== hero) return;
-          motionInView = entries[0]?.isIntersecting ?? true;
-          syncHeroMotion();
-        }, {threshold: 0});
-        motionObserver.observe(hero);
-      }
+      });
+      activeMotionToggle.className = "db-live-toggle";
+      syncHeroMotion();
     }
 
     function arrangeFullscreenOpening() {

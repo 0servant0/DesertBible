@@ -987,8 +987,8 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
   0%,100% {opacity:.22;}
   50% {opacity:.88;}
 }
-#dbNavigator.db-immersive-opening :is(.db-motion-paused,.db-motion-offscreen) > .db-live-scene::before,
-#dbNavigator.db-immersive-opening :is(.db-motion-paused,.db-motion-offscreen) > .db-live-scene::after {
+#dbNavigator.db-immersive-opening .db-motion-paused > .db-live-scene::before,
+#dbNavigator.db-immersive-opening .db-motion-paused > .db-live-scene::after {
   animation-play-state:paused;
 }
 #dbNavigator.db-immersive-opening .db-fullscreen-hero > .db-live-control {
@@ -1021,10 +1021,6 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 }
 #dbNavigator[data-theme="contrast"] .db-live-scene,
 #dbNavigator[data-theme="contrast"] .db-live-control {display:none!important;}
-@media(prefers-reduced-motion:reduce) {
-  #dbNavigator .db-live-scene,#dbNavigator .db-live-control {display:none!important;}
-  #dbNavigator .db-live-scene::before,#dbNavigator .db-live-scene::after {animation:none!important;}
-}
 
 /* Cinemagraph layer: the original image itself is drawn with real, localized
    motion. Keep the readability gradient fixed above the moving artwork. */
@@ -1039,6 +1035,3 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 }
 #dbNavigator.db-immersive-opening .db-cinemagraph-ready::after {display:none;animation:none;}
 #dbNavigator.db-immersive-opening .db-cinemagraph-ready > .db-live-edge {z-index:2;}
-@media(prefers-reduced-motion:reduce) {
-  #dbNavigator .db-cinemagraph {display:none!important;}
-}

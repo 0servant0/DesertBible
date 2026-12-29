@@ -98,7 +98,6 @@
     canvas.className="db-cinemagraph";
     canvas.setAttribute("aria-hidden","true");
     scene.prepend(canvas);
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     let playing=false,dead=false,frame=0,last=0,elapsed=0,ready=false,w=0,h=0,dpr=1,px=.5,py=.5;
     function size(){
       if(dead)return;
@@ -127,7 +126,7 @@
       else if(kind==="history")history(ctx,img,t);
       else journal(ctx,t);
     }
-    function allowed(){return playing&&!dead&&ready&&!reduced.matches&&!document.hidden&&!hero.closest('[data-theme="contrast"]');}
+    function allowed(){return playing&&!dead&&ready;}
     function schedule(){if(!frame&&allowed())frame=requestAnimationFrame(tick);}
     function tick(now){
       frame=0;if(!allowed()){last=0;return;}
@@ -141,17 +140,15 @@
       if(!allowed()){if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
       else schedule();
     }
-    function preference(){setPlaying(playing);}
     const observer=typeof ResizeObserver==="function"?new ResizeObserver(size):null;
     observer?.observe(scene);
     window.addEventListener("resize",size,{passive:true});
-    reduced.addEventListener("change",preference);
     img.onload=()=>{if(dead)return;ready=true;size();scene.classList.add("db-cinemagraph-ready");schedule();};
     img.onerror=()=>{canvas.remove();};
     img.src="./assets/"+spec.file;
     return {setPlaying,destroy(){
       dead=true;setPlaying(false);observer?.disconnect();window.removeEventListener("resize",size);
-      reduced.removeEventListener("change",preference);img.onload=img.onerror=null;
+      img.onload=img.onerror=null;
     }};
   }
   window.DesertBibleLiveArt={mount,crop};
