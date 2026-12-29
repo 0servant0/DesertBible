@@ -495,3 +495,5 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
 #dbNavigator .db-verse-search-question{border-left:3px solid var(--dbn-gold,#c9aa70);padding:12px;background:#c9aa7010;white-space:pre-wrap;overflow-wrap:anywhere}
 @keyframes db-verse-enter{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#dbStudyResearch .db-translation-card{animation:none}#dbStudyResearch .db-verse-paths .category{transition:none}}
+
+#dbNavigator .db-verse-match-label{display:block;padding:8px 12px;margin:10px 0 3px;border-left:3px solid var(--dbn-gold,#c9aa70);background:#c9aa7010;overflow-wrap:anywhere}

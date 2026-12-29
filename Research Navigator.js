@@ -4459,12 +4459,14 @@ artwork.innerHTML = `
 
     make(
       "small",
-      "Keyword matches, not independently verified conclusions.",
+      lastVerseScope ? "Reference matches, not independently verified conclusions." : "Keyword matches, not independently verified conclusions.",
       body
     );
 
     results.slice(0, visibleCount).forEach(item => {
-      renderResult(item, body);
+      const target=lastVerseScope?make("section",null,body):body;
+      if(lastVerseScope) make("small",verseMatchLabel(item,lastVerseScope.references,typeof bibleChapterCounts==="object"?bibleChapterCounts:{}),target).className="db-verse-match-label";
+      renderResult(item,target);
     });
 
     if (results.length > visibleCount) {
@@ -4942,6 +4944,18 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       return items.filter(record=>(!categories.length||categories.some(c=>normalize(c)===normalize(record.category)))&&matches(scope.chapter?chapters:refs,record,!scope.chapter&&(scope.references||[]).every(ref=>ref.verse)))
         .sort((a,b)=>Number(matches(refs,b,true))-Number(matches(refs,a,true))||Number(Boolean(b.citations?.length))-Number(Boolean(a.citations?.length))||a.title.localeCompare(b.title));
     }
+    function verseMatchLabel(item, refs, counts) {
+      const ranges=recordRanges(item,counts);
+      for(const ref of refs||[]) {
+        const requested=parseResearchRange(verseLabel(ref),counts);
+        if(requested&&ranges.some(r=>r.verse!==null&&researchRangeOverlap(requested,r))) return "Verse-range connection · "+verseLabel(ref);
+      }
+      for(const ref of refs||[]) {
+        const chapter=parseResearchRange(ref.book+" "+ref.chapter,counts);
+        if(chapter&&ranges.some(r=>researchRangeOverlap(chapter,r))) return "Broader chapter context · "+ref.book+" "+ref.chapter+" (not verse-specific)";
+      }
+      return "No explicit passage connection";
+    }
     function investigatePassage(reference, topic, question, otherReferences = []) {
       const refs=[{...reference},...otherReferences];
       const label=verseLabel(reference);
@@ -5000,7 +5014,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       }
       make("p",eras.length?"Timeline connections: "+eras.map(era=>era.title).join(" · "):"No explicit timeline-event connection is indexed for this chapter. Explore its textual research below.",info);
       const actions=make("div",null,info);actions.className="db-research-actions";
-      button(actions,"← Return to Scripture",()=>openScripture(ref,{openResearch:false}));
+      button(actions,"← Return to Scripture",()=>openScripture(ref,{openResearch:true}));
       button(actions,"Ask Navigator about "+(researchState.verseTopic||"this passage"),()=>investigatePassage(ref,researchState.verseTopic||"this passage"));
       button(actions,"Study this passage",()=>{researchState.verseTopic=null;researchState.query=text;researchState.category="";researchState.limit=18;render();});
       button(actions,"Explore whole chapter",()=>{researchState.verseTopic=null;researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
@@ -5159,7 +5173,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       article.className = "db-research-article";
       const eras=eraForRecord(item,items,typeof bibleChapterCounts==="object"?bibleChapterCounts:{});
       if(eras.length){const scene=make("div",null,article);scene.className="db-record-scene";journeyArt(scene,eras[0]);make("small","Timeline connections · "+eras.map(era=>era.title).join(" · ")+" · Artistic illustration",scene);}
-      if(researchState.passage){const ref=researchState.passage;button(article,"← Return to "+ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:""),()=>openScripture(ref,{openResearch:false}));}
+      if(researchState.passage){const ref=researchState.passage;button(article,"← Return to "+ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:""),()=>openScripture(ref,{openResearch:true}));}
       make("small", item.category, article).className = "db-research-kicker";
       const title = make("h1", item.title, article);
       title.tabIndex = -1;
@@ -5427,6 +5441,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
           metadata.className = "db-research-meta";
           make("span", item.citations?.length ? item.citations.length + " listed citations" : "No listed citations", metadata);
           if(item.date)make("span",item.date,metadata);
+          if (researchState.passage) make("span",verseMatchLabel(item,[researchState.passage],counts),metadata);
           if (item.passages?.length) make("span", item.passages[0], metadata);
           const action = button(tile, "Inspect record →", () => openResearchRecord(item.id));
           action.setAttribute("aria-label", "Inspect " + item.title);

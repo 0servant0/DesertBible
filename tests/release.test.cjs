@@ -72,7 +72,7 @@ test("passage journey preserves selected Scripture and explicit reference matchi
   assert.ok(study.includes("api.openPassageResearch(savedReference,category)"));
   assert.ok(nav.includes("researchState.passage={...reference}"));
   assert.ok(nav.includes("researchRangeOverlap(exact,r)"));
-  assert.ok(nav.includes("openScripture(ref,{openResearch:false})"));
+  assert.ok(nav.includes("openScripture(ref,{openResearch:true})"));
 });
 
 test("journal activity is bounded and only tracks completed actions",()=>{
@@ -105,7 +105,7 @@ test("verse topic routing distinguishes verse-specific from chapter-only links",
  const a=nav.slice(nav.indexOf("    const verseTopics ="),nav.indexOf("    function investigatePassage"));
  const b=nav.slice(nav.indexOf("    function parseResearchRange("),nav.indexOf("    function libraryMatches("));
  const normalize=v=>String(v||"").toLowerCase().trim();
- const {scopedVerseRecords,verseTopics}=new Function("normalize",a+b+";return {scopedVerseRecords,verseTopics};")(normalize);
+ const {scopedVerseRecords,verseTopics,verseMatchLabel}=new Function("normalize",a+b+";return {scopedVerseRecords,verseTopics,verseMatchLabel};")(normalize);
  const counts={John:21,Genesis:50};
  const scope={references:[{book:"John",chapter:18,verse:28}],categories:verseTopics.Archaeology};
  const items=[
@@ -116,6 +116,9 @@ test("verse topic routing distinguishes verse-specific from chapter-only links",
   {title:"Wrong book",category:"Archaeology",passages:["Genesis 18:28"]}
  ];
  assert.deepEqual(scopedVerseRecords(items,scope,counts).map(r=>r.title),["Exact"]);
+ assert.match(verseMatchLabel(items[0],scope.references,counts),/Verse-range/);
+ assert.match(verseMatchLabel(items[1],scope.references,counts),/Broader chapter context/);
+ assert.match(verseMatchLabel(items[2],scope.references,counts),/not verse-specific/);
  assert.deepEqual(scopedVerseRecords(items,{...scope,chapter:true},counts).map(r=>r.title),["Exact","Chapter only","Wrong verse"]);
  assert.deepEqual(scopedVerseRecords(items,{...scope,references:[{book:"John",chapter:19,verse:1}]},counts),[]);
 });
