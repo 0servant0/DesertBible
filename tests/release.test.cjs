@@ -74,3 +74,28 @@ test("passage journey preserves selected Scripture and explicit reference matchi
   assert.ok(nav.includes("researchRangeOverlap(exact,r)"));
   assert.ok(nav.includes("openScripture(ref,{openResearch:false})"));
 });
+
+test("journal activity is bounded and only tracks completed actions",()=>{
+ const nav=read("Research Navigator.js");
+ const start=nav.indexOf("    function journalDay("),end=nav.indexOf("    function journalDayState",start);
+ const store={journalActivity:{"invalid":{write:true},"2026-12-28":{write:true,review:"yes"}}};
+ const {cleanJournalActivity,journalActivityPatch,journalDay}=new Function("store",nav.slice(start,end)+";return {cleanJournalActivity,journalActivityPatch,journalDay};")(store);
+ assert.deepEqual(cleanJournalActivity(store.journalActivity),{"2026-12-28":{write:true,review:false,quiz:false,match:false}});
+ const timestamp=new Date(2026,11,28,12).getTime();
+ assert.equal(journalDay(timestamp),"2026-12-28");
+ assert.deepEqual(journalActivityPatch("review",timestamp)["2026-12-28"],{write:true,review:true,quiz:false,match:false});
+ assert.equal(store.journalActivity["2026-12-28"].review,"yes");
+});
+test("matching game uses distinct questions and existing saved answers only",()=>{
+ const nav=read("Research Navigator.js"),start=nav.indexOf("    function matchDeck("),end=nav.indexOf("    function renderJournalMatch",start);
+ const matchDeck=new Function("normalize",nav.slice(start,end)+";return matchDeck;")(v=>String(v||"").trim().toLowerCase());
+ const items=[{question:"A",answer:"One"},{question:"a",answer:"Two"},{question:"B",answer:"one"},{question:"C",answer:"Three"},{question:"D",answer:"Four"}];
+ assert.deepEqual(matchDeck(items),[items[0],items[3],items[4]]);
+});
+test("journal and recall actions preserve storage and backup compatibility",()=>{
+ const nav=read("Research Navigator.js");
+ assert.ok(nav.includes('const storageKey = "DesertBible.Navigator.v2"'));
+ assert.ok(nav.includes('next.journalActivity=cleanJournalActivity(data.journalActivity)'));
+ assert.ok(nav.includes('journalActivity:journalActivityPatch("write")'));
+ assert.ok(nav.includes('lastReviewed: new Date(now).toISOString()'));
+});

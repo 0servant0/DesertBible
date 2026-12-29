@@ -20,6 +20,7 @@
       collectionDetails: [],
       activeFolder: "General",
       lastResearch: null,
+      journalActivity: {},
       theme: "dark",
       fontSize: 18,
       speed: 1
@@ -5416,7 +5417,7 @@ const searchTask = search(contextualSearch).catch(error => {
 
 
     // Personal study workspace. Existing v2 data remains in the same storage key.
-    const studyUI = { folder: "", type: "all", query: "", sort: "recent", editor: null, limit: 24 };
+    const studyUI = { folder: "", type: "all", query: "", sort: "recent", editor: null, limit: 24, day: "" };
     const noteTypes = ["Observation", "Question", "Interpretation", "Reflection", "Source excerpt", "AI answer (unverified)"];
     const studyLists = ["notes", "bookmarks", "highlights", "flashcards"];
 
@@ -5452,6 +5453,7 @@ const searchTask = search(contextualSearch).catch(error => {
       const date = item => Date.parse(item.updated || item.date || "") || 0;
       return entries.filter(({ kind, item }) => {
         if (state.folder && item.folder !== state.folder) return false;
+        if (state.day && ![item.date,item.updated].some(value=>value&&journalDay(value)===state.day)) return false;
         if (state.type === "questions" && !(kind === "notes" && item.noteType === "Question" && !item.resolved)) return false;
         if (!["all", "questions"].includes(state.type) && kind !== state.type) return false;
         const ref = item.reference || {};
@@ -5471,8 +5473,148 @@ const searchTask = search(contextualSearch).catch(error => {
       const interval = remembered ? Math.min(30, Math.max(1, (Number(item.interval) || 0) * 2)) : 0;
       const next = { ...item, reviewed: (Number(item.reviewed) || 0) + 1,
         correct: (Number(item.correct) || 0) + Number(remembered), interval,
-        nextReview: new Date(now + (remembered ? interval * 86400000 : 600000)).toISOString() };
-      return commitStudyPatch({ flashcards: store.flashcards.map(card => card === item ? next : card) });
+        nextReview: new Date(now + (remembered ? interval * 86400000 : 600000)).toISOString(), lastReviewed: new Date(now).toISOString() };
+      return commitStudyPatch({ flashcards: store.flashcards.map(card => card === item ? next : card), journalActivity: journalActivityPatch("review",now) });
+    }
+
+
+    // Journal activity is local, derived from real actions, and included in backup.
+    function journalDay(date = new Date()) {
+      if (date === null || date === "") return "";
+      const d = new Date(date);
+      if (!Number.isFinite(d.getTime())) return "";
+      return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+    }
+    function cleanJournalActivity(value) {
+      if(!value || typeof value!=="object" || Array.isArray(value)) return {};
+      const entries=Object.entries(value).filter(([key,v])=>/^\d{4}-\d{2}-\d{2}$/.test(key)&&v&&typeof v==="object"&&!Array.isArray(v)).sort(([a],[b])=>b.localeCompare(a)).slice(0,366);
+      return Object.fromEntries(entries.map(([key,v])=>[key,{write:v.write===true,review:v.review===true,quiz:v.quiz===true,match:v.match===true}]));
+    }
+    function journalActivityPatch(kind, now=Date.now()) {
+      const log=cleanJournalActivity(store.journalActivity),day=journalDay(now);
+      log[day]={...log[day],[kind]:true};
+      return cleanJournalActivity(log);
+    }
+    function journalDayState(day) {
+      const logged=cleanJournalActivity(store.journalActivity)[day]||{};
+      const entries=getStudyEntries().filter(({item})=>[item.date,item.updated].some(value=>value&&journalDay(value)===day));
+      return {write:logged.write||entries.some(({kind})=>kind==="notes"),review:logged.review||store.flashcards.some(card=>card.lastReviewed&&journalDay(card.lastReviewed)===day),
+        quiz:Boolean(logged.quiz||logged.match),entries:entries.length};
+    }
+    const journalPrompts=[
+      ["Notice the details","What stands out in today's Scripture? What does the passage actually say?"],
+      ["A question worth asking","Write one question you want to investigate, and what evidence would help answer it."],
+      ["Faith in daily life","How might today's reading shape your actions? Distinguish your reflection from the meaning of the text."],
+      ["Follow the evidence","What source did you discover, and what does it establish or leave uncertain?"],
+      ["Connect the passages","Which other Scripture comes to mind? Write down the connection and examine its context."],
+      ["A moment of gratitude","What are you grateful for today, and which passage encouraged you?"],
+      ["Look back and grow","What have you learned recently? What do you still want to understand?"]
+    ];
+    function newJournalNote(prompt=null) {
+      const folder=studyUI.folder||activeFolder;
+      studyUI.editor={item:null,draft:{id:crypto.randomUUID(),title:prompt?prompt[0]:"",text:"",noteType:prompt?"Reflection":"Observation",folder,...(prompt?{journalPrompt:prompt[1]}:{})}};
+      render();window.scrollTo({top:0,behavior:"auto"});
+    }
+    function journalPromptFor(date=new Date()) {
+      return journalPrompts[date.getDay()];
+    }
+    function renderJournalHome(workspace) {
+      const today=journalDay(),state=journalDayState(today),prompt=journalPromptFor();
+      const grid=make("div",null,workspace);grid.className="ms-journal-desk";
+      const page=make("section",null,grid);page.className="ms-journal-page";
+      make("small",new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}),page);
+      make("h2","A little time with the Word",page);
+      make("h3",prompt[0],page);make("p",prompt[1],page);
+      button(page,"Write today's reflection →",()=>newJournalNote(prompt)).className="ms-journal-write";
+      const steps=make("div",null,page);steps.className="ms-journal-habits";
+      [["Write a note",state.write,()=>newJournalNote()],["Review a flashcard",state.review,()=>open("Learning")],["Play a study quiz",state.quiz,()=>open("Learning")]].forEach(([label,done,action])=>{
+        const b=button(steps,(done?"✓ ":"○ ")+label,action);b.dataset.done=String(Boolean(done));b.setAttribute("aria-label",label+(done?", completed today":", not completed today"));
+      });
+      const calendar=make("section",null,grid);calendar.className="ms-journal-week ms-card";
+      make("h2","Your week",calendar);make("p","Each marked day is a real study activity.",calendar);
+      const days=make("div",null,calendar);days.className="ms-week-days";
+      for(let i=6;i>=0;i--){
+        const d=new Date();d.setDate(d.getDate()-i);const key=journalDay(d),activity=journalDayState(key);
+        const active=Boolean(activity.write||activity.review||activity.quiz||activity.entries);
+        const b=button(days,"",()=>{studyUI.day=studyUI.day===key?"":key;studyUI.type="all";studyUI.folder="";studyUI.query="";studyUI.limit=24;render();requestAnimationFrame(()=>document.getElementById("ms-saved-pages")?.scrollIntoView({block:"start"}));});
+        b.dataset.active=String(active);b.dataset.today=String(i===0);b.setAttribute("aria-pressed",String(studyUI.day===key));
+        b.setAttribute("aria-label",d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(active?", activity recorded":", no activity recorded")+", filter saved studies");
+        make("small",d.toLocaleDateString(undefined,{weekday:"short"}),b);make("strong",String(d.getDate()),b);make("span",active?"✦":"·",b).setAttribute("aria-hidden","true");
+      }
+      make("p",[state.write,state.review,state.quiz].filter(Boolean).length+" of 3 study activities completed today",calendar);
+      const progress=make("progress",null,calendar);progress.max=3;progress.value=[state.write,state.review,state.quiz].filter(Boolean).length;progress.setAttribute("aria-label","Today's study activities");
+      const actions=make("div",null,calendar);actions.className="ms-actions";
+      button(actions,dueStudyCards().length+" flashcards due",()=>open("Learning")).className="dbn-primary";
+      button(actions,"Play & review →",()=>open("Learning"));
+    }
+    const journalQuiz=[
+      {q:"When you read a verse, what is a good first step?",a:["Read its surrounding passage","Assume the first interpretation is correct","Ignore literary context"],correct:0,why:"The surrounding passage helps you understand who is speaking, what is happening, and how the verse functions."},
+      {q:"A research record lists a source. What should you do before relying on the claim?",a:["Treat its presence as proof","Check what the source actually supports","Ignore the source if it is old"],correct:1,why:"A citation is a starting point. Investigate the source, its scope, and its limitations."},
+      {q:"Two translations use different English words. What is a useful next step?",a:["Assume one is always wrong","Combine both words into a new meaning","Compare context and original-language usage"],correct:2,why:"Translation choices require attention to grammar, context and usage, not just matching English words."},
+      {q:"How should you record a personal spiritual reflection?",a:["Label it as reflection or interpretation","Treat it as independent historical evidence","Remove the passage it came from"],correct:0,why:"A personal reflection can be meaningful without being an established historical or textual claim."},
+      {q:"An archaeological find has limited evidence. What is the careful conclusion?",a:["It proves every detail of a related narrative","It tells us nothing at all","State what it supports and what it does not"],correct:2,why:"A find's evidential scope depends on its provenance and context. Avoid claiming more than it supports."},
+      {q:"What is active recall?",a:["Rereading without testing yourself","Trying to retrieve an answer before revealing it","Memorizing only a card's appearance"],correct:1,why:"Try to retrieve the idea first, then compare it with your saved answer and review it again if needed."}
+    ];
+    function renderJournalQuiz(parent) {
+      const box=make("section",null,parent);box.className="ms-card ms-quiz";box.id="ms-quiz";
+      make("h2","Little research challenge",box);make("p","Three questions about reading and investigating Scripture thoughtfully.",box);
+      const stage=make("div",null,box);let cursor=0,score=0;
+      const offset=(new Date().getDay()*3)%journalQuiz.length;
+      const questions=Array.from({length:3},(_,i)=>journalQuiz[(offset+i)%journalQuiz.length]);
+      function draw(){
+        stage.replaceChildren();
+        if(cursor===questions.length){
+          make("h3",score+" of "+questions.length+" correct",stage);
+          make("p","Review your understanding and try again whenever you like. This is practice, not a measure of faith or scholarship.",stage);
+          const saved=commitStudyPatch({journalActivity:journalActivityPatch("quiz")});
+          make("p",saved?"Today's challenge is recorded.":"Activity could not be saved.",stage).setAttribute("role","status");
+          button(stage,"Play again",()=>{cursor=score=0;draw();});return;
+        }
+        const q=questions[cursor];make("small","Question "+(cursor+1)+" of "+questions.length,stage);make("h3",q.q,stage).tabIndex=-1;
+        const options=make("div",null,stage);options.className="ms-quiz-options";
+        const feedback=make("p","",stage);feedback.setAttribute("role","status");
+        const next=button(stage,"Next question →",()=>{cursor++;draw();stage.querySelector("h3")?.focus({preventScroll:true});});next.hidden=true;
+        q.a.forEach((answer,i)=>button(options,answer,()=>{
+          if(!next.hidden)return;
+          if(i===q.correct)score++;
+          [...options.children].forEach((b,j)=>{b.disabled=true;b.dataset.result=j===q.correct?"correct":j===i?"incorrect":"";});
+          feedback.textContent=(i===q.correct?"Nice work! ":"Not quite. ")+q.why;next.hidden=false;next.focus();
+        }));
+      }
+      button(stage,"Start challenge",draw).className="dbn-primary";
+    }
+    // Answer matching uses only distinct user-authored cards; no generated facts.
+    function matchDeck(cards) {
+      const answers=new Set(),questions=new Set();
+      return cards.filter(c=>{
+        const q=normalize(c.question),a=normalize(c.answer);
+        if(!q||!a||answers.has(a)||questions.has(q))return false;
+        answers.add(a);questions.add(q);return true;
+      });
+    }
+    function renderJournalMatch(parent) {
+      const box=make("section",null,parent);box.className="ms-card ms-match";
+      make("h2","Match your memories",box);make("p","Match your own flashcard questions with their saved answers. Personal answers are not independently verified.",box);
+      const stage=make("div",null,box),deck=matchDeck(store.flashcards);
+      if(deck.length<3){make("p","Create three cards with different questions and answers to unlock this activity.",stage);button(stage,"Create a flashcard",()=>document.getElementById("ms-flashcard-manager")?.scrollIntoView({block:"start"}));return;}
+      function shuffle(array){const result=[...array];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
+      function start(){
+        stage.replaceChildren();const selected=shuffle(deck).slice(0,3),answers=shuffle(selected);
+        let choice=null,solved=new Set();
+        const status=make("p","Choose a question, then its answer.",stage);status.setAttribute("role","status");
+        const columns=make("div",null,stage);columns.className="ms-match-columns";
+        const left=make("div",null,columns),right=make("div",null,columns);make("strong","Questions",left);make("strong","Answers",right);
+        const qs=new Map(),as=new Map();
+        selected.forEach(card=>{const b=button(left,card.question,()=>{choice=card;qs.forEach((btn,c)=>btn.setAttribute("aria-pressed",String(c===card)));status.textContent="Now choose its matching answer.";});b.setAttribute("aria-pressed","false");qs.set(card,b);});
+        answers.forEach(card=>{const b=button(right,card.answer,()=>{
+          if(!choice){status.textContent="Choose a question first.";return;}
+          if(choice!==card){status.textContent="Not a match. Try another answer.";return;}
+          solved.add(card);qs.get(card).disabled=true;qs.get(card).dataset.result="correct";qs.get(card).setAttribute("aria-pressed","false");b.disabled=true;b.dataset.result="correct";choice=null;
+          status.textContent=solved.size+" of 3 matched!";
+          if(solved.size===3){const ok=commitStudyPatch({journalActivity:journalActivityPatch("match")});status.textContent="All three matched! "+(ok?"Today's activity is saved.":"Activity could not be saved.");button(stage,"Play another round",start);}
+        });as.set(card,b);});
+      }
+      button(stage,"Start matching",start).className="dbn-primary";
     }
 
     function updateCollection(oldName, newName, question = "") {
@@ -5537,37 +5679,38 @@ const searchTask = search(contextualSearch).catch(error => {
       const status = make("p", "", review);
       status.setAttribute("role", "status");
       const area = make("div", null, review);
-      let session = 0;
+      let session = 0, practiceAll=false, practiced=new Set();
       function draw() {
         area.replaceChildren();
-        const due = dueStudyCards();
-        make("h2", "Recall practice", area);
+        const due = practiceAll?store.flashcards.filter(card=>!practiced.has(card.id)):dueStudyCards();
+        make("h2", practiceAll?"Practice your deck":"Recall practice", area);
         if (!due.length) {
           make("p", session ? session + " reviewed. You're caught up for now." :
             "No flashcards are due. Create one from your notes or saved discoveries.", area);
+          if(store.flashcards.length)button(area,practiceAll?"Practice again":"Practice any card",()=>{practiceAll=true;practiced=new Set();session=0;draw();});
           if (currentTab !== "Learning") button(area, "Manage flashcards", () => open("Learning"));
           return;
         }
-        make("p", due.length + " due · " + session + " reviewed this session", area);
+        make("p", due.length + (practiceAll?" remaining · Extra practice does not change due dates · ":" due · ") + session + " reviewed this session", area);
         const item = due[0];
-        const question = make("h3", item.question, area);
+        const face=make("div",null,area);face.className="ms-flash-face";make("small","Recall before revealing",face);
+        const question = make("h3", item.question, face);question.tabIndex=-1;
         question.className = "ms-review-question";
-        const answer = make("p", item.answer, area);
+        const answer = make("p", item.answer, face);
         answer.hidden = true;
         answer.className = "ms-review-answer";
         const controls = make("div", null, area);
         controls.className = "ms-actions";
         const recall = button(controls, "Reveal answer", () => {
-          answer.hidden = false;
+          answer.hidden = false;face.classList.add("ms-flash-revealed");
           recall.hidden = true;
           again.hidden = remembered.hidden = false;
           again.focus();
         });
         function rate(value) {
-          if (!rateStudyCard(item, value)) { status.textContent = "Could not save review. Try again."; return; }
+          if (practiceAll) {if(!commitStudyPatch({journalActivity:journalActivityPatch("review")})){status.textContent="Could not save practice.";return;}practiced.add(item.id);status.textContent=value?"Remembered!":"Keep practicing this card.";} else {if(!rateStudyCard(item,value)){status.textContent="Could not save review. Try again.";return;}status.textContent=value?"Scheduled for a later review.":"Scheduled again in ten minutes.";}
           session++;
-          status.textContent = value ? "Scheduled for a later review." : "Scheduled again in ten minutes.";
-          draw();
+          draw();area.querySelector(".ms-review-question")?.focus({preventScroll:true});
         }
         const again = button(controls, "Review again", () => rate(false));
         const remembered = button(controls, "I remembered", () => rate(true));
@@ -5604,7 +5747,9 @@ const searchTask = search(contextualSearch).catch(error => {
       const draft = state.draft;
       if (!noteTypes.includes(draft.noteType)) draft.noteType = "Observation";
       const panel = make("article", null, workspace); panel.className = "ms-card ms-editor";
-      make("h2", state.item ? "Edit study note" : "New study note", panel);
+      make("small",new Date(draft.date||Date.now()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}),panel).className="ms-note-date";
+      make("h2", state.item ? "Edit journal page" : "A new journal page", panel);
+      if(draft.journalPrompt)make("p",draft.journalPrompt,panel).className="ms-writing-prompt";
       if (draft.origin) make("p", draft.origin, panel).className = "ms-origin";
       if (draft.reference) make("p", referenceLabel(draft.reference), panel).className = "ms-origin";
       if (draft.verseText) make("blockquote", draft.verseText, panel);
@@ -5623,11 +5768,14 @@ const searchTask = search(contextualSearch).catch(error => {
       text.value = draft.text || "";
       text.rows = 11;
       text.placeholder = "What does the passage say? What supports your interpretation? What remains uncertain?";
+      const counter=make("small","",panel);counter.className="ms-word-count";
+      function updateCounter(){counter.textContent=(text.value.trim()?text.value.trim().split(/\s+/).length:0)+" words";}
+      updateCounter();
       const feedback = make("p", state.item ? "Saved version available." : "Draft — save to keep this note.", panel);
       feedback.setAttribute("role", "status");
       function dirty() { state.dirty = true; feedback.textContent = "Unsaved changes."; }
       title.oninput = () => { draft.title = title.value; dirty(); };
-      text.oninput = () => { draft.text = text.value; dirty(); };
+      text.oninput = () => { draft.text = text.value; updateCounter(); dirty(); };
       const actions = make("div", null, panel); actions.className = "ms-actions";
       function saveNote() {
         if (!(draft.title || "").trim() && !(draft.text || "").trim()) { feedback.textContent = "Write a title or note first."; return; }
@@ -5637,9 +5785,10 @@ const searchTask = search(contextualSearch).catch(error => {
         const original = state.item;
         const notes = original ? store.notes.map(item => item === original ? next : item) : [next, ...store.notes];
         if (original && !store.notes.includes(original)) { feedback.textContent = "This note was changed elsewhere. Return to your studies and reopen it."; return; }
-        if (!commitStudyPatch({ notes }, next.folder)) { feedback.textContent = "Unable to save. Your draft is still here."; return; }
+        if (!commitStudyPatch({ notes, journalActivity:journalActivityPatch("write") }, next.folder)) { feedback.textContent = "Unable to save. Your draft is still here."; return; }
         state.item = next; Object.assign(draft, next); state.dirty = false;
-        feedback.textContent = "Saved to " + next.folder + ".";
+        feedback.textContent = "✓ Journal page saved to " + next.folder + ".";
+        feedback.classList.add("ms-save-success");
         title.value = next.title;
       }
       button(actions, "Save note", saveNote).className = "dbn-primary";
@@ -5648,6 +5797,7 @@ const searchTask = search(contextualSearch).catch(error => {
         studyUI.editor = null; render();
       });
       if (state.item) button(actions, "Read aloud", () => speak(text.value));
+      button(actions,"Create flashcard from note",()=>{if(!state.item||state.dirty){feedback.textContent="Save the journal page first.";return;}if(!panel.querySelector(".ms-flashcard-editor"))renderFlashcardEditor(panel,state.item,state.item.folder,()=>{feedback.textContent="Flashcard saved. Find it in the learning room.";});});
       const questionState = make("label", "Question resolved", panel);
       questionState.className = "ms-question-state";
       questionState.hidden = draft.noteType !== "Question";
@@ -5666,24 +5816,22 @@ const searchTask = search(contextualSearch).catch(error => {
       workspace.id = "dbMyStudies";
       if (studyUI.editor) { renderStudyEditor(workspace); return; }
       const header = make("header", null, workspace); header.className = "ms-hero";
+      make("small","Your private study journal",header).className="ms-hero-kicker";
       make("h1", "My Studies", header);
-      make("p", "Keep your questions, discoveries and Scripture together.", header);
+      make("p", "A quiet place for Scripture, questions, reflections and everything you discover.", header);
       const heroActions = make("div", null, header); heroActions.className = "ms-actions";
-      button(heroActions, "+ New note", () => {
-        const folder = studyUI.folder || activeFolder;
-        studyUI.editor = { item: null, draft: { id: crypto.randomUUID(), title: "", text: "", noteType: "Observation", folder } };
-        render();
-      }).className = "dbn-primary";
+      button(heroActions, "+ New note", () => newJournalNote()).className = "dbn-primary";
       button(heroActions, "Explore research", () => open("Research"));
       button(heroActions, dueStudyCards().length ? "Review " + dueStudyCards().length + " due cards" : "Manage flashcards", () => open("Learning"));
       const metrics = make("div", null, header); metrics.className = "ms-stats";
       [["notes", "Notes", store.notes.length], ["bookmarks", "Bookmarks", store.bookmarks.length],
         ["highlights", "Highlights", store.highlights.length], ["questions", "Open questions", store.notes.filter(item => item.noteType === "Question" && !item.resolved).length]]
         .forEach(([type, label, count]) => {
-          const b = button(metrics, "", () => { studyUI.type = type; studyUI.folder = ""; studyUI.query = ""; studyUI.limit = 24; render(); });
+          const b = button(metrics, "", () => { studyUI.type = type; studyUI.folder = ""; studyUI.query = ""; studyUI.day=""; studyUI.limit = 24; render();requestAnimationFrame(()=>document.getElementById("ms-saved-pages")?.scrollIntoView({block:"start"})); });
           make("strong", String(count), b); make("span", label, b);
         });
 
+      renderJournalHome(workspace);
       const resume = make("div", null, workspace); resume.className = "ms-resume";
       const reading = studyReadingPosition();
       if (reading) {
@@ -5735,8 +5883,9 @@ const searchTask = search(contextualSearch).catch(error => {
       });
       make("p", "New discoveries save to " + activeFolder + ".", sidebar).className = "ms-muted";
 
-      const main = make("section", null, layout); main.className = "ms-card ms-main";
-      make("h2", studyUI.folder || "Saved studies", main);
+      const main = make("section", null, layout); main.className = "ms-card ms-main";main.id="ms-saved-pages";
+      make("h2", studyUI.folder || "Your journal pages", main);
+      if(studyUI.day)button(main,"Date: "+studyUI.day+" · Clear date",()=>{studyUI.day="";render();});
       if (studyUI.folder) {
         const detail = (store.collectionDetails || []).find(item => item.name === studyUI.folder);
         if (detail?.question) make("p", detail.question, main).className = "ms-question";
@@ -5784,6 +5933,7 @@ const searchTask = search(contextualSearch).catch(error => {
           const label = kind === "notes" ? item.noteType || "Note" : kind === "bookmarks" ? "Bookmark" : "Highlight";
           const meta = make("div", null, tile); meta.className = "ms-entry-meta";
           make("span", label, meta); make("span", item.folder || "General", meta);
+          tile.dataset.kind=kind;const dated=new Date(item.updated||item.date);if(Number.isFinite(dated.getTime()))make("time",dated.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}),meta);
           if (item.pinned) make("span", "Pinned", meta);
           if (item.noteType === "Question") make("span", item.resolved ? "Resolved" : "Open question", meta);
           if (item.origin) make("span", item.origin, meta);
@@ -5826,9 +5976,10 @@ const searchTask = search(contextualSearch).catch(error => {
         });
         if (!entries.length) {
           const empty = make("div", null, results); empty.className = "ms-empty";
-          make("h3", "No matching saved studies", empty);
-          make("p", "Start a note, save a passage or clear your filters.", empty);
-          button(empty, "Clear filters", () => { studyUI.type = "all"; studyUI.query = ""; studyUI.folder = ""; render(); });
+          make("h3", "A fresh page awaits", empty);
+          make("p", "Write a reflection, save a passage or clear your filters.", empty);
+          button(empty,"+ Write a journal page",()=>newJournalNote()).className="dbn-primary";
+          button(empty, "Clear filters", () => { studyUI.type = "all"; studyUI.query = ""; studyUI.folder = ""; studyUI.day="";render(); });
         }
         more.hidden = entries.length <= studyUI.limit;
       }
@@ -5836,7 +5987,7 @@ const searchTask = search(contextualSearch).catch(error => {
       sort.onchange = () => { studyUI.sort = sort.value; draw(); };
       draw();
 
-      if (store.flashcards.length) renderStudyReview(workspace);
+      // Review activities live in the dedicated learning room.
       const backup = make("section", null, workspace); backup.className = "ms-card";
       make("h2", "Your data", backup);
       make("p", "Stored in this browser, not synced to an account. Export a backup before clearing browser data or moving devices.", backup);
@@ -5859,12 +6010,14 @@ const searchTask = search(contextualSearch).catch(error => {
     function renderLearning() {
       const workspace = make("section", null, content); workspace.id = "dbMyStudies";
       const header = make("header", null, workspace); header.className = "ms-hero";
-      make("h1", "Recall practice", header);
+      make("small","Learning room",header).className="ms-hero-kicker";
+      make("h1", "Remember what you discover", header);
       make("p", store.flashcards.length + " flashcards · " + dueStudyCards().length + " due", header);
       button(header, "← My Studies", () => open("Notebook"));
       renderStudyReview(workspace);
-      const manager = make("section", null, workspace); manager.className = "ms-card";
-      make("h2", "Your flashcards", manager);
+      const games=make("div",null,workspace);games.className="ms-game-grid";renderJournalQuiz(games);renderJournalMatch(games);
+      const manager = make("section", null, workspace); manager.className = "ms-card";manager.id="ms-flashcard-manager";
+      make("h2", "Your flashcard deck", manager);
       button(manager, "+ Create flashcard", () => {
         if (!manager.querySelector(".ms-flashcard-editor")) renderFlashcardEditor(manager, {}, activeFolder, render);
       });
@@ -5952,6 +6105,7 @@ const searchTask = search(contextualSearch).catch(error => {
       }
       if (!data.history.every(item => isObject(item) && typeof item.query === "string" && optionalString(item.date))) throw new Error("Invalid search history");
       next.history = data.history;
+      next.journalActivity=cleanJournalActivity(data.journalActivity);
       next.collectionDetails = Array.isArray(data.collectionDetails) ? data.collectionDetails.filter(item =>
         isObject(item) && folders.includes(item.name) && typeof item.question === "string")
         .map(item => ({name:item.name,question:item.question})) : [];
@@ -6085,7 +6239,7 @@ const searchTask = search(contextualSearch).catch(error => {
           studyUI.editor = null;
           studyUI.folder = "";
           studyUI.type = "all";
-          studyUI.query = "";
+          studyUI.query = "";studyUI.day="";
           applySettings();
           render();
 
