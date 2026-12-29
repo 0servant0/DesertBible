@@ -1035,3 +1035,38 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 }
 #dbNavigator.db-immersive-opening .db-cinemagraph-ready::after {display:none;animation:none;}
 #dbNavigator.db-immersive-opening .db-cinemagraph-ready > .db-live-edge {z-index:2;}
+
+/* Collection: a chronological archive, using the existing historical artwork. */
+#dbNavigator .db-chronology-intro{max-width:72ch;color:var(--dbn-muted);line-height:1.65}
+#dbNavigator .db-research-catalog .db-research-filters{grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(0,1fr)) auto}
+#dbNavigator .db-chronology-list{position:relative;display:grid;gap:15px;padding-left:20px;margin:20px 0}
+#dbNavigator .db-chronology-list:before{content:"";position:absolute;top:22px;bottom:22px;left:5px;width:1px;background:var(--dbn-line)}
+#dbNavigator .db-chronology-era{position:relative;border:1px solid var(--dbn-line);border-radius:18px;background:var(--dbn-bg);min-width:0}
+#dbNavigator .db-chronology-era:before{content:"";position:absolute;left:-20px;top:35px;width:10px;height:10px;border-radius:50%;background:var(--dbn-gold);box-shadow:0 0 12px #b89a5a55}
+#dbNavigator .db-chronology-era>summary{cursor:pointer;list-style:none;position:relative;display:flex;align-items:center;min-height:126px;padding:20px 48px 20px clamp(15px,3vw,30px);overflow:hidden;border-radius:17px;color:var(--dbn-text);isolation:isolate}
+#dbNavigator .db-chronology-era>summary::-webkit-details-marker{display:none}
+#dbNavigator .db-chronology-era>summary>.db-journey-art{position:absolute;inset:0;z-index:-2;background-position:center 48%;opacity:.58}
+#dbNavigator .db-chronology-era>summary:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,10,9,.96),rgba(10,10,9,.8) 48%,rgba(10,10,9,.22))}
+#dbNavigator .db-chronology-heading{display:grid;gap:5px;position:relative;color:#fff4df}
+#dbNavigator .db-chronology-heading small{font-size:12px;letter-spacing:.045em;color:#e5c68b}
+#dbNavigator .db-chronology-heading h3{font:600 clamp(22px,3vw,34px)/1.16 Georgia,serif;margin:0;color:#fff4df}
+#dbNavigator .db-chronology-heading span{font-size:13px;color:#f4e6cd}
+#dbNavigator .db-chronology-chevron{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:1px solid #dfc48e88;background:#181612bb;border-radius:50%;display:grid;place-items:center;color:#fff4df}
+#dbNavigator .db-chronology-chevron:before{content:"+";font-size:23px}
+#dbNavigator .db-chronology-era[open] .db-chronology-chevron:before{content:"−"}
+#dbNavigator .db-chronology-era>summary:focus-visible{outline:2px solid var(--dbn-gold);outline-offset:3px}
+#dbNavigator .db-chronology-era[open]>summary{border-radius:17px 17px 0 0;border-bottom:1px solid var(--dbn-line)}
+#dbNavigator .db-chronology-contents{padding:clamp(12px,2.5vw,24px)}
+#dbNavigator .db-chronology-contents>p{color:var(--dbn-muted);line-height:1.6;margin:0 0 14px}
+#dbNavigator .db-chronology-slots h4{font:600 19px/1.35 Georgia,serif;color:var(--dbn-gold);margin:22px 0 6px}
+#dbNavigator .db-chronology-card{background:var(--dbn-panel)}
+#dbNavigator .db-chronology-card>.db-chronology-date{color:var(--dbn-gold);font-size:12px;flex:0;line-height:1.45}
+#dbNavigator .db-record-dating{background:var(--dbn-bg);padding:18px;border:1px solid var(--dbn-line);border-left:3px solid var(--dbn-gold);border-radius:12px;margin:24px 0}
+#dbNavigator .db-record-dating h2{border:0;margin:8px 0;padding:0}
+#dbNavigator .db-record-dating small{color:var(--dbn-muted)}
+#dbNavigator .db-record-overview{display:grid;gap:12px}
+#dbNavigator .db-record-overview>section{padding:14px 17px;border-left:2px solid var(--dbn-line);background:var(--dbn-bg);border-radius:0 10px 10px 0}
+#dbNavigator .db-record-overview h3{font:600 20px/1.3 Georgia,serif;color:var(--dbn-gold);margin:0 0 8px}
+#dbNavigator .db-record-overview p{margin:0}
+@media(max-width:1100px){#dbNavigator .db-research-catalog .db-research-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#dbNavigator .db-research-catalog .db-research-filters{grid-template-columns:minmax(0,1fr)}#dbNavigator .db-chronology-list{padding-left:12px;gap:12px}#dbNavigator .db-chronology-list:before{left:1px}#dbNavigator .db-chronology-era:before{left:-15px;width:7px;height:7px}#dbNavigator .db-chronology-era>summary{min-height:116px;padding:14px 42px 14px 14px}#dbNavigator .db-chronology-chevron{right:10px;width:28px;height:28px}#dbNavigator .db-chronology-contents{padding:10px}}

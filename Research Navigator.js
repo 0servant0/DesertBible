@@ -3896,7 +3896,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
     // Public Research Library: only records from the existing local index.
     const researchState = {
       query: "", category: "", citations: "all", trail: "",
-      selected: "", limit: 18, returnScroll: 0, jumpToResults: false, era:"", passage:null, expandedEras:new Set()
+      selected: "", limit: 18, returnScroll: 0, jumpToResults: false, era:"", passage:null, expandedEras:new Set(), collectionPeriod:"", collectionExpanded:new Set(), collectionLimits:new Map()
     };
     let researchRecords = null;
     const researchWordCache = new WeakMap();
@@ -3930,7 +3930,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const art=make("div",null,parent); art.className="db-journey-art"; art.dataset.scene=String(era.art); art.setAttribute("aria-hidden","true"); return art;
     }
     function resetJourneyFilters() {
-      Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false,verseTopic:null,verseScopeChapter:false});
+      Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false,verseTopic:null,verseScopeChapter:false,collectionPeriod:"",collectionExpanded:new Set(),collectionLimits:new Map()});
     }
     function openPassageResearch(reference,category="") {
       if(!reference?.book||!reference?.chapter)return;
@@ -4036,14 +4036,14 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const actions=make("div",null,info);actions.className="db-research-actions";
       button(actions,"← Return to Scripture",()=>openScripture(ref,{openResearch:true}));
       button(actions,"Ask Navigator about "+(researchState.verseTopic||"this passage"),()=>investigatePassage(ref,researchState.verseTopic||"this passage"));
-      button(actions,"Study this passage",()=>{researchState.verseTopic=null;researchState.query=text;researchState.category="";researchState.limit=18;render();});
-      button(actions,"Explore whole chapter",()=>{researchState.verseTopic=null;researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
+      button(actions,"Study this passage",()=>{researchState.verseTopic=null;researchState.collectionPeriod="";researchState.collectionExpanded.clear();researchState.collectionLimits.clear();researchState.query=text;researchState.category="";researchState.limit=18;render();});
+      button(actions,"Explore whole chapter",()=>{researchState.verseTopic=null;researchState.collectionPeriod="";researchState.collectionExpanded.clear();researchState.collectionLimits.clear();researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
       if(researchState.verseTopic && connected.length)button(actions,"Explore all linked subjects",()=>openPassageResearch(ref));
       button(actions,"All history",()=>{resetJourneyFilters();render();window.scrollTo({top:0,behavior:"auto"});});
       make("small","Connections reflect listed Scripture references, not proof of a historical claim. Artwork is illustrative.",info);
       const subjects=make("div",null,parent);subjects.className="db-journey-subjects";
       const groups=new Map();[...connected,...broader].forEach(item=>groups.set(item.category,(groups.get(item.category)||0)+1));
-      [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.verseTopic=null;researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
+      [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.verseTopic=null;researchState.collectionPeriod="";researchState.collectionExpanded.clear();researchState.collectionLimits.clear();researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
     }
 
     function researchWords(value) {
@@ -4209,9 +4209,34 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         make("h2", "What the checked sources establish", review);
         make("p", item.sourceReview.scope, review);
         make("small", `Checked ${item.sourceReview.checkedOn} · scoped review, not independent verification of the entire record`, review);
-      } else make("p", "Editorial research record: no specific source check recorded yet.", body);
-      make("h2", "Overview", body);
-      make("p", item.text || item.description, body).className = "db-record-description";
+      } else make("p", "Editorial research record: no earlier record-level scoped source review is recorded. See the date reference below if available.", body);
+      const chronology = window.DesertBibleChronology;
+      const timing = chronology.classify(item);
+      const periodInfo = chronology.periods.find(p => p.id === timing.period);
+      const datePanel = make("section", null, body);
+      datePanel.className = "db-record-dating";
+      make("small", periodInfo.label, datePanel);
+      make("h2", "Date & historical setting", datePanel);
+      make("p", timing.date || "No historical date is supplied. This record is organized by subject.", datePanel);
+      make("small", timing.kind + " · Period placement is an editorial guide, not proof of the date.", datePanel);
+      if (timing.check) {
+        const checked = make("div", null, datePanel); checked.className = "db-research-source";
+        make("strong", "Chronology reference checked", checked);
+        make("p", timing.check.scope, checked);
+        const link = make("a", timing.check.title + " ↗", checked);
+        link.href = timing.check.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        make("small", "Checked " + timing.check.checkedOn + " · date and identification only, not every claim.", checked);
+      }
+      if (/Theology|Prophecy|Literary analysis|Scholarly commentary/.test(item.category)) {
+        make("p", "Reading lens: this subject includes interpretation, commentary or literary analysis. A Scripture connection is not independent historical corroboration.", datePanel);
+      }
+      make("h2", "Understand the record", body);
+      const overview = make("div", null, body); overview.className = "db-record-overview";
+      chronology.sections(item.text || item.description).forEach(part => {
+        const block=make("section",null,overview);
+        if(part.heading)make("h3",part.heading,block);
+        make("p",part.text,block).className="db-record-description";
+      });
 
       const tools = make("div", null, body);
       tools.className = "db-research-actions";
@@ -4241,10 +4266,10 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         noteFeedback.textContent = result;
         if (result.startsWith("Saved in")) note.value = "";
       });
-      const fields = [["Historical date", item.date], ["Provenance", item.provenance],
-        ["Recorded significance", item.significance], ["Evidence limitations", item.limitations]];
+      const fields = [["Origin & provenance", item.provenance],
+        ["Why it matters", item.significance], ["What the evidence cannot establish", item.limitations]];
       fields.forEach(([label, value]) => {
-        if (!value && label !== "Evidence limitations") return;
+        if (!value && label !== "What the evidence cannot establish") return;
         make("h2", label, body);
         make("p", value || "Specific limitations have not been documented. Do not infer that none exist.", body);
       });
@@ -4389,6 +4414,9 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       searchArea.className = "db-research-catalog";
       searchArea.id = "db-research-results";
       make("h2", "Explore the collection", searchArea);
+      make("p", "Travel from the earliest dated records to modern discoveries, or explore subjects without a single assignable year. Date ranges are ordered by their earliest listed year; overlapping ranges do not imply precise sequence.", searchArea).className="db-chronology-intro";
+      const chronology = window.DesertBibleChronology;
+      const collectionGroups = chronology.group(items);
       const controls = make("div", null, searchArea);
       controls.className = "db-research-filters";
       const queryLabel = make("label", "Topic, artifact or Scripture", controls);
@@ -4404,6 +4432,12 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         items.filter(item => normalize(item.category) === normalize(name)).length + " indexed)"])]
         .forEach(([value, label]) => { const option = make("option", label, category); option.value = value; });
       category.value = researchState.category;
+      const periodLabel = make("label", "Historical period", controls);
+      const period = make("select", null, periodLabel);
+      [["","All periods"],...collectionGroups.map(group=>[group.id,group.title+" ("+group.records.length+")"])].forEach(([value,label])=>{
+        const option=make("option",label,period);option.value=value;
+      });
+      period.value = researchState.collectionPeriod;
       const citationLabel = make("label", "Citation status", controls);
       const citations = make("select", null, citationLabel);
       [["all","All records"],["listed","With listed citations"],["missing","Without listed citations"]].forEach(([value,label]) => {
@@ -4415,7 +4449,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       });
       const activeEra=historyEras.find(era=>era.id===researchState.era);let eraIds;
       if(activeEra){const events=eraEvents(activeEra,items),ranges=events.flatMap(event=>recordRanges(event,countsForJourney));eraIds=items.filter(item=>events.includes(item)||recordRanges(item,countsForJourney).some(a=>ranges.some(r=>researchRangeOverlap(a,r)))).map(item=>item.id);
-      const bar=make("div",null,searchArea);bar.className="db-research-trail-active";make("strong",activeEra.title,bar);make("p","Timeline events and records connected by overlapping Scripture references.",bar);button(bar,"Exit era",()=>{researchState.era="";render();});}
+      const bar=make("div",null,searchArea);bar.className="db-research-trail-active";make("strong",activeEra.title,bar);make("p","Timeline events and records connected by overlapping Scripture references; connections may come from other historical periods.",bar);button(bar,"Exit era",()=>{researchState.era="";render();});}
       const activeTrail = researchTrails.find(trail => trail.id === researchState.trail);
       if (activeTrail) {
         const trailHeader = make("div", null, searchArea);
@@ -4428,11 +4462,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const resultStatus = make("p", "", searchArea);
       resultStatus.setAttribute("role", "status");
       const list = make("div", null, searchArea);
-      list.className = "db-research-results-grid";
-      const more = button(searchArea, "Show more records", () => {
-        researchState.limit += 18;
-        draw();
-      });
+      list.className = "db-chronology-list";
 
       function draw() {
         shortcuts.replaceChildren();
@@ -4446,43 +4476,78 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
         const filters = {...researchState, trailIds: activeTrail?.ids || eraIds};
         const scopedIds=researchState.verseTopic?new Set(scopedVerseRecords(items,{references:[researchState.passage],categories:verseTopics[researchState.verseTopic]||[],chapter:researchState.verseScopeChapter},counts).map(item=>item.id)):null;
-        const filtered = libraryMatches(items, filters, counts).filter(item=>!scopedIds||scopedIds.has(item.id));
-        resultStatus.textContent = filtered.length.toLocaleString() + " matching records" +
+        const filtered = libraryMatches(items, filters, counts).filter(item=>(!scopedIds||scopedIds.has(item.id))&&(!researchState.collectionPeriod||chronology.classify(item).period===researchState.collectionPeriod));
+        const groups = chronology.group(filtered);
+        resultStatus.textContent = filtered.length.toLocaleString() + " matching records · " + groups.length + " sections" +
           (parseResearchRange(researchState.query, counts) ? " · explicit Scripture-reference matches" : "");
         list.replaceChildren();
-        filtered.slice(0, researchState.limit).forEach(item => {
-          const tile = make("article", null, list);
-          tile.className = "db-research-record";
-          make("small", item.category, tile).className = "db-research-kicker";
-          make("h3", item.title, tile);
-          const text = (item.text || item.description || "").replace(/\s+/g, " ");
-          make("p", text.slice(0, 190) + (text.length > 190 ? "…" : ""), tile);
-          const metadata = make("div", null, tile);
-          metadata.className = "db-research-meta";
-          make("span", item.citations?.length ? item.citations.length + " listed citations" : "No listed citations", metadata);
-          if(item.date)make("span",item.date,metadata);
-          if (researchState.passage) make("span",verseMatchLabel(item,[researchState.passage],counts),metadata);
-          if (item.passages?.length) make("span", item.passages[0], metadata);
-          const action = button(tile, "Inspect record →", () => openResearchRecord(item.id));
-          action.setAttribute("aria-label", "Inspect " + item.title);
-        });
-        if (!filtered.length) {
-          make("p", "No indexed records match these filters. Broader links are not evidence for the selected verse.", list);
-          if(researchState.passage) button(list,"Investigate with Navigator",()=>investigatePassage(researchState.passage,researchState.verseTopic||researchState.category||"this passage"));
+        const filtering=Boolean(researchState.query||researchState.category||researchState.collectionPeriod||researchState.citations!=="all"||activeEra||activeTrail||researchState.passage);
+        function renderCard(item,info,grid){
+          const tile=make("article",null,grid);tile.className="db-research-record db-chronology-card";
+          make("small",item.category,tile).className="db-research-kicker";
+          make("p",info.date||"No historical date assigned",tile).className="db-chronology-date";
+          make("h3",item.title,tile);
+          make("p",chronology.preview(item),tile);
+          const metadata=make("div",null,tile);metadata.className="db-research-meta";
+          make("span",item.citations?.length?item.citations.length+" listed citations":"No listed citations",metadata);
+          make("span",info.check?"Date source checked":item.sourceReview?.status==="scope-checked"?"Scoped source check":"Not independently reviewed",metadata);
+          if (researchState.passage)make("span",verseMatchLabel(item,[researchState.passage],counts),metadata);
+          if(item.passages?.length)make("span",item.passages[0],metadata);
+          const action=button(tile,"Inspect record →",()=>{researchState.collectionExpanded.add(info.period);openResearchRecord(item.id);});
+          action.setAttribute("aria-label","Inspect "+item.title);
         }
-        more.hidden = filtered.length <= researchState.limit;
+        groups.forEach((group,index)=>{
+          const panel=make("details",null,list);panel.className="db-chronology-era";panel.dataset.period=group.id;
+          const summary=make("summary",null,panel);
+          const art=journeyArt(summary,group);
+          const caption=make("div",null,summary);caption.className="db-chronology-heading";
+          make("small",group.label,caption);
+          make("h3",group.title,caption);
+          make("span",group.records.length+" records",caption);
+          make("span","",summary).className="db-chronology-chevron";
+          const contents=make("div",null,panel);contents.className="db-chronology-contents";
+          make("p",group.description,contents);
+          const slots=make("div",null,contents);slots.className="db-chronology-slots";
+          let rendered=0,lastSubject="",grid=null;
+          const thematic=group.id==="across"||group.id==="undated";
+          const show=button(contents,"Show more records",()=>{researchState.collectionLimits.set(group.id,rendered+12);fill();});
+          function fill(){
+            const target=Math.min(group.records.length,researchState.collectionLimits.get(group.id)||6);
+            while(rendered<target){
+              const {item,info}=group.records[rendered++];
+              if(!grid||(thematic&&lastSubject!==item.category)){
+                if(thematic)make("h4",item.category,slots);
+                grid=make("div",null,slots);grid.className="db-research-results-grid";
+                lastSubject=item.category;
+              }
+              renderCard(item,info,grid);
+            }
+            show.hidden=rendered>=group.records.length;
+            show.textContent="Show next "+Math.min(12,group.records.length-rendered)+" records · "+rendered+" of "+group.records.length+" shown";
+          }
+          panel.open=researchState.collectionExpanded.has(group.id)||(filtering&&!researchState.collectionExpanded.size)||(!filtering&&!researchState.collectionExpanded.size&&index===0);
+          if(panel.open)fill();
+          panel.addEventListener("toggle",()=>{if(!panel.isConnected)return;if(panel.open){researchState.collectionExpanded.add(group.id);fill();}else researchState.collectionExpanded.delete(group.id);});
+        });
+        if(!filtered.length){
+          make("p","No indexed records match these filters. Clear a filter or broaden the search.",list);
+          if(researchState.passage)button(list,"Investigate with Navigator",()=>investigatePassage(researchState.passage,researchState.verseTopic||researchState.category||"this passage"));
+        }
       }
       function updateFilters() {
-        researchState.verseTopic = null;
+        if (researchState.query!==query.value||researchState.category!==category.value) researchState.verseTopic = null;
         researchState.query = query.value;
         researchState.category = category.value;
         researchState.citations = citations.value;
+        researchState.collectionPeriod = period.value;
+        researchState.collectionExpanded.clear();
+        researchState.collectionLimits.clear();
         researchState.limit = 18;
         draw();
       }
       let timer;
       query.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(updateFilters, 150); });
-      category.onchange = citations.onchange = () => { clearTimeout(timer); updateFilters(); };
+      category.onchange = citations.onchange = period.onchange = () => { clearTimeout(timer); updateFilters(); };
       draw();
       if(researchState.passage)renderJourneyTimeline(workspace,items,countsForJourney);
       if (researchState.jumpToResults) {
