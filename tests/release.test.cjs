@@ -57,3 +57,20 @@ test("Pilate Stone search ranks the inscription ahead of unrelated stone topics"
   assert.match(results[0].r.title,/pilate/i);
   assert.ok(!results.some(x=>x.r.title==="The rejected stone"||x.r.title==="Rosetta Stone"));
 });
+
+test("historical journey includes every timeline record exactly once",()=>{
+  const nav=read("Research Navigator.js");
+  const code=nav.slice(nav.indexOf("    const historyEras = ["),nav.indexOf("    function eraForRecord"));
+  const {historyEras,eraEvents}=new Function(code+";return {historyEras,eraEvents};")();
+  const records=JSON.parse(read("research-data.json"));
+  const actual=historyEras.flatMap(era=>eraEvents(era,records).map(item=>item.id));
+  assert.deepEqual(actual,records.filter(item=>/^HT-\d+$/.test(item.id)).map(item=>item.id).sort());
+  for(const era of historyEras)assert.ok(fs.existsSync(path.join(root,"assets/history-"+era.art+".webp")));
+});
+test("passage journey preserves selected Scripture and explicit reference matching",()=>{
+  const nav=read("Research Navigator.js"),study=read("DesertBible Study.js");
+  assert.ok(study.includes("api.openPassageResearch(savedReference,category)"));
+  assert.ok(nav.includes("researchState.passage={...reference}"));
+  assert.ok(nav.includes("researchRangeOverlap(exact,r)"));
+  assert.ok(nav.includes("openScripture(ref,{openResearch:false})"));
+});

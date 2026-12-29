@@ -469,6 +469,7 @@
     }
 
     function openCategory(title) {
+      resetJourneyFilters();
       researchState.category = title;
       researchState.query = "";
       researchState.citations = "all";
@@ -4854,7 +4855,7 @@ const searchTask = search(contextualSearch).catch(error => {
     // Public Research Library: only records from the existing local index.
     const researchState = {
       query: "", category: "", citations: "all", trail: "",
-      selected: "", limit: 18, returnScroll: 0, jumpToResults: false
+      selected: "", limit: 18, returnScroll: 0, jumpToResults: false, era:"", passage:null, expandedEras:new Set()
     };
     let researchRecords = null;
     const researchWordCache = new WeakMap();
@@ -4865,6 +4866,78 @@ const searchTask = search(contextualSearch).catch(error => {
       { id: "rome", title: "Jesus in the Roman world", question: "What do historical sources say, and what remains disputed?", passage: "John 19", ids: ["HC-STUDY-John-19", "ARC-031", "AD-062", "AD-064"] },
       { id: "exile", title: "From Babylon to Persia", question: "Investigate exile, imperial rule and the return.", passage: "2 Kings 25", ids: ["HC-STUDY-2-Kings-25", "ARC-020", "ARC-022", "HT-039"] }
     ];
+
+
+    const historyEras = [
+      {id:"origins",title:"Beginnings & covenant",period:"Undated narratives · dates disputed",art:0,from:1,to:12,description:"Genesis, the patriarchs, the Exodus and the journey toward Canaan."},
+      {id:"kingdoms",title:"The rise of Israel & Judah",period:"Early Israel · monarchies",art:1,from:13,to:25,description:"Settlement traditions, kings, neighbouring kingdoms and inscriptions."},
+      {id:"empires",title:"Prophets under empire",period:"Assyrian & Babylonian worlds",art:2,from:26,to:38,description:"The prophets, imperial campaigns, Jerusalem and exile."},
+      {id:"return",title:"Return & the Second Temple",period:"Persian · Hellenistic worlds",art:3,from:39,to:52,description:"Restoration, empires, Temple history and the world before the Gospels."},
+      {id:"jesus",title:"The world of Jesus",period:"Roman Judea · Gospel narratives",art:4,from:53,to:63,description:"The Gospels, the ministry of Jesus, his crucifixion and resurrection testimony."},
+      {id:"church",title:"The early Christian world",period:"First & early second centuries CE",art:5,from:64,to:80,description:"The apostles, churches, circulation of writings and the Roman setting."},
+      {id:"transmission",title:"Scripture & the early church",period:"Second–fourth centuries CE",art:5,from:81,to:87,description:"Early Christian testimony, manuscript transmission and councils."}
+    ];
+    const eraEvents = (era, items) => items.filter(item => {
+      const match = /^HT-(\d+)$/.exec(item.id);
+      return match && Number(match[1]) >= era.from && Number(match[1]) <= era.to;
+    }).sort((a,b) => a.id.localeCompare(b.id));
+    function eraForRecord(item,items,counts) {
+      const ranges=recordRanges(item,counts);
+      return historyEras.filter(era=>eraEvents(era,items).some(event=>event.id===item.id||recordRanges(event,counts).some(r=>ranges.some(a=>researchRangeOverlap(a,r)))));
+    }
+    function journeyArt(parent,era) {
+      const art=make("div",null,parent); art.className="db-journey-art"; art.dataset.scene=String(era.art); art.setAttribute("aria-hidden","true"); return art;
+    }
+    function resetJourneyFilters() {
+      Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false});
+    }
+    function openPassageResearch(reference,category="") {
+      if(!reference?.book||!reference?.chapter)return;
+      resetJourneyFilters(); researchState.passage={...reference};
+      researchState.query=reference.book+" "+reference.chapter+(reference.verse?":"+reference.verse:"");
+      researchState.category=category;open("Research");
+    }
+    function renderJourneyTimeline(workspace,items,counts) {
+      const timeline=make("section",null,workspace);timeline.className="db-history-journey";timeline.id="db-history-journey";
+      make("h2","Walk through biblical history",timeline);
+      make("p","From the opening biblical narratives to the early Christian world. Dates come from the underlying records; disputed or undated events remain labelled. Illustrations are artistic impressions, not archaeological evidence.",timeline);
+      const nav=make("div",null,timeline);nav.className="db-era-nav";nav.setAttribute("aria-label","Jump to an era");
+      const track=make("div",null,timeline);track.className="db-era-track";
+      historyEras.forEach(era=>{
+        const events=eraEvents(era,items);if(!events.length)return;
+        button(nav,era.title,()=>{const target=document.getElementById("db-era-"+era.id);target?.scrollIntoView({block:"start"});target?.querySelector("summary")?.focus({preventScroll:true});});
+        const details=make("details",null,track);details.id="db-era-"+era.id;details.className="db-era-card";details.open=researchState.expandedEras.has(era.id);
+        details.addEventListener("toggle",()=>{if(details.open)researchState.expandedEras.add(era.id);else researchState.expandedEras.delete(era.id);});
+        const summary=make("summary",null,details);journeyArt(summary,era);
+        const intro=make("div",null,summary);intro.className="db-era-intro";
+        make("small",era.period,intro);make("h3",era.title,intro);make("p",era.description,intro);
+        make("span",events.length+" timeline records · Open era",intro).className="db-era-cta";
+        const body=make("div",null,details);body.className="db-era-body";
+        button(body,"Explore research connected to this era →",()=>{resetJourneyFilters();researchState.era=era.id;researchState.jumpToResults=true;render();}).className="dbn-primary";
+        const list=make("div",null,body);list.className="db-era-events";
+        events.forEach(item=>{const row=make("article",null,list);make("small",item.date||"Date not specified",row);make("h4",item.title,row);button(row,"Inspect event →",()=>openResearchRecord(item.id)).setAttribute("aria-label","Inspect "+item.title);});
+      });
+    }
+    function renderPassageJourney(parent,items,counts) {
+      const ref=researchState.passage,text=ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:"");
+      const exact=parseResearchRange(text,counts),chapter=parseResearchRange(ref.book+" "+ref.chapter,counts);
+      const connected=items.filter(item=>recordRanges(item,counts).some(r=>exact&&researchRangeOverlap(exact,r)));
+      const broader=items.filter(item=>!connected.includes(item)&&recordRanges(item,counts).some(r=>chapter&&researchRangeOverlap(chapter,r)));
+      const eras=historyEras.filter(era=>eraEvents(era,items).some(event=>recordRanges(event,counts).some(r=>chapter&&researchRangeOverlap(chapter,r))));
+      const banner=make("header",null,parent);banner.className="db-passage-journey";if(eras.length)journeyArt(banner,eras[0]);
+      const info=make("div",null,banner);info.className="db-passage-journey-copy";
+      make("small","Your Scripture journey",info);make("h1",text,info);make("p",connected.length+" linked records · "+broader.length+" additional chapter connections",info);
+      make("p",eras.length?"Timeline connections: "+eras.map(era=>era.title).join(" · "):"No explicit timeline-event connection is indexed for this chapter. Explore its textual research below.",info);
+      const actions=make("div",null,info);actions.className="db-research-actions";
+      button(actions,"← Return to Scripture",()=>openScripture(ref,{openResearch:false}));
+      button(actions,"Study this passage",()=>{researchState.query=text;researchState.category="";researchState.limit=18;render();});
+      button(actions,"Explore whole chapter",()=>{researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
+      button(actions,"All history",()=>{resetJourneyFilters();render();window.scrollTo({top:0,behavior:"auto"});});
+      make("small","Connections reflect listed Scripture references, not proof of a historical claim. Artwork is illustrative.",info);
+      const subjects=make("div",null,parent);subjects.className="db-journey-subjects";
+      const groups=new Map();[...connected,...broader].forEach(item=>groups.set(item.category,(groups.get(item.category)||0)+1));
+      [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
+    }
 
     function researchWords(value) {
       return normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
@@ -4944,7 +5017,7 @@ const searchTask = search(contextualSearch).catch(error => {
     function openResearchRecord(id, category = "") {
       researchState.selected = String(id || "");
       if (!id && category) return openCategory(category);
-      researchState.returnScroll = currentTab === "Research" ? window.scrollY : 0;
+      if (!document.querySelector(".db-research-article")) researchState.returnScroll = currentTab === "Research" ? window.scrollY : 0;
       open("Research");
     }
 
@@ -5011,6 +5084,9 @@ const searchTask = search(contextualSearch).catch(error => {
       back.className = "db-research-back";
       const article = make("article", null, parent);
       article.className = "db-research-article";
+      const eras=eraForRecord(item,items,typeof bibleChapterCounts==="object"?bibleChapterCounts:{});
+      if(eras.length){const scene=make("div",null,article);scene.className="db-record-scene";journeyArt(scene,eras[0]);make("small","Timeline connections · "+eras.map(era=>era.title).join(" · ")+" · Artistic illustration",scene);}
+      if(researchState.passage){const ref=researchState.passage;button(article,"← Return to "+ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:""),()=>openScripture(ref,{openResearch:false}));}
       make("small", item.category, article).className = "db-research-kicker";
       const title = make("h1", item.title, article);
       title.tabIndex = -1;
@@ -5145,23 +5221,27 @@ const searchTask = search(contextualSearch).catch(error => {
         researchState.selected = "";
         make("p", "The requested research record is no longer available in the index.", workspace);
       }
+      const countsForJourney=typeof bibleChapterCounts==="object"?bibleChapterCounts:{};
+      if(researchState.passage)renderPassageJourney(workspace,items,countsForJourney);
       const header = make("div", null, workspace);
-      header.className = "db-research-hero";
-      make("h1", "Research Library", header);
-      make("p", "Explore Scripture through history, archaeology, language and the sources behind each research record.", header);
+      header.className = "db-research-hero db-history-hero";header.hidden=Boolean(researchState.passage);
+      make("small","Research Library",header).className="db-research-kicker";make("h1", "Journey through the world of Scripture", header);
+      make("p","Step into the world behind the Word. Enter an era, examine its evidence and follow connections back to Scripture.",header);
       const cited = items.filter(item => item.citations?.length).length;
       const stats = make("div", null, header);
       stats.className = "db-research-stats";
       make("span", items.length.toLocaleString() + " indexed records", stats);
       make("span", cited.toLocaleString() + " with listed citations", stats);
       make("span", (items.length - cited).toLocaleString() + " without listed citations", stats);
-      make("p", "Coverage varies by passage. Records have not been independently reviewed.", header).className = "db-research-disclaimer";
+      make("p", "Coverage varies by passage. Records have not been independently reviewed. Artwork is illustrative.", header).className = "db-research-disclaimer";
       button(header, "Search the collection ↓", () => {
         document.getElementById("db-research-results")?.scrollIntoView({ block: "start" });
         query.focus({ preventScroll: true });
       });
 
-      const trails = make("section", null, workspace);
+      button(header,"Walk through history ↓",()=>document.getElementById("db-history-journey")?.scrollIntoView({block:"start"}));
+      if(!researchState.passage)renderJourneyTimeline(workspace,items,countsForJourney);
+      const trails = make("section", null, workspace);trails.hidden=Boolean(researchState.passage);
       make("h2", "Follow an investigation", trails);
       const trailGrid = make("div", null, trails);
       trailGrid.className = "db-research-trails";
@@ -5173,7 +5253,7 @@ const searchTask = search(contextualSearch).catch(error => {
         make("h3", trail.title, tile);
         make("p", trail.question, tile);
         const action = button(tile, "Explore " + count + " records →", () => {
-          researchState.trail = trail.id;
+          resetJourneyFilters();researchState.trail = trail.id;
           researchState.category = "";
           researchState.query = "";
           researchState.citations = "all";
@@ -5210,9 +5290,11 @@ const searchTask = search(contextualSearch).catch(error => {
       });
       citations.value = researchState.citations;
       button(controls, "Clear filters", () => {
-        researchState.query = ""; researchState.category = ""; researchState.citations = "all";
-        researchState.trail = ""; researchState.limit = 18; render();
+        resetJourneyFilters();render();
       });
+      const activeEra=historyEras.find(era=>era.id===researchState.era);let eraIds;
+      if(activeEra){const events=eraEvents(activeEra,items),ranges=events.flatMap(event=>recordRanges(event,countsForJourney));eraIds=items.filter(item=>events.includes(item)||recordRanges(item,countsForJourney).some(a=>ranges.some(r=>researchRangeOverlap(a,r)))).map(item=>item.id);
+      const bar=make("div",null,searchArea);bar.className="db-research-trail-active";make("strong",activeEra.title,bar);make("p","Timeline events and records connected by overlapping Scripture references.",bar);button(bar,"Exit era",()=>{researchState.era="";render();});}
       const activeTrail = researchTrails.find(trail => trail.id === researchState.trail);
       if (activeTrail) {
         const trailHeader = make("div", null, searchArea);
@@ -5241,7 +5323,7 @@ const searchTask = search(contextualSearch).catch(error => {
           }
         }
         const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
-        const filters = {...researchState, trailIds: activeTrail?.ids};
+        const filters = {...researchState, trailIds: activeTrail?.ids || eraIds};
         const filtered = libraryMatches(items, filters, counts);
         resultStatus.textContent = filtered.length.toLocaleString() + " matching records" +
           (parseResearchRange(researchState.query, counts) ? " · explicit Scripture-reference matches" : "");
@@ -5256,6 +5338,7 @@ const searchTask = search(contextualSearch).catch(error => {
           const metadata = make("div", null, tile);
           metadata.className = "db-research-meta";
           make("span", item.citations?.length ? item.citations.length + " listed citations" : "No listed citations", metadata);
+          if(item.date)make("span",item.date,metadata);
           if (item.passages?.length) make("span", item.passages[0], metadata);
           const action = button(tile, "Inspect record →", () => openResearchRecord(item.id));
           action.setAttribute("aria-label", "Inspect " + item.title);
@@ -5274,6 +5357,7 @@ const searchTask = search(contextualSearch).catch(error => {
       query.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(updateFilters, 150); });
       category.onchange = citations.onchange = () => { clearTimeout(timer); updateFilters(); };
       draw();
+      if(researchState.passage)renderJourneyTimeline(workspace,items,countsForJourney);
       if (researchState.jumpToResults) {
         researchState.jumpToResults = false;
         requestAnimationFrame(() => { if (searchArea.isConnected) searchArea.scrollIntoView({ block: "start" }); });
@@ -6172,6 +6256,7 @@ toolbar.style.display = "none";
     window.DesertBibleNavigator = {
       openScripture,
       openResearchRecord,
+      openPassageResearch,
       openCategory,
       savePassage,
       getPassageMarks,

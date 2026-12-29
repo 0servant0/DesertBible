@@ -824,47 +824,15 @@ function closeResearch(restoreFocus = true) {
     }
   });
 
-  function investigateVerse(question) {
-    const navigatorAPI = window.DesertBibleNavigator;
-
-    if (
-      !navigatorAPI ||
-      typeof navigatorAPI.investigate !== "function"
-    ) {
-      feedback.textContent =
-        "Research is currently unavailable.";
-      return;
-    }
-
-    closeResearch();
-
-    navigatorAPI.open("Discover");
-    navigatorAPI.investigate(question, `${passage} ${topic}`.trim());
+  function journey(category=""){
+    const api=window.DesertBibleNavigator;if(typeof api?.openPassageResearch!=="function"){feedback.textContent="Research unavailable.";return;}
+    closeResearch();api.openPassageResearch(savedReference,category);
   }
-
-  button(actions, "Investigate passage", () => {
-    investigateVerse(
-      `Conduct a detailed investigation of ${passage}. Explain its literary context, original language, historical background, relevant evidence and scholarly interpretations. Distinguish established facts from disputed conclusions and provide accurate source references.`, "literary context"
-    );
-  });
-
-  button(actions, "Understand this verse", () => {
-    investigateVerse(
-      `Explain ${passage} in accessible language for someone unfamiliar with the Bible. Describe its immediate context, central message and theological significance. Distinguish the biblical text from interpretation.`, "context"
-    );
-  });
-
-  button(actions, "Explore historical evidence", () => {
-    investigateVerse(
-      `Investigate the historical and archaeological context of ${passage}. Identify relevant primary sources, ancient documents and material evidence where available. Explain what the evidence establishes and what it cannot establish.`, "historical evidence"
-    );
-  });
-
-  button(actions, "Explore deeper meaning", () => {
-    investigateVerse(
-      `Examine the literary, theological and original-language significance of ${passage}. Compare relevant Christian scholarly interpretations and related Scripture without imposing unsupported meanings on the passage.`, "original language"
-    );
-  });
+  button(actions,"Travel into this passage →",()=>journey()).classList.add("db-verse-journey");
+  button(actions,"Explore historical context",()=>journey("Historical context"));
+  button(actions,"Explore archaeology",()=>journey("Archaeology"));
+  button(actions,"Explore deeper meaning",()=>journey("Literary analysis"));
+  button(actions,"Ask Navigator",()=>{const api=window.DesertBibleNavigator;if(typeof api?.investigate!=="function")return;closeResearch();api.open("Discover");api.investigate("Investigate "+passage+" using documented research. Distinguish Scripture, interpretation and historical evidence.",passage);});
 }
 
     const originalResearch =

@@ -128,7 +128,7 @@ footer {
 }
 </style>
 <link rel="stylesheet" href="./DesertBible%20Design.css?v=26">
-<link rel="stylesheet" href="./DesertBible%20Experience.css?v=4">
+<link rel="stylesheet" href="./DesertBible%20Experience.css?v=5">
 </head>
 <body>
 <header>
@@ -208,7 +208,7 @@ footer {
   <div class="panel">
     <div class="eyebrow">Scripture reader · Entire Bible</div>
     <h2 id="scriptureHeading">Read Scripture</h2>
-    <p>Choose a book and chapter, then select any verse to open its research categories.</p>
+    <p>Choose a book and chapter. Select any verse to study its language, context and evidence, or travel into its connected research journey.</p>
 
 <label for="bibleTranslation">Bible Translation</label>
 
@@ -291,18 +291,16 @@ footer {
       </section>
 
       <section class="view hidden" id="sources">
-        <div class="panel">
-          <div class="eyebrow">Research integrity</div>
-          <h2>Sources & evidence</h2>
-          <p>No historical evidence has been entered yet. Each future
-          claim must link to an identifiable source, explain what that
-          source supports, and state its limitations.</p>
-          <div class="verse">
-            <h3>Required evidence record</h3>
-            <p>Claim · Source · Date · Provenance · Supporting evidence ·
-            Limitations · Scholarly disagreements · Citation link</p>
-          </div>
-          <span class="pill">No unsupported claims</span>
+        <div class="panel db-source-hero">
+          <div class="eyebrow">Sources &amp; evidence</div><h2>Follow the evidence.</h2>
+          <p>Examine primary sources and scholarly references. A listed citation is not necessarily verification of a claim.</p>
+          <button type="button" onclick="window.DesertBibleNavigator.openResearchRecord('ARC-031')">Inspect the Pilate inscription record →</button>
+        </div>
+        <div class="db-source-grid">
+          <article class="panel"><h3>Archaeology</h3><p>Artifacts, inscriptions, provenance and the limits of material evidence.</p><button type="button" onclick="window.DesertBibleNavigator.openCategory('Archaeology')">Explore archaeology</button></article>
+          <article class="panel"><h3>Ancient documents</h3><p>Historical writings, authors, contexts and surviving sources.</p><button type="button" onclick="window.DesertBibleNavigator.openCategory('Ancient documents')">Explore documents</button></article>
+          <article class="panel"><h3>Manuscripts</h3><p>Textual witnesses and the transmission of biblical writings.</p><button type="button" onclick="window.DesertBibleNavigator.openCategory('Manuscripts')">Explore manuscripts</button></article>
+          <article class="panel"><h3>Research integrity</h3><p>Distinguish textual testimony, interpretation, historical evidence and theological claims. Not every record has been reviewed.</p><a href="https://github.com/0servant0/DesertBible/blob/main/RESEARCH-INTEGRITY.md" target="_blank" rel="noopener noreferrer">Read the research integrity notes</a></article>
         </div>
       </section>
     </div>
@@ -320,10 +318,10 @@ footer {
 <script src="./Research%20Categories%20Part%202.js?v=25"></script>
 <script src="./Research%20Categories.js?v=21"></script>
 <script defer src="./DesertBible%20Index.js?v=1"></script>
-<script defer src="./Research%20Navigator.js?v=34"></script>
+<script defer src="./Research%20Navigator.js?v=35"></script>
 <script defer src="./DesertBible%20Foundation.js?v=3"></script>
  <script defer src="./DesertBible%20Integrity.js?v=3"></script>
-<script defer src="./DesertBible%20Study.js?v=4"></script>
+<script defer src="./DesertBible%20Study.js?v=5"></script>
   <script defer src="./DesertBible%20Literary%20Lens.js?v=1"></script>
 <script>
 

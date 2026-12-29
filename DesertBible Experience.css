@@ -331,3 +331,76 @@ body > main > .layout > .content > .view { max-width: 1320px; margin-inline:auto
   #dbNavigator #dbMyStudies .ms-entry { padding:13px; }
   #dbNavigator #dbMyStudies .ms-actions button { flex:1 1 auto; }
 }
+
+/* Historical journey — illustrative artwork, not historical evidence */
+#dbNavigator .db-history-hero {color:#fbf4e6;background:linear-gradient(90deg,#111610f5 0%,#131711e8 38%,#131711a0 68%,#13171160),url("./assets/history-0.webp") center 58%/cover;min-height:320px;display:block;padding:clamp(24px,5vw,64px)}
+#dbNavigator .db-research-library [hidden]{display:none!important}
+#dbNavigator .db-history-hero h1,#dbNavigator .db-history-hero p,#dbNavigator .db-history-hero .db-research-stats span {color:#fff3dc}
+#dbNavigator .db-history-hero h1{max-width:720px}
+#dbNavigator .db-history-hero .db-research-kicker{color:#eacb90}
+#dbNavigator .db-history-hero >button{margin:12px 8px 0 0;background:#151711;color:#f5d899;border:1px solid #bba06b}
+#dbNavigator .db-history-hero .db-research-stats span{background:#121711d9;border-color:#82775d}
+#dbNavigator .db-history-journey{min-width:0}
+#dbNavigator .db-era-nav,#dbNavigator .db-journey-subjects{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 26px}
+#dbNavigator .db-era-nav button,#dbNavigator .db-journey-subjects button{border-radius:24px;background:var(--dbn-panel);padding:8px 15px}
+#dbNavigator .db-era-track{display:grid;gap:20px;padding-left:22px;border-left:1px solid var(--dbn-gold);margin-left:8px}
+#dbNavigator .db-era-card{position:relative;min-width:0;background:var(--dbn-panel);border:1px solid var(--dbn-line);border-radius:20px;scroll-margin-top:120px}
+#dbNavigator .db-era-card::before{content:"";position:absolute;top:46px;left:-29px;width:12px;height:12px;border-radius:50%;background:var(--dbn-gold);box-shadow:0 0 0 5px var(--dbn-bg)}
+#dbNavigator .db-era-card summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);min-height:230px;cursor:pointer;list-style:none;padding:0;overflow:hidden;border-radius:19px}
+#dbNavigator .db-era-card summary::-webkit-details-marker{display:none}
+#dbNavigator .db-era-card[open] summary{border-radius:19px 19px 0 0;border-bottom:1px solid var(--dbn-line)}
+#dbNavigator .db-era-card summary:focus-visible{outline:3px solid var(--dbn-gold);outline-offset:3px}
+#dbNavigator .db-journey-art{background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#29291f}
+#dbNavigator .db-journey-art[data-scene="0"]{background-image:url("./assets/history-0.webp")}
+#dbNavigator .db-journey-art[data-scene="1"]{background-image:url("./assets/history-1.webp")}
+#dbNavigator .db-journey-art[data-scene="2"]{background-image:url("./assets/history-2.webp")}
+#dbNavigator .db-journey-art[data-scene="3"]{background-image:url("./assets/history-3.webp")}
+#dbNavigator .db-journey-art[data-scene="4"]{background-image:url("./assets/history-4.webp")}
+#dbNavigator .db-journey-art[data-scene="5"]{background-image:url("./assets/history-5.webp")}
+#dbNavigator .db-era-intro{display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,3vw,32px);gap:8px}
+#dbNavigator .db-era-intro small,#dbNavigator .db-era-events small{color:var(--dbn-gold);font-size:13px}
+#dbNavigator .db-era-intro h3{font:clamp(25px,3.6vw,39px)/1.12 Georgia,serif;margin:0}
+#dbNavigator .db-era-intro p{margin:0;line-height:1.55}
+#dbNavigator .db-era-cta{color:var(--dbn-gold);font-weight:700;margin-top:12px;font-size:14px}
+#dbNavigator .db-era-cta::after{content:"  +"}
+#dbNavigator .db-era-card[open] .db-era-cta::after{content:"  −"}
+#dbNavigator .db-era-body{padding:clamp(16px,3vw,28px)}
+#dbNavigator .db-era-events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+#dbNavigator .db-era-events article{background:var(--dbn-bg);border:1px solid var(--dbn-line);border-radius:12px;padding:15px;display:grid;gap:8px;align-content:start}
+#dbNavigator .db-era-events h4{font:600 19px/1.25 Georgia,serif;margin:0;color:var(--dbn-text)}
+#dbNavigator .db-era-events button{justify-self:start}
+#dbNavigator .db-passage-journey{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);padding:0;border:1px solid var(--dbn-line);border-radius:22px;background:var(--dbn-panel)}
+#dbNavigator .db-passage-journey:has(>.db-passage-journey-copy:only-child){grid-template-columns:1fr}
+#dbNavigator .db-passage-journey-copy{padding:clamp(20px,4vw,36px);min-width:0}
+#dbNavigator .db-passage-journey-copy >small{display:block;color:var(--dbn-muted);margin:10px 0}
+#dbNavigator .db-passage-journey-copy >small:first-child{color:var(--dbn-gold)}
+#dbNavigator .db-record-scene{margin-bottom:20px;border-radius:14px;overflow:hidden;background:var(--dbn-bg)}
+#dbNavigator .db-record-scene .db-journey-art{height:clamp(130px,24vw,230px);background-position:center 45%}
+#dbNavigator .db-record-scene small{display:block;padding:12px;color:var(--dbn-muted)}
+#dbNavigator .db-research-catalog,#dbNavigator #db-history-journey{scroll-margin-top:100px}
+#dbStudyResearch button.db-verse-journey{grid-column:1/-1;background:#c9aa70;color:#151610;font-weight:700;min-height:52px}
+#dbMyStudies .ms-hero{background:linear-gradient(90deg,#151711fa,#151711d9 60%,#151711a0),url("./assets/history-5.webp") center 46%/cover;color:#fff3dc}
+#dbMyStudies .ms-hero h1,#dbMyStudies .ms-hero p,#dbMyStudies .ms-hero .ms-stats button{color:#fff3dc}
+#scripture #dbStudyReader > .panel:first-child{border-top:3px solid var(--gold)}
+#scripture #scriptureHeading{font-family:Georgia,serif;font-size:clamp(28px,4vw,42px)}
+#sources .db-source-hero{background:linear-gradient(90deg,#151711fa,#151711cf),url("./assets/history-2.webp") center/cover;color:#fff3dc;padding:clamp(23px,5vw,52px)}
+#sources .db-source-hero h2,#sources .db-source-hero p{color:#fff3dc}
+#sources .db-source-hero h2{font:clamp(32px,5vw,55px)/1.12 Georgia,serif}
+#sources .db-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+#sources .db-source-grid button{min-height:44px}
+@media(max-width:720px){
+ #dbNavigator .db-history-hero{min-height:0;background-position:center}
+ #dbNavigator .db-era-track{margin-left:6px;padding-left:13px;gap:14px}
+ #dbNavigator .db-era-card::before{left:-20px;top:31px}
+ #dbNavigator .db-era-card summary{grid-template-columns:1fr;min-height:0}
+ #dbNavigator .db-era-card .db-journey-art{height:165px}
+ #dbNavigator .db-era-events{grid-template-columns:1fr}
+ #dbNavigator .db-passage-journey{grid-template-columns:1fr}
+ #dbNavigator .db-passage-journey>.db-journey-art{height:145px}
+ #dbNavigator .db-era-nav button{font-size:13px}
+ #sources .db-source-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dbNavigator .db-era-card[open] .db-era-body{animation:dbJourneyReveal 220ms ease-out}
+ @keyframes dbJourneyReveal{from{opacity:.35;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
