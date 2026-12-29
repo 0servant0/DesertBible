@@ -5472,16 +5472,20 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
     let motionPaused = false;
     try { motionPaused = localStorage.getItem(motionPreferenceKey) === "1"; } catch {}
     let motionObserver = null;
+    let livingArt = null;
     let activeMotionHero = null;
     let motionInView = true;
     function syncHeroMotion() {
       if (!activeMotionHero) return;
       activeMotionHero.classList.toggle("db-motion-paused", motionPaused);
       activeMotionHero.classList.toggle("db-motion-offscreen", !motionInView || document.hidden || root.hidden);
+      livingArt?.setPlaying(!motionPaused && motionInView && !document.hidden && !root.hidden);
     }
     document.addEventListener("visibilitychange", syncHeroMotion);
     function mountHeroMotion(hero) {
       motionObserver?.disconnect();
+      livingArt?.destroy();
+      livingArt = null;
       motionObserver = null;
       activeMotionHero = hero;
       motionInView = true;
@@ -5490,6 +5494,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       scene.className = "db-live-scene";
       scene.setAttribute("aria-hidden", "true");
       make("span", null, scene).className = "db-live-edge";
+      livingArt = window.DesertBibleLiveArt?.mount(scene, hero) || null;
       const holder = make("div", null, hero);
       holder.className = "db-live-control";
       const toggle = button(holder, "", () => {

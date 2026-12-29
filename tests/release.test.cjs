@@ -269,6 +269,43 @@ test("cinematic hero motion loops only on the decorative layer, and pause surviv
   assert.match(css,/animation-play-state:paused/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\) \{\s+#dbNavigator \.db-live-scene/);
   assert.match(css,/#dbNavigator\[data-theme="contrast"\] \.db-live-scene/);
-  assert.ok(read("index.html").includes("Experience.css?v=14"));
-  assert.ok(read("index.html").includes("Navigator.js?v=44"));
+  assert.ok(read("index.html").includes("Experience.css?v=15"));
+  assert.ok(read("index.html").includes("Navigator.js?v=45"));
+});
+
+test("living art draws original images with continuous scene motion and pauses correctly",()=>{
+  const source=read("DesertBible Living Art.js");
+  let next=0,callbacks=new Map(),draws=[],loaded,gradientCount=0;
+  const ctx={
+    setTransform(){},clearRect(){},translate(){},scale(){},save(){},restore(){},
+    createRadialGradient(){gradientCount++;return{addColorStop(){}}},
+    fillRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},
+    drawImage(...args){draws.push(args)}
+  };
+  const window={devicePixelRatio:2,matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),addEventListener(){},removeEventListener(){}};
+  const canvas={className:"",setAttribute(){},getContext:()=>ctx,remove(){}};
+  class Image {constructor(){loaded=this;this.naturalWidth=1600;this.naturalHeight=900;}set src(value){this.url=value}}
+  const document={hidden:false,createElement:()=>canvas};
+  const sandbox={window,document,Image,requestAnimationFrame(fn){callbacks.set(++next,fn);return next},cancelAnimationFrame(id){callbacks.delete(id)},getComputedStyle:()=>({backgroundPosition:"center, 96% center",backgroundImage:'linear-gradient(0deg,black,transparent), url("original.webp")'})};
+  vm.runInNewContext(source,sandbox);
+  const api=window.DesertBibleLiveArt;
+  for(const [kind,asset] of [["db-board-hero","investigation-room.webp"],["db-history-hero","research-journey-hero.webp"],["ms-hero","study-journal-hero.webp"]]){
+    const scene={clientWidth:390,clientHeight:844,prepend(){},style:{setProperty(){}},classList:{add(){}}};
+    const hero={classList:{contains:c=>c===kind},closest:()=>null};
+    const art=api.mount(scene,hero);
+    assert.equal(loaded.url,"./assets/"+asset);
+    art.setPlaying(true);loaded.onload();
+    assert.equal(canvas.width,585);
+    assert.ok(callbacks.size);
+    const step=stamp=>{const batch=[...callbacks.values()];callbacks.clear();batch.forEach(fn=>fn(stamp))};
+    const start=draws.length;step(100);step(150);step(200);
+    assert.ok(draws.length>start);
+    if(kind==="db-history-hero")assert.ok(draws.some(d=>d.length===9));
+    assert.ok(gradientCount>0);
+    art.setPlaying(false);assert.equal(callbacks.size,0);
+    art.setPlaying(true);assert.equal(callbacks.size,1);
+    art.destroy();assert.equal(callbacks.size,0);
+  }
+  const c=api.crop(390,844,1600,900,.96,.5,1.1,[.79,.48]);
+  assert.ok(c.x<=0&&c.y<=0&&c.x+1600*c.scale>=390&&c.y+900*c.scale>=844);
 });
