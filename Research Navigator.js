@@ -3036,6 +3036,7 @@ function renderInvestigationJourneys(parent) {
       const focus = unresolved || boardRecent(notes, n => !(n.noteType === "Question" && n.resolved) && Boolean(boardText(n.title) || boardText(n.text)));
       const saved = boardRecent([...(data.bookmarks || []).map(item => ({...item, boardKind:"Bookmark"})), ...(data.highlights || []).map(item => ({...item,boardKind:"Highlight"}))], n => Boolean(boardText(n.title) || boardText(n.text)));
       const recent = boardRecent(data.history, n => Boolean(boardText(n.query)));
+      const visited = data.lastResearch?.id && boardText(data.lastResearch.title) ? data.lastResearch : null;
       const ref = focus?.reference;
       const reference = ref && typeof ref.book === "string" && Number.isInteger(ref.chapter) && ref.chapter > 0
         ? ref.book + " " + ref.chapter + (Number.isInteger(ref.verse) && ref.verse > 0 ? ":" + ref.verse : "") : "";
@@ -3049,7 +3050,7 @@ function renderInvestigationJourneys(parent) {
         question = ownQuestion ? boardText(ownQuestion,300)
           : reference ? "What does " + reference + " reveal in its wider context, and how does it relate to " + (observation ? "your note “"+observation+"”" : "your observation") + "?"
           : "What passages or reliable sources could clarify your note" + (topic ? " “"+topic+"”" : "") + "?";
-        term = reference || topic || "Scripture";
+        term = reference || (ownQuestion ? boardText(ownQuestion,500) : topic) || "Scripture";
         origin = "Based on your saved note";
       } else if (recent) {
         term = boardText(recent.query,500);
@@ -3059,12 +3060,16 @@ function renderInvestigationJourneys(parent) {
         term = boardText(saved.title || saved.text,150);
         question = "What can you learn by examining the context and sources for “" + boardText(term,120) + "”?";
         origin = "Based on your saved discovery";
+      } else if (visited) {
+        term = boardText(visited.title,150);
+        question = "What does the source for “" + boardText(term,120) + "” establish, and what limitations should you keep in mind?";
+        origin = "Based on your last research record";
       } else {
         term = "Pilate Stone";
         question = "What does the Pilate Stone tell us about Pontius Pilate — and what can it not establish?";
         origin = "A place to begin";
       }
-      return {note,focus,saved,recent,reference,question,term,origin};
+      return {note,focus,saved,recent,visited,reference,question,term,origin};
     }
     function boardOpenNote(item) {
       if (studyUI.editor?.dirty && !confirm("Discard your unsaved draft and open this saved note?")) return;
@@ -3127,7 +3132,7 @@ function renderInvestigationJourneys(parent) {
         boardAction(actions,"Open the note",() => boardOpenNote(model.focus));
         if (model.focus.recordId) boardAction(actions,"Open linked source",() => reopenSavedDiscovery(model.focus));
       }
-      else if (!model.recent && !model.saved) boardAction(actions,"Read John 18:28",() => openScripture({book:"John",chapter:18,verse:28}));
+      else if (!model.recent && !model.saved && !model.visited) boardAction(actions,"Read John 18:28",() => openScripture({book:"John",chapter:18,verse:28}));
       if (prototypeToken) boardAction(actions,"Ask Navigator",() => investigate(model.question,model.term));
 
       // These threads associate items only with the visitor's own study trail.
@@ -3157,16 +3162,16 @@ function renderInvestigationJourneys(parent) {
 
       const savedCard = make("article",null,cards);
       savedCard.className = "db-board-pin db-board-saved";
-      if (!model.saved) {
+      if (!model.saved && !model.visited) {
         const art = make("div",null,savedCard);
         art.className = "db-board-case-image";
         art.setAttribute("role","img");
         art.setAttribute("aria-label","Illustrative reconstruction of a landscape in Roman Judea");
       }
-      make("small",model.saved ? "Saved "+model.saved.boardKind.toLowerCase() : "Featured investigation",savedCard);
-      make("h3",model.saved ? boardText(model.saved.title,120) || "Saved discovery" : "The world of Jesus",savedCard);
-      make("p",model.saved ? boardText(model.saved.text || model.saved.description,145) || "Return to the original source." : "Follow the biblical accounts and historical context of Roman Judea.",savedCard);
-      boardAction(savedCard,model.saved ? "Return to source →" : "Explore John 18 →",() => model.saved ? reopenSavedDiscovery(model.saved) : openPassageResearch({book:"John",chapter:18}));
+      make("small",model.saved ? "Saved "+model.saved.boardKind.toLowerCase() : model.visited ? "Last research record" : "Featured investigation",savedCard);
+      make("h3",model.saved ? boardText(model.saved.title,120) || "Saved discovery" : model.visited ? boardText(model.visited.title,120) : "The world of Jesus",savedCard);
+      make("p",model.saved ? boardText(model.saved.text || model.saved.description,145) || "Return to the original source." : model.visited ? "Revisit the record and examine its citations." : "Follow the biblical accounts and historical context of Roman Judea.",savedCard);
+      boardAction(savedCard,model.saved ? "Return to source →" : model.visited ? "Reopen record →" : "Explore John 18 →",() => model.saved ? reopenSavedDiscovery(model.saved) : model.visited ? openResearchRecord(model.visited.id,model.visited.category) : openPassageResearch({book:"John",chapter:18}));
       if (model.saved) boardAction(savedCard,"See all saved discoveries",() => open("Notebook"));
       const footer = make("div",null,board);
       footer.className = "db-board-footer";

@@ -155,6 +155,8 @@ test("investigation board restores saved notes, unresolved questions and recent 
   assert.equal(fallback.origin,"A place to begin");
   assert.equal(fallback.term,"Pilate Stone");
   assert.equal(boardModel({notes:[{title:"Untitled note",text:"Grace and mercy"}]}).term,"Grace and mercy");
+  assert.equal(boardModel({notes:[{title:"My question",noteType:"Question",text:"What is the Pilate Stone?"}]}).term,"What is the Pilate Stone?");
+  assert.equal(boardModel({lastResearch:{id:"AR-001",title:"Pilate Inscription"}}).origin,"Based on your last research record");
   assert.equal(boardModel({notes:[{title:"Resolved",noteType:"Question",resolved:true}],history:[{query:"Lachish"}]}).origin,"Based on your recent search");
 });
 test("investigation room preserves the public search boundary and accessible reduced-motion opening",()=>{
