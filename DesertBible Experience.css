@@ -940,3 +940,88 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
   #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions {padding-top:100px;}
   #dbNavigator.db-immersive-opening .db-history-hero > p {padding-bottom:135px;}
 }
+
+/* Living openings — original image assets, no video requests, no layout motion.
+   The stationary hero remains the fallback and provides its responsive crop. */
+#dbNavigator.db-immersive-opening .db-fullscreen-hero {
+  --db-scene-duration:24s;
+  --db-scene-origin:70% 48%;
+  --db-scene-glow:radial-gradient(ellipse at 79% 49%,rgba(255,183,94,.16),transparent 32%);
+}
+#dbNavigator.db-immersive-opening .db-history-hero {
+  --db-scene-duration:30s;
+  --db-scene-origin:57% 44%;
+  --db-scene-glow:radial-gradient(ellipse at 76% 38%,rgba(255,214,151,.13),transparent 40%),radial-gradient(ellipse 28% 7% at 69% 69%,rgba(255,220,162,.12),transparent);
+}
+#dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero {
+  --db-scene-duration:28s;
+  --db-scene-origin:72% 60%;
+  --db-scene-glow:radial-gradient(ellipse at 78% 42%,rgba(255,200,127,.15),transparent 39%);
+}
+#dbNavigator.db-immersive-opening .db-fullscreen-hero > .db-live-scene {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:inherit;border:0;border-radius:0;box-shadow:none;
+}
+#dbNavigator.db-immersive-opening .db-live-scene::before,
+#dbNavigator.db-immersive-opening .db-live-scene::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+#dbNavigator.db-immersive-opening .db-live-scene::before {
+  background:inherit;transform-origin:var(--db-scene-origin);
+  animation:dbLiveCamera var(--db-scene-duration) ease-in-out infinite;
+}
+#dbNavigator.db-immersive-opening .db-live-scene::after {
+  background:var(--db-scene-glow);
+  animation:dbLiveLight 11s ease-in-out infinite;
+}
+/* Retain the exact dark lower edge while the photographic layer moves. */
+#dbNavigator.db-immersive-opening .db-live-scene > .db-live-edge {
+  position:absolute;inset:auto 0 0;height:9%;z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,#101210,transparent);
+}
+@keyframes dbLiveCamera {
+  0%,100% {transform:scale(1);}
+  50% {transform:scale(1.065);}
+}
+@keyframes dbLiveLight {
+  0%,100% {opacity:.22;}
+  50% {opacity:.88;}
+}
+#dbNavigator.db-immersive-opening :is(.db-motion-paused,.db-motion-offscreen) > .db-live-scene::before,
+#dbNavigator.db-immersive-opening :is(.db-motion-paused,.db-motion-offscreen) > .db-live-scene::after {
+  animation-play-state:paused;
+}
+#dbNavigator.db-immersive-opening .db-fullscreen-hero > .db-live-control {
+  position:absolute;right:clamp(16px,3vw,44px);bottom:28px;z-index:2;
+  margin:0;padding:0;width:auto;line-height:1;
+}
+#dbNavigator.db-immersive-opening .db-live-control > .db-live-toggle {
+  display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
+  margin:0;padding:0;border-radius:50%;background:#171610dc;color:#fff0d6;
+  border:1px solid #d5b77a99;box-shadow:0 2px 12px #0005;
+  font:600 17px/1 system-ui,sans-serif;cursor:pointer;
+}
+#dbNavigator.db-immersive-opening .db-live-control > .db-live-toggle:hover {
+  background:#443723;border-color:#e7c58b;
+}
+@media(max-width:720px) {
+  #dbNavigator.db-immersive-opening .db-board-hero {
+    --db-scene-origin:82% 49%;
+    --db-scene-glow:radial-gradient(ellipse at 42% 47%,rgba(255,183,94,.14),transparent 35%);
+  }
+  #dbNavigator.db-immersive-opening .db-history-hero {
+    --db-scene-glow:radial-gradient(ellipse at 68% 43%,rgba(255,214,151,.13),transparent 42%),radial-gradient(ellipse 45% 6% at 66% 58%,rgba(255,220,162,.10),transparent);
+  }
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero {
+    --db-scene-glow:radial-gradient(ellipse at 66% 47%,rgba(255,200,127,.13),transparent 38%);
+  }
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero > .db-live-control {
+    top:max(8px,env(safe-area-inset-top,0px));right:8px;bottom:auto;
+  }
+}
+#dbNavigator[data-theme="contrast"] .db-live-scene,
+#dbNavigator[data-theme="contrast"] .db-live-control {display:none!important;}
+@media(prefers-reduced-motion:reduce) {
+  #dbNavigator .db-live-scene,#dbNavigator .db-live-control {display:none!important;}
+  #dbNavigator .db-live-scene::before,#dbNavigator .db-live-scene::after {animation:none!important;}
+}

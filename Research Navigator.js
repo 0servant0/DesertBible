@@ -5467,6 +5467,55 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
     }
     mobileOpening.addEventListener("change", arrangeMobileOpening);
 
+    // Decorative background motion must not move the actual reading controls.
+    const motionPreferenceKey = "DesertBible.heroMotionPaused.v1";
+    let motionPaused = false;
+    try { motionPaused = localStorage.getItem(motionPreferenceKey) === "1"; } catch {}
+    let motionObserver = null;
+    let activeMotionHero = null;
+    let motionInView = true;
+    function syncHeroMotion() {
+      if (!activeMotionHero) return;
+      activeMotionHero.classList.toggle("db-motion-paused", motionPaused);
+      activeMotionHero.classList.toggle("db-motion-offscreen", !motionInView || document.hidden || root.hidden);
+    }
+    document.addEventListener("visibilitychange", syncHeroMotion);
+    function mountHeroMotion(hero) {
+      motionObserver?.disconnect();
+      motionObserver = null;
+      activeMotionHero = hero;
+      motionInView = true;
+      if (!hero) return;
+      const scene = make("div", null, hero);
+      scene.className = "db-live-scene";
+      scene.setAttribute("aria-hidden", "true");
+      make("span", null, scene).className = "db-live-edge";
+      const holder = make("div", null, hero);
+      holder.className = "db-live-control";
+      const toggle = button(holder, "", () => {
+        motionPaused = !motionPaused;
+        try { localStorage.setItem(motionPreferenceKey, motionPaused ? "1" : "0"); } catch {}
+        updateToggle();
+      });
+      toggle.className = "db-live-toggle";
+      const updateToggle = () => {
+        toggle.textContent = motionPaused ? "▶" : "Ⅱ";
+        const label = motionPaused ? "Play background animation" : "Pause background animation";
+        toggle.setAttribute("aria-label", label);
+        toggle.title = label;
+        syncHeroMotion();
+      };
+      updateToggle();
+      if ("IntersectionObserver" in window) {
+        motionObserver = new IntersectionObserver(entries => {
+          if (activeMotionHero !== hero) return;
+          motionInView = entries[0]?.isIntersecting ?? true;
+          syncHeroMotion();
+        }, {threshold: 0});
+        motionObserver.observe(hero);
+      }
+    }
+
     function arrangeFullscreenOpening() {
       const hero = content.querySelector(".db-board-hero, .db-history-hero:not([hidden]), #dbMyStudies > .ms-hero");
       const active = Boolean(hero && (currentTab === "Discover" || currentTab === "Research" || currentTab === "Notebook"));
@@ -5478,6 +5527,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         hero.after(navigation, status);
         arrangeMobileOpening();
       }
+      mountHeroMotion(active ? hero : null);
       requestAnimationFrame(syncOpeningNavigation);
     }
     window.addEventListener("scroll", syncOpeningNavigation, {passive:true});

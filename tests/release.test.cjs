@@ -197,7 +197,7 @@ test("full-screen openings are scoped to landing pages and preserve workspace na
 test("mobile opening moves the live composer and research caveats, and restores desktop order",()=>{
   const source=read("Research Navigator.js");
   const start=source.indexOf("    const mobileOpening = window.matchMedia");
-  const end=source.indexOf("    function arrangeFullscreenOpening",start);
+  const end=source.indexOf("    // Decorative background motion",start);
   const media={matches:false,addEventListener(event,fn){this.change=fn}};
   class Node {
     constructor(name,classes=[]){this.name=name;this.children=[];this.classes=classes;this.classList={contains:c=>this.classes.includes(c)};}
@@ -224,4 +224,51 @@ test("mobile opening moves the live composer and research caveats, and restores 
   home.remove();research.append(stats,disclaimer,action);library.append(research,timeline);content.append(library);
   media.matches=true;media.change();const context=library.children[1];assert.deepEqual(context.children,[stats,disclaimer]);assert.deepEqual(research.children,[action]);assert.equal(library.children[2],timeline);
   media.matches=false;media.change();assert.deepEqual(research.children,[stats,disclaimer,action]);assert.deepEqual(library.children,[research,timeline]);
+});
+
+test("cinematic hero motion loops only on the decorative layer, and pause survives navigation",()=>{
+  const source=read("Research Navigator.js"), css=read("DesertBible Experience.css");
+  const start=source.indexOf("    const motionPreferenceKey");
+  const end=source.indexOf("    function arrangeFullscreenOpening",start);
+  const saved=new Map(),listeners={};
+  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const doc={hidden:false,addEventListener:(e,fn)=>listeners[e]=fn};
+  const root={hidden:false};
+  const observations=[];
+  class IO {
+    constructor(callback){this.callback=callback;observations.push(this);}
+    observe(hero){this.hero=hero;}
+    disconnect(){this.disconnected=true;}
+  }
+  const node=()=>({children:[],attrs:{},classes:new Set(),setAttribute(k,v){this.attrs[k]=v}});
+  const hero=()=>{const h=node();h.classList={toggle:(c,on)=>on?h.classes.add(c):h.classes.delete(c)};return h};
+  const make=(tag,t,p)=>{const n=node();n.tag=tag;p.children.push(n);return n};
+  const button=(p,t,fn)=>{const n=make("button",t,p);n.click=fn;return n};
+  const mount=new Function("window","document","localStorage","root","make","button","IntersectionObserver",source.slice(start,end)+"\nreturn mountHeroMotion;")({IntersectionObserver:IO},doc,storage,root,make,button,IO);
+  const first=hero();mount(first);
+  const scene=first.children[0], toggle=first.children[1].children[0];
+  assert.equal(scene.attrs["aria-hidden"],"true");
+  assert.equal(toggle.attrs["aria-label"],"Pause background animation");
+  assert.equal(first.classes.has("db-motion-paused"),false);
+  toggle.click();assert.equal(first.classes.has("db-motion-paused"),true);
+  assert.equal(saved.get("DesertBible.heroMotionPaused.v1"),"1");
+  assert.equal(toggle.attrs["aria-label"],"Play background animation");
+  const second=hero();mount(second);assert.ok(observations[0].disconnected);
+  assert.equal(second.classes.has("db-motion-paused"),true);
+  second.children[1].children[0].click();
+  assert.equal(second.classes.has("db-motion-paused"),false);
+  observations[1].callback([{isIntersecting:false}]);
+  assert.ok(second.classes.has("db-motion-offscreen"));
+  observations[1].callback([{isIntersecting:true}]);
+  assert.equal(second.classes.has("db-motion-offscreen"),false);
+  doc.hidden=true;listeners.visibilitychange();assert.ok(second.classes.has("db-motion-offscreen"));
+  mount(null);assert.ok(observations[1].disconnected);
+  assert.ok(source.includes("mountHeroMotion(active ? hero : null)"));
+  assert.match(css,/0%,100% \{transform:scale\(1\);\}/);
+  assert.match(css,/animation:dbLiveCamera var\(--db-scene-duration\) ease-in-out infinite/);
+  assert.match(css,/animation-play-state:paused/);
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\) \{\s+#dbNavigator \.db-live-scene/);
+  assert.match(css,/#dbNavigator\[data-theme="contrast"\] \.db-live-scene/);
+  assert.ok(read("index.html").includes("Experience.css?v=14"));
+  assert.ok(read("index.html").includes("Navigator.js?v=44"));
 });
