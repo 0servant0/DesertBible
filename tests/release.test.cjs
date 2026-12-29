@@ -181,6 +181,9 @@ test("full-screen openings are scoped to landing pages and preserve workspace na
  assert.ok(nav.includes('root.insertBefore(navigation, content)'));
  assert.ok(nav.includes('root.insertBefore(status, content)'));
  assert.ok(nav.includes('arrangeFullscreenOpening();'));
+ assert.ok(nav.includes('if (tab === "Research") resetJourneyFilters();'));
+ assert.ok(nav.includes('if (tab === "Notebook" && !studyUI.editor?.dirty)'));
+ assert.ok(read("DesertBible Foundation.js").includes('openNavigator("Research", "categories", true)'));
  assert.ok(css.includes('min-height:100svh'));
  assert.ok(css.includes('body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header'));
  assert.ok(css.includes('--db-opening-content-width:min(92%,1320px)'));

@@ -734,7 +734,7 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
   flex-direction:column;align-items:flex-start;justify-content:center;
   padding:calc(var(--db-opening-nav-height) + clamp(28px,4vw,55px)) var(--db-opening-gutter) clamp(74px,8vw,116px);
   border:0;border-radius:0;
-  background:linear-gradient(90deg,rgba(19,23,15,.87),rgba(19,23,15,.55) 36%,rgba(19,23,15,.08) 76%),linear-gradient(0deg,#101210 0%,#10121060 15%,transparent 36%),url("./assets/study-journal-hero.webp") center 52% / cover no-repeat;
+  background:linear-gradient(90deg,rgba(19,23,15,.92),rgba(19,23,15,.82) 30%,rgba(19,23,15,.32) 53%,rgba(19,23,15,.08) 76%),linear-gradient(0deg,#101210 0%,#10121060 15%,transparent 36%),url("./assets/study-journal-hero.webp") center 52% / cover no-repeat;
 }
 #dbNavigator.db-immersive-opening .db-fullscreen-hero h1,
 #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero h1 {
@@ -759,6 +759,7 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 #dbNavigator.db-immersive-opening .db-history-hero > button {display:inline-block;margin-top:8px;}
 #dbNavigator.db-immersive-opening .db-history-hero > button:first-of-type {background:#dab77b;color:#1e180f;border-color:#dab77b;}
 #dbNavigator.db-immersive-opening .db-history-hero .db-research-stats {margin:22px 0 10px;}
+#dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero > p {max-width:430px;}
 #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions {margin-top:20px;}
 #dbNavigator.db-immersive-opening #dbMyStudies .ms-opening-metrics {margin-top:0;scroll-margin-top:12px;}
 #dbNavigator.db-immersive-opening #dbMyStudies .ms-opening-metrics button {background:var(--dbn-panel);border-color:var(--dbn-line);padding:20px;}

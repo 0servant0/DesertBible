@@ -5520,6 +5520,14 @@ root.classList.toggle("db-studies-mode", ["Notebook", "Library", "Learning"].inc
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
+    function openLanding(tab = "Discover") {
+      // Main navigation opens the landing, while deep links continue to use
+      // open() and preserve their exact research record or passage scope.
+      if (tab === "Research") resetJourneyFilters();
+      if (tab === "Notebook" && !studyUI.editor?.dirty) studyUI.editor = null;
+      open(tab);
+    }
+
     // Replace the original category-filter search input.
     // Cloning removes its previous input event listener.
 
@@ -5578,6 +5586,7 @@ toolbar.style.display = "none";
       getPassageMarks,
       investigate,
       open,
+      openLanding,
       search,
       refresh: () => {
         indexing = null;

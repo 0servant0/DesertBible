@@ -334,8 +334,10 @@
       });
     }
 
-    function openNavigator(tab, active) {
-      window.DesertBibleNavigator.open(tab);
+    function openNavigator(tab, active, landing = false) {
+      const api = window.DesertBibleNavigator;
+      if (landing && typeof api.openLanding === "function") api.openLanding(tab);
+      else api.open(tab);
       updateNavigation(active);
     }
 
@@ -372,11 +374,11 @@
     });
 
     addNavigation("Research Library", "categories", () => {
-      openNavigator("Research", "categories");
+      openNavigator("Research", "categories", true);
     });
 
     addNavigation("My Studies", "studies", () => {
-      openNavigator("Notebook", "studies");
+      openNavigator("Notebook", "studies", true);
     });
 
     addNavigation("Sources", "sources", () => {
