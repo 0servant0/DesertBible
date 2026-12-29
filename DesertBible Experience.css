@@ -807,3 +807,136 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 @media(prefers-reduced-motion:reduce) {
   body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header {transition:none;}
 }
+
+/* Mobile editorial edition — desktop layout and styles remain unchanged. */
+@media (max-width:720px) {
+  html:root {scroll-padding-top:12px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));}
+  /* Keep all six destinations accessible in the bottom bar; no top banner. */
+  body > header,
+  body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header,
+  body.db-opening-nav-solid:has(#dbNavigator.db-immersive-opening:not([hidden])) > header {
+    position:static!important;display:block!important;width:100%;height:0;min-height:0;
+    padding:0!important;margin:0;border:0!important;background:transparent!important;
+    box-shadow:none;overflow:visible;
+  }
+  body > header .db-brand {display:none!important;}
+  body > header .db-main-navigation {
+    grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
+    background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -3px 20px #0003;
+  }
+  body > header .db-main-navigation button {min-height:54px;gap:5px;padding:5px 0;border-radius:9px;}
+  body > header .db-main-navigation button::after {font-size:clamp(9px,2.44vw,11px);}
+  body > header .db-main-navigation button:nth-child(6) {
+    position:static;width:auto;height:auto;min-height:54px;background:transparent;border-color:transparent;
+  }
+  body > header .db-main-navigation button:nth-child(6)::after {content:"Settings";display:block;}
+  body > header .db-main-navigation button[aria-current="page"] {background:var(--panel2);color:var(--gold);border-color:var(--gold);}
+  body > main {padding-top:20px!important;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;}
+  body:has(#dbNavigator.db-immersive-opening:not([hidden])) > main {padding:0 0 calc(86px + env(safe-area-inset-bottom,0px))!important;}
+  #dbNavigator.db-immersive-opening {--db-opening-content-width:calc(100% - 32px);--db-opening-gutter:22px;}
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero {
+    min-height:100vh;min-height:100svh;
+    padding:calc(36px + env(safe-area-inset-top,0px)) 22px calc(78px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+    text-align:center;
+  }
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero h1,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero h1 {
+    font-size:clamp(39px,10.4vw,57px);line-height:1.04;letter-spacing:-.035em;
+    margin:10px auto 13px;text-align:center;max-width:440px;
+    text-shadow:0 2px 14px #000b;
+  }
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero > p,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero > p {
+    max-width:350px;font-size:clamp(14px,3.85vw,17px);line-height:1.55;text-align:center;
+    margin:0 auto;text-shadow:0 2px 9px #000c;
+  }
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero > small {font-size:10px;letter-spacing:.12em;text-align:center;}
+  /* Protect the title and actions, leave the middle of the photographic scene bright. */
+  #dbNavigator.db-immersive-opening .db-board-hero {
+    background-image:linear-gradient(180deg,#101210ed 0%,#101210a6 20%,#10121008 43%,#10121017 57%,#101210bf 76%,#101210 100%),url("./assets/investigation-room.webp");
+    background-position:center,64% center;
+  }
+  #dbNavigator.db-immersive-opening .db-history-hero {
+    background-image:linear-gradient(180deg,#101210ed 0%,#101210aa 24%,#10121008 49%,#10121017 61%,#101210cb 80%,#101210 100%),url("./assets/research-journey-hero.webp");
+    background-position:center,62% center;
+  }
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero {
+    background:linear-gradient(180deg,#101210ed 0%,#1012109c 20%,#10121012 42%,#10121012 56%,#101210c9 79%,#101210 100%),url("./assets/study-journal-hero.webp") 64% center / cover no-repeat;
+  }
+  #dbNavigator.db-immersive-opening .db-board-hero .db-board-shortcuts,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions {
+    display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,310px);
+    margin: auto auto 0;padding-top:clamp(125px,22svh,225px);
+  }
+  #dbNavigator.db-immersive-opening .db-board-hero .db-board-shortcuts button,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions button,
+  #dbNavigator.db-immersive-opening .db-history-hero > button {
+    grid-column:auto;width:100%;min-height:45px;padding:10px 14px;
+    font-size:14px;font-weight:600;letter-spacing:.015em;text-align:center;
+    border:1px solid #c2a77a;background:#161610e8;color:#fff0d6;border-radius:6px;
+  }
+  #dbNavigator.db-immersive-opening .db-board-hero .db-board-shortcuts button:first-child,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions button:first-child,
+  #dbNavigator.db-immersive-opening .db-history-hero > button:first-of-type {background:#dec08a;color:#20170f;border-color:#dec08a;}
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero .db-opening-scroll {
+    align-self:center;text-align:center;margin:12px 0 0;min-height:44px;
+    font-size:13px;color:#fbebce;white-space:normal;
+  }
+  #dbNavigator.db-immersive-opening .db-board-hero .db-opening-scroll:not(.db-mobile-search-link) {display:none;}
+  #dbNavigator.db-immersive-opening .db-history-hero > button {width:min(100%,310px);margin:10px auto 0;}
+  #dbNavigator.db-immersive-opening .db-history-hero > button:first-of-type {margin-top:auto;}
+  #dbNavigator.db-immersive-opening .db-history-hero > p {padding-bottom:clamp(165px,29svh,290px);}
+  #dbNavigator.db-immersive-opening .db-mobile-research-context {
+    padding:15px 17px;border:1px solid var(--dbn-line);border-radius:12px;background:var(--dbn-panel);
+  }
+  #dbNavigator.db-immersive-opening .db-mobile-research-context .db-research-stats {margin:0 0 10px;gap:6px;}
+  #dbNavigator.db-immersive-opening .db-mobile-research-context p {font-size:12px;line-height:1.6;margin:0;}
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-home-research {
+    padding:22px 17px;margin-top:14px;scroll-margin-top:16px;border-radius:14px;
+  }
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-home-research h2 {font:400 28px/1.16 Georgia,serif;margin:0 0 18px;}
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-home-research textarea {
+    font-size:16px;min-height:100px;padding:14px;line-height:1.5;
+  }
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-home-research .db-search-examples {display:flex;gap:7px;}
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-home-research .db-search-examples button {min-height:44px;}
+  #dbNavigator.db-immersive-opening .db-investigation-world > .db-investigation-board {margin-top:26px;}
+  #dbNavigator.db-immersive-opening .db-research-library,
+  #dbNavigator.db-immersive-opening #dbMyStudies {gap:26px;}
+  /* The scripture chooser has its own deliberate reading order, not a row
+     of squeezed native controls. The same original selects/events remain. */
+  #scripture > .panel:first-child {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:24px 20px;
+    border-radius:16px;margin:0 0 22px;text-align:left;
+  }
+  #scripture > .panel:first-child .eyebrow {font-size:10px;letter-spacing:.12em;margin-bottom:6px;}
+  #scripture > .panel:first-child #scriptureHeading {font:400 36px/1.08 Georgia,serif;margin:0 0 12px;}
+  #scripture > .panel:first-child > p:not([id]) {font-size:14px;line-height:1.6;margin:0 0 20px;}
+  #scripture > .panel:first-child > label {display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 7px;line-height:1.4;}
+  #scripture > .panel:first-child > select {
+    display:block;width:100%;max-width:100%;min-width:0;min-height:52px;
+    font-size:16px;line-height:1.4;padding:12px 14px;margin:0 0 19px;border-radius:8px;
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  }
+  #scripture > .panel:first-child > #dbTranslationNotice:empty,
+  #scripture > .panel:first-child > #bibleStatus:empty {display:none;}
+  #scripture > .panel:first-child > #dbTranslationNotice:not(:empty) {
+    margin:-8px 0 16px;font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+  }
+  #scripture > .panel:first-child > #loadBibleChapter {
+    width:100%;min-height:52px;font-size:16px;font-weight:650;margin:0;
+    background:var(--gold);color:#171610;border-color:var(--gold);border-radius:8px;
+  }
+  #scripture > .panel:first-child > #dbScriptureSource {margin:14px 0 0;font-size:12px;line-height:1.5;}
+  #scripture > .panel:first-child > #bibleStatus {font-size:13px;line-height:1.5;margin:8px 0 0;}
+  #dbStudyWorkspace #dbStudyReader .db-reading-position {top:0;}
+}
+@media (max-width:720px) and (max-height:680px) {
+  #dbNavigator.db-immersive-opening .db-fullscreen-hero,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero {padding-top:25px;}
+  #dbNavigator.db-immersive-opening .db-board-hero .db-board-shortcuts,
+  #dbNavigator.db-immersive-opening #dbMyStudies .ms-hero.db-fullscreen-hero .ms-actions {padding-top:100px;}
+  #dbNavigator.db-immersive-opening .db-history-hero > p {padding-bottom:135px;}
+}

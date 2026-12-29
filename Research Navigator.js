@@ -5421,6 +5421,52 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       document.body.classList.toggle("db-opening-nav-solid", hero.getBoundingClientRect().bottom <= height + 40);
     }
 
+    // Keep the desktop opening untouched. Move the original interactive
+    // composer (not a copy) below the image on small screens, preserving drafts.
+    const mobileOpening = window.matchMedia("(max-width: 720px)");
+    function arrangeMobileOpening() {
+      const hero = content.querySelector(".db-fullscreen-hero");
+      if (!hero) return;
+      const mobile = mobileOpening.matches;
+      if (hero.classList.contains("db-board-hero")) {
+        const home = hero.parentElement;
+        const search = home.querySelector(".db-home-research");
+        const boardLink = hero.querySelector(".db-opening-scroll:not(.db-mobile-search-link)");
+        const mobileLink = hero.querySelector(".db-mobile-search-link");
+        if (mobile && search && boardLink) {
+          if (search.parentElement === hero) hero.after(search);
+          if (!mobileLink) {
+            const link = button(hero, "Start an investigation ↓", () => {
+              search.scrollIntoView({block:"start"});
+            });
+            link.className = "db-opening-scroll db-mobile-search-link";
+          }
+        } else if (!mobile && search && boardLink) {
+          if (search.parentElement !== hero) hero.insertBefore(search, boardLink);
+          mobileLink?.remove();
+        }
+      }
+      if (hero.classList.contains("db-history-hero")) {
+        const workspace = hero.parentElement;
+        const existing = workspace.querySelector(".db-mobile-research-context");
+        if (mobile && !existing) {
+          const stats = hero.querySelector(".db-research-stats");
+          const disclaimer = hero.querySelector(".db-research-disclaimer");
+          if (stats && disclaimer) {
+            const context = make("section", null, workspace);
+            context.className = "db-mobile-research-context";
+            hero.after(context);
+            context.append(stats, disclaimer);
+          }
+        } else if (!mobile && existing) {
+          const action = hero.querySelector(":scope > button");
+          for (const node of [...existing.children]) hero.insertBefore(node, action);
+          existing.remove();
+        }
+      }
+    }
+    mobileOpening.addEventListener("change", arrangeMobileOpening);
+
     function arrangeFullscreenOpening() {
       const hero = content.querySelector(".db-board-hero, .db-history-hero:not([hidden]), #dbMyStudies > .ms-hero");
       const active = Boolean(hero && (currentTab === "Discover" || currentTab === "Research" || currentTab === "Notebook"));
@@ -5430,6 +5476,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         // Main site navigation stays visible over the image. Workspace
         // controls and live status remain available right below the image.
         hero.after(navigation, status);
+        arrangeMobileOpening();
       }
       requestAnimationFrame(syncOpeningNavigation);
     }

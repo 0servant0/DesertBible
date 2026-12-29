@@ -193,3 +193,35 @@ test("full-screen openings are scoped to landing pages and preserve workspace na
   assert.ok(css.includes(img));
  }
 });
+
+test("mobile opening moves the live composer and research caveats, and restores desktop order",()=>{
+  const source=read("Research Navigator.js");
+  const start=source.indexOf("    const mobileOpening = window.matchMedia");
+  const end=source.indexOf("    function arrangeFullscreenOpening",start);
+  const media={matches:false,addEventListener(event,fn){this.change=fn}};
+  class Node {
+    constructor(name,classes=[]){this.name=name;this.children=[];this.classes=classes;this.classList={contains:c=>this.classes.includes(c)};}
+    get className(){return this.classes.join(" ")}
+    set className(v){this.classes=v.split(" ")}
+    get parentElement(){return this.parent}
+    remove(){if(this.parent){this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}}
+    insertBefore(n,b){n.remove();this.children.splice(b?this.children.indexOf(b):this.children.length,0,n);n.parent=this;}
+    append(...ns){ns.forEach(n=>this.insertBefore(n,null));}
+    after(n){const p=this.parent,i=p.children.indexOf(this);p.insertBefore(n,p.children[i+1]||null);}
+    querySelector(sel){const matches=n=>sel===":scope > button"?n.name==="button":sel.includes(":not")?n.classes.includes("db-opening-scroll")&&!n.classes.includes("db-mobile-search-link"):n.classes.includes(sel.slice(1));for(const n of this.children){if(matches(n))return n;const result=n.querySelector(sel);if(result)return result;}return null;}
+  }
+  const content=new Node("content");
+  const home=new Node("home"),hero=new Node("hero",["db-fullscreen-hero","db-board-hero"]),search=new Node("search",["db-home-research"]),scroll=new Node("button",["db-opening-scroll"]),board=new Node("board");
+  hero.append(search,scroll);home.append(hero,board);content.append(home);
+  const make=(tag,_text,p)=>{const n=new Node(tag);p.append(n);return n;};
+  const button=(p,text,fn)=>{const n=make("button",text,p);n.onClick=fn;return n;};
+  new Function("window","content","make","button",source.slice(start,end))({matchMedia:()=>media},content,make,button);
+  media.change();assert.deepEqual(hero.children,[search,scroll]);
+  media.matches=true;media.change();assert.deepEqual(home.children,[hero,search,board]);assert.equal(hero.children.length,2);
+  media.change();assert.equal(hero.children.length,2);
+  media.matches=false;media.change();assert.deepEqual(hero.children,[search,scroll]);assert.deepEqual(home.children,[hero,board]);
+  const library=new Node("library"),research=new Node("hero",["db-fullscreen-hero","db-history-hero"]),stats=new Node("stats",["db-research-stats"]),disclaimer=new Node("p",["db-research-disclaimer"]),action=new Node("button"),timeline=new Node("timeline");
+  home.remove();research.append(stats,disclaimer,action);library.append(research,timeline);content.append(library);
+  media.matches=true;media.change();const context=library.children[1];assert.deepEqual(context.children,[stats,disclaimer]);assert.deepEqual(research.children,[action]);assert.equal(library.children[2],timeline);
+  media.matches=false;media.change();assert.deepEqual(research.children,[stats,disclaimer,action]);assert.deepEqual(library.children,[research,timeline]);
+});
