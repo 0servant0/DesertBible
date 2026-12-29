@@ -856,7 +856,7 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
   /* Protect the title and actions, leave the middle of the photographic scene bright. */
   #dbNavigator.db-immersive-opening .db-board-hero {
     background-image:linear-gradient(180deg,#101210ed 0%,#101210a6 20%,#10121008 43%,#10121017 57%,#101210bf 76%,#101210 100%),url("./assets/investigation-room.webp");
-    background-position:center,64% center;
+    background-position:center,96% center;
   }
   #dbNavigator.db-immersive-opening .db-history-hero {
     background-image:linear-gradient(180deg,#101210ed 0%,#101210aa 24%,#10121008 49%,#10121017 61%,#101210cb 80%,#101210 100%),url("./assets/research-journey-hero.webp");
