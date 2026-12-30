@@ -128,7 +128,7 @@ footer {
 }
 </style>
 <link rel="stylesheet" href="./DesertBible%20Design.css?v=26">
-<link rel="stylesheet" href="./DesertBible%20Experience.css?v=17">
+<link rel="stylesheet" href="./DesertBible%20Experience.css?v=18">
 </head>
 <body>
 <header>
@@ -313,14 +313,14 @@ footer {
   distinguished. Research content and citations are still being developed.
 </footer>
   
-<script src="./DesertBible%20Evidence%20Review.js?v=1"></script>
+<script src="./DesertBible%20Evidence%20Review.js?v=2"></script>
 <script src="./DesertBible%20Database.js?v=3"></script>
 <script src="./Research%20Categories%20Part%202.js?v=25"></script>
 <script src="./Research%20Categories.js?v=21"></script>
 <script defer src="./DesertBible%20Index.js?v=1"></script>
 <script defer src="./DesertBible%20Living%20Art.js?v=2"></script>
 <script defer src="./DesertBible%20Chronology.js?v=1"></script>
-<script defer src="./Research%20Navigator.js?v=47"></script>
+<script defer src="./Research%20Navigator.js?v=48"></script>
 <script defer src="./DesertBible%20Foundation.js?v=4"></script>
  <script defer src="./DesertBible%20Integrity.js?v=3"></script>
 <script defer src="./DesertBible%20Study.js?v=6"></script>
@@ -1767,7 +1767,7 @@ function showBibleVerseResearch(reference) {
   make("h2", passage, research);
   make(
     "p",
-    "Choose a path into this verse: read the actual text, explore linked evidence, or investigate a focused question.",
+    "Start with the words of the verse. Compare translations and follow linked passages where available.",
     research
   );
 
@@ -1802,7 +1802,7 @@ function showBibleVerseResearch(reference) {
     details
   );
 
-  async function showOriginalLanguage() {
+  async function showOriginalLanguage(details) {
     details.replaceChildren();
     make("h3", `Original Language — ${passage}`, details);
     make(
@@ -1824,6 +1824,7 @@ function showBibleVerseResearch(reference) {
       return;
     }
 
+    const stepUrl = "https://www.stepbible.org/?q=" + encodeURIComponent("version=BSB|reference="+passage);
     try {
       const response = await fetch(interlinearSource);
       if (!response.ok) {
@@ -1851,6 +1852,7 @@ function showBibleVerseResearch(reference) {
         details
       );
 
+      link(details,"View the interlinear source for "+passage+" ↗",interlinearSource);
       const languages = [...new Set(
         verseData.words.map(word => word.language).filter(Boolean)
       )];
@@ -2076,6 +2078,8 @@ make(
 
             loading.remove();
 
+            link(wordDetails,"STEPBible lexicon · "+word.strongs+" ↗",
+              `${lexiconRoot}/${encodeURIComponent(word.strongs)}.json`);
             const senses = lexData.entry?.senses || [];
             if (!senses.length) {
               make(
@@ -2163,6 +2167,7 @@ make(
         "The interlinear source could not be loaded. No original-language text or lexical claim has been fabricated.",
         details
       );
+      link(details,"Study "+passage+" in STEPBible ↗",stepUrl);
       make("p", `Lookup detail: ${error.message}`, details);
       link(
         details,
@@ -2309,180 +2314,6 @@ make(
   const insight=make("p","",pathActions);
   insight.setAttribute("role","status");
   function gridCategory(name){Array.from(grid.querySelectorAll("button")).find(b=>b.querySelector("h3")?.textContent===name)?.click();}
-  const directTopics=new Set(["Historical context","Archaeological evidence","Ancient documents","Scholarly commentary","Evidence assessment","Literary analysis","Places & geography","Culture & daily life","Theology","Prophecy & fulfillment","Manuscripts","Visual exploration"]);
-  categories.forEach(([key, label]) => {
-    const button = make("button", undefined, grid);
-    button.className = "category";
-    button.type = "button";
-    make("h3", key, button);
-    make("p", label, button);
-    button.setAttribute("aria-pressed","false");
-    const local=["Original language","Translation comparison","Cross-references"].includes(key);
-    make("small",local?"Open study tools →":"Follow research →",button);
-    button.addEventListener("click", () => {
-      grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-      insight.textContent="";
-      if (directTopics.has(key) && typeof window.DesertBibleNavigator?.openVerseTopic === "function") {
-        const topic=key==="Archaeological evidence"?"Archaeology":key;
-        document.querySelector("#dbStudyResearch .db-study-research-header button")?.click();
-        window.DesertBibleNavigator.openVerseTopic({...reference,translation:dbTranslationSelect.value},topic);
-        return;
-      }
-      const focusDetails=()=>{
-        if(!details.isConnected)return;
-        details.scrollIntoView({block:"start",behavior:"auto"});
-      };
-      if(local){
-        requestAnimationFrame(focusDetails);
-        pathActions.hidden=false;
-        // The generic ask remains available; the contextual button below is specific to this tool.
-        pathActions.querySelector(".db-topic-ask")?.remove();
-        const topic=key==="Original language"?"Original languages":key;
-        const action=make("button","Investigate "+key.toLowerCase()+" in "+passage,pathActions);
-        action.type="button";action.className="db-topic-ask";
-        action.addEventListener("click",()=>askVerse(topic));
-        ask.textContent="Ask a broader verse question →";
-      }
-  if (key === "Original language") {
-    showOriginalLanguage();
-    return;
-  }
-if (key === "Translation comparison") {
-  details.replaceChildren();
-
-  const book = reference.book;
-  const ch = Number(reference.chapter);
-  const vs = Number(reference.verse);
-
-  const bibleBooks = {
-    "Genesis": "GEN",
-    "Exodus": "EXO",
-    "Leviticus": "LEV",
-    "Numbers": "NUM",
-    "Deuteronomy": "DEU",
-    "Joshua": "JOS",
-    "Judges": "JDG",
-    "Ruth": "RUT",
-    "1 Samuel": "1SA",
-    "2 Samuel": "2SA",
-    "1 Kings": "1KI",
-    "2 Kings": "2KI",
-    "1 Chronicles": "1CH",
-    "2 Chronicles": "2CH",
-    "Ezra": "EZR",
-    "Nehemiah": "NEH",
-    "Esther": "EST",
-    "Job": "JOB",
-    "Psalms": "PSA",
-    "Psalm": "PSA",
-    "Proverbs": "PRO",
-    "Ecclesiastes": "ECC",
-    "Song of Solomon": "SNG",
-    "Song of Songs": "SNG",
-    "Isaiah": "ISA",
-    "Jeremiah": "JER",
-    "Lamentations": "LAM",
-    "Ezekiel": "EZK",
-    "Daniel": "DAN",
-    "Hosea": "HOS",
-    "Joel": "JOL",
-    "Amos": "AMO",
-    "Obadiah": "OBA",
-    "Jonah": "JON",
-    "Micah": "MIC",
-    "Nahum": "NAM",
-    "Habakkuk": "HAB",
-    "Zephaniah": "ZEP",
-    "Haggai": "HAG",
-    "Zechariah": "ZEC",
-    "Malachi": "MAL",
-    "Matthew": "MAT",
-    "Mark": "MRK",
-    "Luke": "LUK",
-    "John": "JHN",
-    "Acts": "ACT",
-    "Romans": "ROM",
-    "1 Corinthians": "1CO",
-    "2 Corinthians": "2CO",
-    "Galatians": "GAL",
-    "Ephesians": "EPH",
-    "Philippians": "PHP",
-    "Colossians": "COL",
-    "1 Thessalonians": "1TH",
-    "2 Thessalonians": "2TH",
-    "1 Timothy": "1TI",
-    "2 Timothy": "2TI",
-    "Titus": "TIT",
-    "Philemon": "PHM",
-    "Hebrews": "HEB",
-    "James": "JAS",
-    "1 Peter": "1PE",
-    "2 Peter": "2PE",
-    "1 John": "1JN",
-    "2 John": "2JN",
-    "3 John": "3JN",
-    "Jude": "JUD",
-    "Revelation": "REV"
-  };
-
-  const currentBookId = bibleBooks[book];
-
-  const api = "https://bible.helloao.org/api";
-
-  const referenceText = `${book} ${ch}:${vs}`;
-
-  const addSource = (parent, label, url) => {
-    if (!url || !/^https?:\/\//i.test(url)) return;
-
-    const p = make("p", null, parent);
-    const a = make("a", label, p);
-
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.style.color = "#c9aa70";
-  };
-
-  const createCard = (parent, title) => {
-    const card = make("section", null, parent);
-    card.className = "verse";
-
-    make("h3", title, card);
-
-    card.style.padding = "18px";
-    card.style.marginBottom = "15px";
-
-    return card;
-  };
-
-  const field = (parent, label, value) => {
-    if (!value) return;
-
-    make("h4", label, parent);
-    make("p", value, parent);
-  };
-
-  make(
-    "h3",
-    `Translation Comparison — ${referenceText}`,
-    details
-  );
-
-  make(
-    "p",
-    "Compare the selected Scripture across multiple published Bible translations. The biblical text is retrieved directly from digital editions without AI-generated substitutions.",
-    details
-  );
-
-  if (!currentBookId) {
-    make(
-      "p",
-      "The selected Bible book could not be identified.",
-      details
-    );
-    return;
-  }
-
   // ======================================
   // TRANSLATION RESEARCH PROFILES
   // ======================================
@@ -2658,6 +2489,307 @@ if (key === "Translation comparison") {
       cache.delete(url);
       throw error;
     }
+  }
+
+  async function findEditions() {
+      const data = await getJSON(
+        `${apiRoot}/available_translations.json`
+      );
+
+      if (!Array.isArray(data.translations)) {
+        throw new Error("Invalid catalogue");
+      }
+
+      const englishTranslations =
+        data.translations.filter(
+          translation =>
+            translation.language === "eng"
+        );
+
+      // Prefer complete editions with known,
+      // redistributable translation families.
+      // Publisher terms still govern each edition.
+
+      const permittedProfiles = [
+        "BSB",
+        "KJV",
+        "ASV",
+        "WEB",
+        "YLT",
+        "DBY",
+        "WBT",
+        "DRB"
+      ];
+
+      const candidates = englishTranslations
+        .filter(translation => {
+          const profile = getProfile(translation);
+
+          return (
+            profile &&
+            permittedProfiles.includes(
+              profile.abbreviation
+            ) &&
+            Number(
+              translation.numberOfBooks
+            ) >= 66
+          );
+        })
+        .sort((a, b) => {
+          const aIndex = permittedProfiles.indexOf(
+            getProfile(a).abbreviation
+          );
+
+          const bIndex = permittedProfiles.indexOf(
+            getProfile(b).abbreviation
+          );
+
+          return (
+            aIndex - bIndex ||
+            getName(a).localeCompare(getName(b))
+          );
+        });
+
+      const results = await Promise.all(candidates.map(async edition => {
+        const url = `${apiRoot}/${encodeURIComponent(edition.id)}/${bookId}/${chapter}.simple.json`;
+        const data = await getJSON(url).catch(() => null);
+        return data?.chapter?.content?.some(row => row.type === "verse" &&
+          Number(row.number) === verseNumber && row.text?.trim()) ? edition : null;
+      }));
+      return {available:results.filter(Boolean), permittedProfiles};
+  }
+
+  const editions = findEditions();
+  const crossUrl = `${apiRoot}/d/open-cross-ref/${bookId}/${chapter}.json`;
+  const crossData = getJSON(crossUrl);
+  const paths = new Map();
+  const checking = make("small","Checking editions and connections…",research);
+  checking.setAttribute("role","status");
+  grid.before(checking);
+  Promise.allSettled([
+    editions.then(({available}) => {
+      if (new Set(available.map(t => getProfile(t).abbreviation)).size >= 2)
+        paths.get("Translation comparison").hidden = false;
+    }),
+    crossData.then(data => {
+      const refs = data.chapter.content.find(row => Number(row.verse) === verseNumber)?.references || [];
+      if (refs.some(r => {
+        const book = Object.keys(bookIds).find(name => bookIds[name] === r.book);
+        return book && Number.isInteger(+r.chapter) && r.chapter > 0 && r.chapter <= bibleChapterCounts[book] &&
+          Number.isInteger(+r.verse) && r.verse > 0 &&
+          (r.endVerse == null || (Number.isInteger(+r.endVerse) && +r.endVerse >= +r.verse));
+      })) paths.get("Cross-references").hidden = false;
+    }),
+    window.DesertBibleIndex.initialize().then(() => {
+      const topics = window.DesertBibleNavigator.checkedVerseTopics(reference,
+        window.DesertBibleDatabase.all(), bibleChapterCounts);
+      for (const [key, button] of paths) {
+        const entries = topics.get(key === "Archaeological evidence" ? "Archaeology" : key);
+        if (!entries?.length) continue;
+        findings.set(key, entries);
+        button.querySelector("small").textContent = entries[0].exact ? "Passage connection →" : "Chapter context →";
+        button.hidden = false;
+      }
+    })
+  ]).then(results => {
+    checking.textContent = results.some(r => r.status === "rejected")
+      ? "Some sources could not be reached. Reselect the verse to retry."
+      : "Showing available study tools and findings with checked sources.";
+  });
+
+  const findings = new Map();
+  categories.forEach(([key, label]) => {
+    const button = make("button", undefined, grid);
+    paths.set(key, button);
+    button.hidden = key !== "Original language";
+    button.className = "category";
+    button.type = "button";
+    make("h3", key, button);
+    make("p", label, button);
+    button.setAttribute("aria-pressed","false");
+    make("small","Open study tool →",button);
+    button.addEventListener("click", () => {
+      // Each selection owns its output, including any pending network responses.
+      const details = make("div");
+      details.id = "researchDetails";
+      details.className = "research-content";
+      research.querySelector("#researchDetails").replaceWith(details);
+      grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+      insight.textContent="";
+      pathActions.querySelector(".db-topic-ask")?.remove();
+      if (findings.has(key)) {
+        make("h3",key+" · "+passage,details);
+        for (const entry of findings.get(key)) {
+          const card = make("article",null,details);
+          card.className = "db-checked-finding";
+          make("small",(entry.exact ? "Passage connection · " : "Broader chapter context · ")+entry.match,card);
+          make("h4",entry.title,card);
+          make("p",entry.scope,card);
+          for (const source of entry.sources) link(card,source.title+" ↗",source.url);
+        }
+        const more = make("button","Explore the wider research library →",details);
+        more.type = "button";
+        more.onclick = () => {
+          const topic=key==="Archaeological evidence"?"Archaeology":key;
+          document.querySelector("#dbStudyResearch .db-study-research-header button")?.click();
+          window.DesertBibleNavigator.openVerseTopic({...reference,translation:dbTranslationSelect.value},topic);
+        };
+        details.scrollIntoView({block:"start"});
+        return;
+      }
+      const focusDetails=()=>{
+        if(!details.isConnected)return;
+        details.scrollIntoView({block:"start",behavior:"auto"});
+      };
+      {
+        requestAnimationFrame(focusDetails);
+        pathActions.hidden=false;
+        // The generic ask remains available; the contextual button below is specific to this tool.
+        pathActions.querySelector(".db-topic-ask")?.remove();
+        const topic=key==="Original language"?"Original languages":key;
+        const action=make("button","Investigate "+key.toLowerCase()+" in "+passage,pathActions);
+        action.type="button";action.className="db-topic-ask";
+        action.addEventListener("click",()=>askVerse(topic));
+        ask.textContent="Ask a broader verse question →";
+      }
+  if (key === "Original language") {
+    showOriginalLanguage(details);
+    return;
+  }
+if (key === "Translation comparison") {
+  details.replaceChildren();
+
+  const book = reference.book;
+  const ch = Number(reference.chapter);
+  const vs = Number(reference.verse);
+
+  const bibleBooks = {
+    "Genesis": "GEN",
+    "Exodus": "EXO",
+    "Leviticus": "LEV",
+    "Numbers": "NUM",
+    "Deuteronomy": "DEU",
+    "Joshua": "JOS",
+    "Judges": "JDG",
+    "Ruth": "RUT",
+    "1 Samuel": "1SA",
+    "2 Samuel": "2SA",
+    "1 Kings": "1KI",
+    "2 Kings": "2KI",
+    "1 Chronicles": "1CH",
+    "2 Chronicles": "2CH",
+    "Ezra": "EZR",
+    "Nehemiah": "NEH",
+    "Esther": "EST",
+    "Job": "JOB",
+    "Psalms": "PSA",
+    "Psalm": "PSA",
+    "Proverbs": "PRO",
+    "Ecclesiastes": "ECC",
+    "Song of Solomon": "SNG",
+    "Song of Songs": "SNG",
+    "Isaiah": "ISA",
+    "Jeremiah": "JER",
+    "Lamentations": "LAM",
+    "Ezekiel": "EZK",
+    "Daniel": "DAN",
+    "Hosea": "HOS",
+    "Joel": "JOL",
+    "Amos": "AMO",
+    "Obadiah": "OBA",
+    "Jonah": "JON",
+    "Micah": "MIC",
+    "Nahum": "NAM",
+    "Habakkuk": "HAB",
+    "Zephaniah": "ZEP",
+    "Haggai": "HAG",
+    "Zechariah": "ZEC",
+    "Malachi": "MAL",
+    "Matthew": "MAT",
+    "Mark": "MRK",
+    "Luke": "LUK",
+    "John": "JHN",
+    "Acts": "ACT",
+    "Romans": "ROM",
+    "1 Corinthians": "1CO",
+    "2 Corinthians": "2CO",
+    "Galatians": "GAL",
+    "Ephesians": "EPH",
+    "Philippians": "PHP",
+    "Colossians": "COL",
+    "1 Thessalonians": "1TH",
+    "2 Thessalonians": "2TH",
+    "1 Timothy": "1TI",
+    "2 Timothy": "2TI",
+    "Titus": "TIT",
+    "Philemon": "PHM",
+    "Hebrews": "HEB",
+    "James": "JAS",
+    "1 Peter": "1PE",
+    "2 Peter": "2PE",
+    "1 John": "1JN",
+    "2 John": "2JN",
+    "3 John": "3JN",
+    "Jude": "JUD",
+    "Revelation": "REV"
+  };
+
+  const currentBookId = bibleBooks[book];
+
+  const api = "https://bible.helloao.org/api";
+
+  const referenceText = `${book} ${ch}:${vs}`;
+
+  const addSource = (parent, label, url) => {
+    if (!url || !/^https?:\/\//i.test(url)) return;
+
+    const p = make("p", null, parent);
+    const a = make("a", label, p);
+
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.color = "#c9aa70";
+  };
+
+  const createCard = (parent, title) => {
+    const card = make("section", null, parent);
+    card.className = "verse";
+
+    make("h3", title, card);
+
+    card.style.padding = "18px";
+    card.style.marginBottom = "15px";
+
+    return card;
+  };
+
+  const field = (parent, label, value) => {
+    if (!value) return;
+
+    make("h4", label, parent);
+    make("p", value, parent);
+  };
+
+  make(
+    "h3",
+    `Translation Comparison — ${referenceText}`,
+    details
+  );
+
+  make(
+    "p",
+    "Compare the selected Scripture across multiple published Bible translations. The biblical text is retrieved directly from digital editions without AI-generated substitutions.",
+    details
+  );
+
+  if (!currentBookId) {
+    make(
+      "p",
+      "The selected Bible book could not be identified.",
+      details
+    );
+    return;
   }
 
   // ======================================
@@ -3190,70 +3322,7 @@ comparisonFeedback.textContent = "";
     );
 
     try {
-      const data = await getJSON(
-        `${api}/available_translations.json`
-      );
-
-      if (!Array.isArray(data.translations)) {
-        throw new Error("Invalid catalogue");
-      }
-
-      const englishTranslations =
-        data.translations.filter(
-          translation =>
-            translation.language === "eng"
-        );
-
-      // Prefer complete editions with known,
-      // redistributable translation families.
-      // Publisher terms still govern each edition.
-
-      const permittedProfiles = [
-        "BSB",
-        "KJV",
-        "ASV",
-        "WEB",
-        "YLT",
-        "DBY",
-        "WBT",
-        "DRB"
-      ];
-
-      const available = englishTranslations
-        .filter(translation => {
-          const profile = getProfile(translation);
-
-          return (
-            profile &&
-            permittedProfiles.includes(
-              profile.abbreviation
-            ) &&
-            Number(
-              translation.numberOfBooks
-            ) >= 66
-          );
-        })
-        .sort((a, b) => {
-          const aIndex = permittedProfiles.indexOf(
-            getProfile(a).abbreviation
-          );
-
-          const bIndex = permittedProfiles.indexOf(
-            getProfile(b).abbreviation
-          );
-
-          return (
-            aIndex - bIndex ||
-            getName(a).localeCompare(getName(b))
-          );
-        });
-
-      if (!available.length) {
-        throw new Error(
-          "No matching complete editions"
-        );
-      }
-
+      const {available, permittedProfiles} = await editions;
       const defaults = [];
 
       permittedProfiles.forEach(abbreviation => {
@@ -5576,7 +5645,8 @@ comparisonFeedback.textContent = "";
       const endpoint =
         `${API}/api/d/open-cross-ref/${sourceBook}/${ch}.json`;
 
-      const data = await fetchJSON(endpoint);
+      const data = await crossData;
+
 
       if (!workspace.isConnected) return;
 
@@ -5630,6 +5700,7 @@ comparisonFeedback.textContent = "";
       // SELECTED VERSE
       // =======================================
 
+      link(workspace,"OpenBible cross-reference data · "+passageName+" ↗",endpoint);
       make("h3", "1. Selected Scripture", workspace);
 
       const selectedCard = make(

@@ -4092,6 +4092,37 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         .map(value => parseResearchRange(value, counts)).filter(Boolean);
     }
 
+    function checkedVerseTopics(reference, items, counts) {
+      const target = parseResearchRange(verseLabel(reference), counts);
+      const topics = new Map();
+      if (!target) return topics;
+      for (const item of items) {
+        if (item.sourceReview?.status !== "scope-checked" || !item.sourceReview.scope?.trim()) continue;
+        const sources = item.citations.filter(c => c.reviewStatus === "scope-checked" &&
+          c.linkKind === "specific source" && c.title && /^https:\/\//i.test(c.url));
+        if (!sources.length) continue;
+        const matches = item.passages.flatMap(p => p.split(";")).filter(p => {
+          const range = parseResearchRange(p, counts);
+          return range && researchRangeOverlap(target, range);
+        });
+        if (!matches.length) continue;
+        const exact = matches.find(p => parseResearchRange(p, counts).verse !== null);
+        for (const [topic, categories] of Object.entries(verseTopics)) {
+          if (!categories.includes(item.category) || topic === "Translation comparison") continue;
+          if (!topics.has(topic)) topics.set(topic, []);
+          const entries = topics.get(topic);
+          const scope = item.sourceReview.scope;
+          if (entries.some(e => e.scope === scope && (e.exact || !exact))) continue;
+          const previous = entries.findIndex(e => e.scope === scope);
+          if (previous >= 0) entries.splice(previous, 1);
+          const entry = {title:item.title, scope, sources, match:exact || matches[0], exact:!!exact};
+          if (exact) entries.unshift(entry);
+          else entries.push(entry);
+        }
+      }
+      return topics;
+    }
+
     function libraryMatches(items, filters, counts) {
       const query = filters.query.trim();
       const range = parseResearchRange(query, counts);
@@ -5740,6 +5771,7 @@ toolbar.style.display = "none";
       openResearchRecord,
       openPassageResearch,
       openVerseTopic,
+      checkedVerseTopics,
       investigatePassage,
       openCategory,
       savePassage,

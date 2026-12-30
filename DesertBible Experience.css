@@ -1070,3 +1070,15 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 #dbNavigator .db-record-overview p{margin:0}
 @media(max-width:1100px){#dbNavigator .db-research-catalog .db-research-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){#dbNavigator .db-research-catalog .db-research-filters{grid-template-columns:minmax(0,1fr)}#dbNavigator .db-chronology-list{padding-left:12px;gap:12px}#dbNavigator .db-chronology-list:before{left:1px}#dbNavigator .db-chronology-era:before{left:-15px;width:7px;height:7px}#dbNavigator .db-chronology-era>summary{min-height:116px;padding:14px 42px 14px 14px}#dbNavigator .db-chronology-chevron{right:10px;width:28px;height:28px}#dbNavigator .db-chronology-contents{padding:10px}}
+
+#dbStudyResearch .db-verse-paths .category[hidden] { display:none !important }
+#dbStudyResearch .db-checked-finding {
+  border-inline-start:3px solid #c9aa70;
+  background:#c9aa7010;
+  padding:1rem;
+  margin-block:1rem;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+#dbStudyResearch .db-checked-finding h4 { margin:.45rem 0; font-size:1.1rem }
+#dbStudyResearch .db-checked-finding a { display:block; padding:.4rem 0; text-decoration:underline }

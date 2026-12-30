@@ -193,11 +193,11 @@
     ]
   },
   "ARC-022": {
-    "scope": "Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
+    "scope": "The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
     "sources": [
       [
-        "University of Oxford Cabinet — Cyrus Cylinder, BM 90920",
-        "https://www.cabinet.ox.ac.uk/node/2361",
+        "British Museum — Cyrus Cylinder, BM 90920",
+        "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
         "Object description and bibliography"
       ],
       [
@@ -208,11 +208,11 @@
     ]
   },
   "AD-047": {
-    "scope": "Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
+    "scope": "The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
     "sources": [
       [
-        "University of Oxford Cabinet — Cyrus Cylinder, BM 90920",
-        "https://www.cabinet.ox.ac.uk/node/2361",
+        "British Museum — Cyrus Cylinder, BM 90920",
+        "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
         "Object description and bibliography"
       ],
       [
@@ -223,11 +223,11 @@
     ]
   },
   "VE031": {
-    "scope": "Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
+    "scope": "The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
     "sources": [
       [
-        "University of Oxford Cabinet — Cyrus Cylinder, BM 90920",
-        "https://www.cabinet.ox.ac.uk/node/2361",
+        "British Museum — Cyrus Cylinder, BM 90920",
+        "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
         "Object description and bibliography"
       ],
       [
@@ -238,11 +238,11 @@
     ]
   },
   "HC-EVIDENCE-17": {
-    "scope": "Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
+    "scope": "The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
     "sources": [
       [
-        "University of Oxford Cabinet — Cyrus Cylinder, BM 90920",
-        "https://www.cabinet.ox.ac.uk/node/2361",
+        "British Museum — Cyrus Cylinder, BM 90920",
+        "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
         "Object description and bibliography"
       ],
       [
@@ -253,11 +253,11 @@
     ]
   },
   "PF-EVIDENCE-cyrus-cylinder": {
-    "scope": "Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
+    "scope": "The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.",
     "sources": [
       [
-        "University of Oxford Cabinet — Cyrus Cylinder, BM 90920",
-        "https://www.cabinet.ox.ac.uk/node/2361",
+        "British Museum — Cyrus Cylinder, BM 90920",
+        "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
         "Object description and bibliography"
       ],
       [
@@ -268,42 +268,42 @@
     ]
   },
   "ARC-007": {
-    "scope": "The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
+    "scope": "The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
     "sources": [
       [
-        "British Museum — Stone relief of the siege of Lachish, teacher resource",
-        "https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27",
-        "Museum educational object description, printed page 13"
+        "British Museum — Assault on Lachish, wall relief",
+        "https://www.britishmuseum.org/collection/object/W_1856-0909-14",
+        "Museum collection entry"
       ]
     ]
   },
   "VE026": {
-    "scope": "The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
+    "scope": "The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
     "sources": [
       [
-        "British Museum — Stone relief of the siege of Lachish, teacher resource",
-        "https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27",
-        "Museum educational object description, printed page 13"
+        "British Museum — Assault on Lachish, wall relief",
+        "https://www.britishmuseum.org/collection/object/W_1856-0909-14",
+        "Museum collection entry"
       ]
     ]
   },
   "HC-EVIDENCE-11": {
-    "scope": "The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
+    "scope": "The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
     "sources": [
       [
-        "British Museum — Stone relief of the siege of Lachish, teacher resource",
-        "https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27",
-        "Museum educational object description, printed page 13"
+        "British Museum — Assault on Lachish, wall relief",
+        "https://www.britishmuseum.org/collection/object/W_1856-0909-14",
+        "Museum collection entry"
       ]
     ]
   },
   "PF-EVIDENCE-lachish-reliefs": {
-    "scope": "The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
+    "scope": "The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.",
     "sources": [
       [
-        "British Museum — Stone relief of the siege of Lachish, teacher resource",
-        "https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27",
-        "Museum educational object description, printed page 13"
+        "British Museum — Assault on Lachish, wall relief",
+        "https://www.britishmuseum.org/collection/object/W_1856-0909-14",
+        "Museum collection entry"
       ]
     ]
   }

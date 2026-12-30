@@ -14,15 +14,15 @@ Founded in Jesus Christ (John 14:6), DesertBible encourages examining Scripture 
 ## Checked sources
 - **PF-EVIDENCE-great-isaiah-scroll-1qisaa: Great Isaiah Scroll — 1QIsaᵃ** — The Israel Museum's object description identifies 1QIsaᵃ as a pre-Christian Hebrew manuscript containing all 66 chapters of Isaiah. The manuscript is a witness to textual transmission, not proof that every reading is identical or that a particular theological interpretation is correct.
   - Israel Museum — Great Isaiah Scroll, digitized object description: https://artsandculture.google.com/asset/NAEMzlf5AD5yOQ?hl=en
-- **PF-EVIDENCE-lachish-reliefs: Lachish reliefs** — The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
-  - British Museum — Stone relief of the siege of Lachish, teacher resource: https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27
-- **PF-EVIDENCE-cyrus-cylinder: Cyrus Cylinder** — Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
-  - University of Oxford Cabinet — Cyrus Cylinder, BM 90920: https://www.cabinet.ox.ac.uk/node/2361
+- **PF-EVIDENCE-lachish-reliefs: Lachish reliefs** — The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
+  - British Museum — Assault on Lachish, wall relief: https://www.britishmuseum.org/collection/object/W_1856-0909-14
+- **PF-EVIDENCE-cyrus-cylinder: Cyrus Cylinder** — The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
+  - British Museum — Cyrus Cylinder, BM 90920: https://www.britishmuseum.org/collection/object/W_1880-0617-1941
   - Livius — Cyrus Cylinder, translation: https://www.livius.org/sources/content/cyrus-cylinder/cyrus-cylinder-translation
-- **VE026: Lachish Reliefs** — The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
-  - British Museum — Stone relief of the siege of Lachish, teacher resource: https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27
-- **VE031: Cyrus Cylinder** — Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
-  - University of Oxford Cabinet — Cyrus Cylinder, BM 90920: https://www.cabinet.ox.ac.uk/node/2361
+- **VE026: Lachish Reliefs** — The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
+  - British Museum — Assault on Lachish, wall relief: https://www.britishmuseum.org/collection/object/W_1856-0909-14
+- **VE031: Cyrus Cylinder** — The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
+  - British Museum — Cyrus Cylinder, BM 90920: https://www.britishmuseum.org/collection/object/W_1880-0617-1941
   - Livius — Cyrus Cylinder, translation: https://www.livius.org/sources/content/cyrus-cylinder/cyrus-cylinder-translation
 - **VE032: Pilate Inscription** — The inscription names Pilate and identifies his prefectural office; the museum's catalog dates it to 26–36 CE. Its English heading says procurator, but the reconstructed inscription gives prefect. It supplies no account of Jesus' trial.
   - Israel Museum — Pilate inscription, IAA 1961-529: https://www.imj.org.il/en/node/6580989
@@ -31,10 +31,10 @@ Founded in Jesus Christ (John 14:6), DesertBible encourages examining Scripture 
 - **VE045: Codex Sinaiticus** — The multi-institution Codex Sinaiticus project dates the manuscript to the fourth century and identifies its complete Greek New Testament and surviving Septuagint material, including annotations by correctors. This does not identify every original reading.
   - Codex Sinaiticus Project — About the codex: https://codexsinaiticus.org/en/codex/
   - Codex Sinaiticus Project — Dating: https://codexsinaiticus.org/en/codex/date.aspx
-- **ARC-007: Lachish Reliefs** — The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
-  - British Museum — Stone relief of the siege of Lachish, teacher resource: https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27
-- **ARC-022: Cyrus Cylinder** — Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
-  - University of Oxford Cabinet — Cyrus Cylinder, BM 90920: https://www.cabinet.ox.ac.uk/node/2361
+- **ARC-007: Lachish Reliefs** — The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
+  - British Museum — Assault on Lachish, wall relief: https://www.britishmuseum.org/collection/object/W_1856-0909-14
+- **ARC-022: Cyrus Cylinder** — The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
+  - British Museum — Cyrus Cylinder, BM 90920: https://www.britishmuseum.org/collection/object/W_1880-0617-1941
   - Livius — Cyrus Cylinder, translation: https://www.livius.org/sources/content/cyrus-cylinder/cyrus-cylinder-translation
 - **ARC-028: Great Isaiah Scroll** — The Israel Museum's object description identifies 1QIsaᵃ as a pre-Christian Hebrew manuscript containing all 66 chapters of Isaiah. The manuscript is a witness to textual transmission, not proof that every reading is identical or that a particular theological interpretation is correct.
   - Israel Museum — Great Isaiah Scroll, digitized object description: https://artsandculture.google.com/asset/NAEMzlf5AD5yOQ?hl=en
@@ -45,10 +45,10 @@ Founded in Jesus Christ (John 14:6), DesertBible encourages examining Scripture 
 - **MS-034: Codex Sinaiticus** — The multi-institution Codex Sinaiticus project dates the manuscript to the fourth century and identifies its complete Greek New Testament and surviving Septuagint material, including annotations by correctors. This does not identify every original reading.
   - Codex Sinaiticus Project — About the codex: https://codexsinaiticus.org/en/codex/
   - Codex Sinaiticus Project — Dating: https://codexsinaiticus.org/en/codex/date.aspx
-- **HC-EVIDENCE-11: Lachish reliefs** — The British Museum's educational material identifies the palace reliefs as representations of the Assyrian capture of Lachish in 701 BCE. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
-  - British Museum — Stone relief of the siege of Lachish, teacher resource: https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27
-- **HC-EVIDENCE-17: Cyrus Cylinder** — Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
-  - University of Oxford Cabinet — Cyrus Cylinder, BM 90920: https://www.cabinet.ox.ac.uk/node/2361
+- **HC-EVIDENCE-11: Lachish reliefs** — The British Museum identifies this wall relief as the beginning of the assault on Lachish. Royal victory imagery presents the Assyrian perspective and is not a neutral report of every event.
+  - British Museum — Assault on Lachish, wall relief: https://www.britishmuseum.org/collection/object/W_1856-0909-14
+- **HC-EVIDENCE-17: Cyrus Cylinder** — The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
+  - British Museum — Cyrus Cylinder, BM 90920: https://www.britishmuseum.org/collection/object/W_1880-0617-1941
   - Livius — Cyrus Cylinder, translation: https://www.livius.org/sources/content/cyrus-cylinder/cyrus-cylinder-translation
 - **HC-EVIDENCE-20: Pontius Pilate inscription** — The inscription names Pilate and identifies his prefectural office; the museum's catalog dates it to 26–36 CE. Its English heading says procurator, but the reconstructed inscription gives prefect. It supplies no account of Jesus' trial.
   - Israel Museum — Pilate inscription, IAA 1961-529: https://www.imj.org.il/en/node/6580989
@@ -62,8 +62,8 @@ Founded in Jesus Christ (John 14:6), DesertBible encourages examining Scripture 
 - **AD-019: Codex Sinaiticus — GA 01** — The multi-institution Codex Sinaiticus project dates the manuscript to the fourth century and identifies its complete Greek New Testament and surviving Septuagint material, including annotations by correctors. This does not identify every original reading.
   - Codex Sinaiticus Project — About the codex: https://codexsinaiticus.org/en/codex/
   - Codex Sinaiticus Project — Dating: https://codexsinaiticus.org/en/codex/date.aspx
-- **AD-047: Cyrus Cylinder** — Oxford's object entry identifies BM 90920 as a Babylonian foundation cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
-  - University of Oxford Cabinet — Cyrus Cylinder, BM 90920: https://www.cabinet.ox.ac.uk/node/2361
+- **AD-047: Cyrus Cylinder** — The British Museum identifies BM 90920 as a clay cylinder describing Cyrus's conquest of Babylon in 539 BCE. The published translation describes restoration in Babylonian terms; it does not name Jerusalem or reproduce Ezra's decree.
+  - British Museum — Cyrus Cylinder, BM 90920: https://www.britishmuseum.org/collection/object/W_1880-0617-1941
   - Livius — Cyrus Cylinder, translation: https://www.livius.org/sources/content/cyrus-cylinder/cyrus-cylinder-translation
 - **AD-062: Josephus — Jewish Antiquities** — The transmitted text of Antiquities 18.63–64 refers to Jesus and Pilate; 20.200 refers to James in relation to Jesus. The wording and authenticity of the first passage are disputed. These passages cannot be cited as uncontested independent proof of the resurrection.
   - Josephus, Antiquities 18.63–64 — Whiston translation: https://lexundria.com/j_aj/18.63-18.64/wst

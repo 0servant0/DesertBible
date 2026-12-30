@@ -105,7 +105,16 @@ test("verse topic routing distinguishes verse-specific from chapter-only links",
  const a=nav.slice(nav.indexOf("    const verseTopics ="),nav.indexOf("    function investigatePassage"));
  const b=nav.slice(nav.indexOf("    function parseResearchRange("),nav.indexOf("    function libraryMatches("));
  const normalize=v=>String(v||"").toLowerCase().trim();
- const {scopedVerseRecords,verseTopics,verseMatchLabel}=new Function("normalize",a+b+";return {scopedVerseRecords,verseTopics,verseMatchLabel};")(normalize);
+ const {scopedVerseRecords,verseTopics,verseMatchLabel,checkedVerseTopics}=new Function("normalize",a+b+";return {scopedVerseRecords,verseTopics,verseMatchLabel,checkedVerseTopics};")(normalize);
+ const records=JSON.parse(read("research-data.json"));
+ const topics=verse=>checkedVerseTopics({book:"Micah",chapter:1,verse},records,{Micah:7});
+ assert.equal(topics(13).get("Archaeology")[0].exact,true);
+ assert.equal(topics(12).size,0);
+ const john=checkedVerseTopics({book:"John",chapter:18,verse:28},records,{John:21});
+ assert.equal(john.get("Archaeology")[0].exact,false);
+ assert.equal(john.has("Historical context"),false);
+ assert.equal(checkedVerseTopics({book:"John",chapter:18,verse:28},
+   records.map(r=>({...r,citations:[]})),{John:21}).size,0);
  const counts={John:21,Genesis:50};
  const scope={references:[{book:"John",chapter:18,verse:28}],categories:verseTopics.Archaeology};
  const items=[
@@ -267,8 +276,8 @@ test("fresh visits autoplay; only an explicit pause persists during navigation",
   assert.ok(source.includes("mountHeroMotion(active ? hero : null)"));
   assert.match(css,/animation-play-state:paused/);
   assert.match(css,/#dbNavigator\[data-theme="contrast"\] \.db-live-scene/);
-  assert.ok(read("index.html").includes("Experience.css?v=17"));
-  assert.ok(read("index.html").includes("Navigator.js?v=47"));
+  assert.ok(read("index.html").includes("Experience.css?v=18"));
+  assert.ok(read("index.html").includes("Navigator.js?v=48"));
 });
  
 test("living art draws original images with continuous scene motion and pauses correctly",()=>{
