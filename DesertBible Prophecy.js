@@ -65,7 +65,7 @@
     return hits;
   }
 
-  function mount(parent,ref,translation) {
+  function mount(parent,ref,translation,follow) {
     const hits = lookup(ref,translation);
     if (!hits.length) return;
     function add(node,tag,text) {
@@ -89,7 +89,10 @@
         add(card,"strong",label + (side === i ? " · You’re here" : ""));
         const link = add(card,"button",book+" "+chapter+":"+verse+(end>verse?"–"+end:"")+" ↗");
         link.type = "button";
-        link.onclick = () => window.DesertBibleNavigator.openScripture({book,chapter,verse},{openResearch:false});
+        if (side === i && +ref.verse === verse) {
+          link.disabled = true;
+          link.textContent = link.textContent.replace(" ↗","");
+        } else link.onclick = () => follow({book,chapter,verse});
         add(card,"p",pair[i+2]);
       }
       add(card,"strong","The evidence");

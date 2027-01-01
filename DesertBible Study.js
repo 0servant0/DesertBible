@@ -742,7 +742,7 @@ function closeResearch(restoreFocus = true) {
   const translation = currentTranslation();
   const savedReference = { ...reference, translation };
   make("cite", `${passage} · ${translation}`, section);
-  window.DesertBibleProphecy.mount(section, reference, translation);
+  window.DesertBibleContext.mount(section, reference, translation);
 
   const actions = make(
     "div", null, section, "db-verse-action-grid"

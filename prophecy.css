@@ -22,3 +22,36 @@
 #dbStudyResearch .db-prophecy p { font:16px/1.65 system-ui; margin:6px 0 20px; color:#f4efe5 }
 #dbStudyResearch .db-prophecy a { display:block; color:#c1e2d2; text-underline-offset:4px; line-height:1.7 }
 #dbStudyResearch .db-prophecy small { display:block; font:13px/1.6 system-ui; color:#d5cdbc; padding-bottom:14px }
+
+#dbStudyResearch .db-context {
+  margin:16px 0; padding:0 14px; background:#181e1b; color:#f7f2e8;
+  border:1px solid #766445; border-radius:16px; overflow-wrap:anywhere;
+}
+#dbStudyResearch .db-context summary {
+  padding:14px 0; cursor:pointer; font:600 15px/1.45 system-ui;
+  color:#efd19a; scroll-margin-top:80px;
+}
+#dbStudyResearch .db-context > summary { font:20px/1.3 Georgia,serif }
+#dbStudyResearch .db-context > details {
+  border:0; border-top:1px solid #474b40; border-radius:0; padding:0; margin:0;
+}
+#dbStudyResearch .db-context > details[open] { padding-bottom:14px }
+#dbStudyResearch .db-context small {
+  display:block; color:#bcdaca; font:600 13px/1.6 system-ui; margin:6px 0;
+}
+#dbStudyResearch .db-context p {
+  margin:4px 0 14px; font:16px/1.65 system-ui; color:#f4efe5;
+}
+#dbStudyResearch .db-context details > div {
+  border-left:2px solid #556358; padding:7px 10px; font:15px/1.5 system-ui;
+}
+#dbStudyResearch .db-context details > .db-here {
+  border-color:#e6c486; background:#302f25; color:#f7db9d;
+}
+#dbStudyResearch .db-context > button, #dbStudyResearch .db-context details > button {
+  min-height:44px; border-radius:20px; background:#293c34; color:#e1f4e8;
+  border:1px solid #607e70; padding:6px 12px; margin:3px 5px 3px 0;
+}
+#dbStudyResearch .db-context a {
+  display:block; margin-bottom:14px; color:#c1e2d2; text-underline-offset:4px; line-height:1.6;
+}

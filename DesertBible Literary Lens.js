@@ -510,6 +510,7 @@
           badge.onclick = () => {
             verse.click();
             const panel = document.querySelector("#dbStudyResearch .db-prophecy");
+            if (panel) panel.closest(".db-context").open = true;
             if (panel && !panel.open) panel.querySelector("summary").click();
           };
           verse.before(badge);
