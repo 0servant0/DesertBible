@@ -1082,3 +1082,51 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 }
 #dbStudyResearch .db-checked-finding h4 { margin:.45rem 0; font-size:1.1rem }
 #dbStudyResearch .db-checked-finding a { display:block; padding:.4rem 0; text-decoration:underline }
+
+/* Research conversation */
+#dbNavigator .db-chat-thread .db-chat-user {
+  box-sizing:border-box; margin:18px 0 14px auto; padding:11px 17px;
+  background:#e5c58d; border:0; border-radius:22px 22px 5px 22px;
+}
+#dbNavigator .db-chat-user > small { display:none; }
+#dbNavigator .db-chat-thread .db-chat-answer {
+  margin:0; font:400 16px/1.55 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+#dbNavigator .db-chat-user .db-chat-answer { color:#271e10; }
+#dbNavigator .db-chat-thread .db-chat-assistant {
+  margin:0 0 22px; padding:0; border:0; max-width:100%;
+}
+#dbNavigator .db-chat-assistant > .db-chat-answer {
+  background:var(--dbn-panel); border:1px solid var(--dbn-line);
+  width:fit-content; max-width:min(90%,68ch); box-sizing:border-box;
+  padding:12px 17px; margin:5px 0; border-radius:22px 22px 22px 5px;
+}
+#dbNavigator .db-chat-answer .db-chat-citation {
+  min-height:28px; padding:1px 6px; margin:0 2px; vertical-align:baseline;
+}
+#dbNavigator .db-chat-assistant .db-draft {
+  display:block; font:12px/1.5 system-ui; letter-spacing:0; color:var(--dbn-muted);
+}
+#dbNavigator .db-answer-review > summary {
+  cursor:pointer; padding:12px 0; color:var(--dbn-gold); font-size:14px;
+}
+#dbNavigator .db-answer-actions, #dbNavigator .db-message-bar .dbn-row {
+  display:flex; gap:5px; margin:0; align-items:center;
+}
+#dbNavigator .db-answer-actions button {
+  padding:6px 10px; border-radius:20px; font-size:12px; min-height:38px;
+}
+#dbNavigator .db-chat-composer.db-message-bar {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end;
+  gap:6px; padding:12px clamp(8px,2vw,20px);
+}
+#dbNavigator .db-message-bar textarea {
+  min-height:46px; padding:10px 14px; border-radius:23px; resize:none; line-height:24px;
+}
+#dbNavigator .db-message-bar > small { grid-column:1/-1; }
+#dbNavigator .db-message-bar .dbn-row { flex-wrap:nowrap; }
+#dbNavigator .db-message-bar .dbn-row button { padding:0 8px; margin:0; font-size:13px; border-radius:24px; }
+#dbNavigator .db-message-bar .dbn-row .db-chat-send {
+  width:46px; height:46px; min-width:46px; padding:0; font-size:24px;
+  background:#e5c58d; color:#271e10; border:0;
+}

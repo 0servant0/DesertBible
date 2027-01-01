@@ -3209,7 +3209,7 @@ function renderDiscover() {
   const branding = make("div", null, header);
 
   make("small", "DESERTBIBLE", branding);
-  make("h3", "Research workspace", branding);
+  make("h3", prototypeToken ? "Bible chat" : "Research workspace", branding);
   button(header, "Discover home", () => open("Discover"));
 
   button(header, conversation.length ? "New study" : "Clear search", () => {
@@ -3245,6 +3245,7 @@ function renderDiscover() {
   thread.className = "db-chat-thread";
   thread.setAttribute("aria-label", "Research conversation");
   thread.tabIndex = 0;
+  if (prototypeToken) thread.setAttribute("role", "log");
 
  thread.addEventListener("scroll", () => {
   if (!thread.isConnected) return;
@@ -3277,12 +3278,12 @@ function renderDiscover() {
     if (isAssistant && !systemStatus) {
       const checked = window.DesertBibleEvidenceReview.ground(message.text, message.sources, id => window.DesertBibleDatabase?.get(id));
       if (!checked.ok) {
-        make("p", searchPending ? "Checking research sources…" : checked.text, entry);
+        make("p", searchPending ? "Checking research sources…" : checked.text, entry).className = "db-chat-answer";
         if (!searchPending) button(entry, "Open research library", () => open("Research"));
         return;
       }
       message = {...message, text:checked.text,sources:checked.sources};
-      make("p", "AI research draft — cited records matched; claims are not independently verified. Read the source notes before relying on this answer.", entry);
+
     }
     const answer = make("p", null, entry);
     answer.className = "db-chat-answer";
@@ -3314,6 +3315,7 @@ function renderDiscover() {
           const target = cards.get(Number(source.number));
 
           if (target) {
+            review.open = true;
             target.open = true;
 
             target.scrollIntoView({
@@ -3343,6 +3345,15 @@ function renderDiscover() {
       return;
     }
 
+    make("small", "AI draft · Claims have not been independently verified.", entry).className = "db-draft";
+    const review = make("details", null, entry);
+    review.className = "db-answer-review";
+    make("summary", "Sources (" + sources.length + ") and study tools", review);
+    sources.forEach(source => {
+      make("strong", "[" + source.number + "] " + source.title, review);
+      make("p", source.sourceReview.scope, review);
+    });
+
     const passages = new Set();
 
     sources.forEach(source => {
@@ -3352,9 +3363,9 @@ function renderDiscover() {
     });
 
     if (passages.size) {
-      make("h3", "Investigate the Scripture", entry);
+      make("h3", "Investigate the Scripture", review);
 
-      const scripture = make("div", null, entry);
+      const scripture = make("div", null, review);
       scripture.className = "db-chat-study-grid";
 
       passages.forEach(passage => {
@@ -3363,9 +3374,9 @@ function renderDiscover() {
     }
 
     if (sources.length) {
-      make("h3", "Examine the evidence", entry);
+      make("h3", "Examine the evidence", review);
 
-      const evidence = make("div", null, entry);
+      const evidence = make("div", null, review);
       evidence.className = "db-chat-study-grid";
 
       sources.forEach(source => {
@@ -3380,8 +3391,8 @@ function renderDiscover() {
     }
 
    if (message.role === "assistant") {
-  renderCitationIntegrity(message, sources, entry);
-  renderClaimReview(message, sources, entry);
+  renderCitationIntegrity(message, sources, review);
+  renderClaimReview(message, sources, review);
 }
 
     if (
@@ -3399,13 +3410,14 @@ function renderDiscover() {
     renderResearchPathways(
       message,
       sources,
-      entry,
+      review,
       precedingQuestion.text
     );
   }
 }
 
     const actions = row(entry);
+    actions.classList.add("db-answer-actions");
 
     button(actions, "Read aloud", () => speak(message.text));
 
@@ -3432,12 +3444,29 @@ function renderDiscover() {
       }
     });
 
-    make(
-      "small",
-      "AI-generated synthesis. Examine the original sources and evidence limitations before drawing conclusions.",
-      entry
-    );
   });
+
+  // Free local excerpts stay separate from generated replies.
+  if (!prototypeToken && lastQuery && !searchPending && !searchFailure && !lastVerseScope) {
+    const record = results.slice(0, 5).find(item =>
+      item.sourceReview?.status === "scope-checked" && item.sourceReview.scope &&
+      item.citations?.some(c => c.reviewStatus === "scope-checked")
+    );
+    if (record) {
+      const question = make("article", null, thread);
+      question.className = "db-chat-user";
+      make("p", lastQuery, question).className = "db-chat-answer";
+      const reply = make("article", null, thread);
+      reply.className = "db-chat-assistant";
+      make("small", "RELATED SOURCE · " + record.title, reply);
+      make("p", record.sourceReview.scope, reply).className = "db-chat-answer";
+      const source = record.citations.find(c => c.reviewStatus === "scope-checked");
+      const link = make("a", source.title, reply);
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
 
   // Preserve independent research search results.
   if (lastQuery) {
@@ -3554,7 +3583,19 @@ function renderDiscover() {
 
   query.setAttribute("aria-label", prototypeToken ? "Ask DesertBible" : "Search Scripture and research");
   query.maxLength = 1500;
-  query.rows = 2;
+  const messaging = prototypeToken && !discoveryHome && !panel.hidden;
+  query.rows = messaging ? 1 : 2;
+  if (messaging) {
+    composer.classList.add("db-message-bar");
+    query.placeholder = "Message DesertBible…";
+    const resize = () => {
+      query.style.height = "auto";
+      query.style.height = Math.min(130, query.scrollHeight + 2) + "px";
+    };
+    query.addEventListener("input", resize);
+    requestAnimationFrame(resize);
+  }
+  if (prototypeToken) query.maxLength = 1500 - researchGuidance.length;
 
 query.addEventListener("input", () => {
   chatDraft = query.value;
@@ -3576,7 +3617,7 @@ query.addEventListener("input", () => {
     else investigate(value);
   }
 
-  button(actions, "🎙 Voice", () => {
+  const voice = button(actions, messaging ? "Voice" : "🎙 Voice", () => {
     const Recognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
@@ -3611,7 +3652,8 @@ query.focus();
     }
   });
 
-  const submit = button(actions, prototypeToken ? "Ask Navigator ↑" : "Search research →", submitQuestion);
+  voice.setAttribute("aria-label", "Dictate question");
+  const submit = button(actions, messaging ? "↑" : prototypeToken ? "Ask Navigator ↑" : "Search research →", submitQuestion);
   submit.className = "db-chat-send db-research-submit";
   submit.setAttribute("aria-label", prototypeToken ? "Send research question" : "Search research");
 
@@ -3667,6 +3709,14 @@ requestAnimationFrame(() => {
 
 }
 
+const researchGuidance = [
+  "Be a warm, thoughtful Bible study partner. Answer in the reader's language.",
+  "Lead with the answer in plain words. Match depth to the question. Use short paragraphs, no canned introductions.",
+  "For follow-ups, build on the question without repeating the whole discussion.",
+  "Give book, chapter and verse. Distinguish Scripture, Christian belief, history and disputed readings.",
+  "Use relevant scope-checked records only within their limits. Cite every paragraph inline like [1].",
+  "Admit gaps. Never invent quotes, consensus or sources. No URLs. Question: "
+].join(" ");
 let prototypeToken = "";
 let aiRequestSequence = 0;
 
@@ -3687,97 +3737,25 @@ async function investigate(value, publicQuery = "", scope = null) {
     return search(typeof publicQuery === "string" && publicQuery.trim() ? publicQuery : question, scope);
   }
 
-  const guidance = "Christ-centered Bible research. Answer directly only from relevant sources. Separate Scripture, Christian convictions, historical evidence and scholarly interpretation. Cite exact numbered local research records next to claims; never invent a source or quote. State uncertainty. No external URLs unless indexed. Current question: ";
+  const guidance = researchGuidance;
   if (question.length + guidance.length > 1500) { say("Please shorten the question to leave room for research guidance."); return; }
   const requestId = ++aiRequestSequence;
 
 const contextLimit = 1500;
 
-const historyBudget = Math.max(
-  0,
-  contextLimit - question.length - guidance.length - 80
-);
-
-const recentMessages = conversation
-  .filter(message =>
-    message &&
-    message.role === "user" &&
-    typeof message.text === "string" &&
-    message.text.trim() &&
-    !message.text.startsWith(
-      "Investigating Scripture and historical evidence"
-    ) &&
-    !message.text.startsWith(
-      "Research request unsuccessful:"
-    ) &&
-    !message.text.startsWith(
-      "This investigation was interrupted."
-    )
-  )
-  .slice(-10);
-
+// Keep the newest questions that fit. Never use previous AI prose as evidence.
+const recentMessages = conversation.filter(message =>
+  message?.role === "user" && typeof message.text === "string" && message.text.trim()
+).slice(-10);
 const contextEntries = [];
-
-let remainingBudget = historyBudget;
-
-for (
-  let i = recentMessages.length - 1;
-  i >= 0;
-  i--
-) {
-  const message = recentMessages[i];
-
-  const label = message.role === "user"
-    ? "Earlier question"
-    : "Earlier AI answer (unverified)";
-
-  const prefix = `${label}: `;
-
-  if (remainingBudget <= prefix.length + 30) {
-    break;
-  }
-
-  const maximumLength = Math.min(
-    remainingBudget - prefix.length - 2,
-    message.role === "user" ? 300 : 420
-  );
-
-  const cleanText = message.text
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const excerpt =
-    cleanText.length > maximumLength
-      ? cleanText.slice(
-          0, maximumLength - 1
-        ) + "…"
-      : cleanText;
-
-  const entry = prefix + excerpt;
-
-  contextEntries.unshift(entry);
-
-  remainingBudget -= entry.length + 2;
-}
-
-const contextInstruction =
-  "Use prior discussion only when relevant. " +
-  "Earlier AI answers are not verified evidence. " +
-  "Evaluate the current question independently.";
-
-let contextualQuestion = guidance + question;
-
-if (contextEntries.length) {
-  const candidate = [
-    guidance + question,
-    contextInstruction,
-    "Prior discussion:",
-    contextEntries.join("\n")
-  ].join("\n\n");
-
-  if (candidate.length <= contextLimit) {
-    contextualQuestion = candidate;
-  }
+const current = guidance + question;
+let contextualQuestion = current;
+for (const message of recentMessages.slice().reverse()) {
+  const excerpt = message.text.replace(/\s+/g, " ").trim().slice(0, 300);
+  contextEntries.unshift(excerpt);
+  const candidate = current + "\n\nEarlier questions for context only, oldest first:\n" + contextEntries.join("\n");
+  if (candidate.length > contextLimit) break;
+  contextualQuestion = candidate;
 }
 
   conversation.push({
@@ -3809,7 +3787,7 @@ const previousTopic = recentMessages
   .reverse()
   .find(message =>
     message.role === "user" &&
-    message.text.length >= 25
+    message.text.length >= 3
   );
 
 const contextualSearch =

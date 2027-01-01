@@ -333,6 +333,10 @@
     if (!refs.length || refs.length > 20 || refs.some(n=>!Number.isSafeInteger(n)||n<1)) return fail("missing or invalid numbered sources");
     // Reject model-generated links and unsupported reference syntax, rather than presenting them as verified.
     if (/(?:https?:\/\/|www\.|\[[\d,;\s–-]+\]\s*\()/i.test(answer)) return fail("unreviewed external link");
+    // A single valid citation must not cover unrelated, uncited paragraphs.
+    const paragraphs = answer.trim().split(/\n\s*\n/);
+    if (paragraphs.some(p => !/\[[1-9]\d*\]/.test(p) || !/\p{L}/u.test(p))) return fail("uncited paragraph");
+    if (/\[\s*\d/.test(answer.replace(/\[[1-9]\d*\]/g, ""))) return fail("unsupported citation format");
     const canonical = [];
     for (const number of refs) {
       const matches = sources.filter(s=>s && Number(s.number)===number);
