@@ -784,7 +784,7 @@ async function openScripture(reference, options = {}) {
     }
 
     const stopWords = new Set([
-      "what", "which", "where", "when", "who",
+      "what", "which", "where", "when", "who", "why", "do", "does", "did", "say", "says", "according",
       "how", "is", "are", "was", "were", "the",
       "a", "an", "of", "to", "for", "in", "on",
       "and", "me", "show", "find", "about",
@@ -887,16 +887,18 @@ async function openScripture(reference, options = {}) {
       searchPending = false;
 
       const contextualQuery =
-        !reference &&
+        prototypeToken && !reference &&
         lastReference &&
         /\b(it|this|that|those|there)\b/i.test(query)
           ? `${query} ${lastReference.title}`
           : query;
 
+      const refText=window.DesertBibleAnswers.referenceText(contextualQuery);
+      const lookupQuery=parseResearchRange(refText,bibleChapterCounts)?refText:contextualQuery;
       results = scope ? scopedVerseRecords(records, scope, typeof bibleChapterCounts === "object" ? bibleChapterCounts : {}).map(item => ({...item, score:100})) : records
         .map(item => ({
           ...item,
-          score: rank(item, contextualQuery)
+          score: rank(item, lookupQuery)
         }))
         .filter(item => item.score > 0)
         .sort((a, b) => b.score - a.score);
@@ -3203,6 +3205,82 @@ function renderInvestigationJourneys(parent) {
     }
 
 
+  function showSearchAnswer(parent,question) {
+    const api=window.DesertBibleAnswers;
+    const counts=bibleChapterCounts;
+    const refText=api.referenceText(question);
+    const range=parseResearchRange(refText,counts);
+    const wantsMeaning=/^(?:explain |meaning of )| mean[?.!]*$/i.test(question);
+    const info=api.answer(question,counts,records);
+    const box=make("section",null,parent);
+    box.className="db-direct";
+    box.setAttribute("aria-label","Search overview");
+    make("small","DESERTBIBLE · "+(info?.kind || (range?"World English Bible":"Scripture search")),box);
+    make("h2",question,box);
+    const cited=info?.id && records.find(r=>r.id===info.id && r.sourceReview?.status==="scope-checked");
+    const valid=info && (!info.id || cited);
+    if(valid) {
+      make("p",info.text,box).className="db-conclusion";
+      if(info.record) button(box,"Read the book notes →",()=>openResearchRecord(info.record.id));
+      if(cited) {
+        const details=make("details",null,box);
+        make("summary","What the evidence establishes",details);
+        make("p",cited.sourceReview.scope,details);
+        for(const c of cited.citations.filter(c=>c.reviewStatus==="scope-checked")) source(c.title,c.url);
+        if(info.url) source("Israel Antiquities Authority · Scrolls overview",info.url);
+      }
+    }
+    function source(label,url) {
+      const a=make("a",label+" ↗",box);
+      a.href=url; a.target="_blank"; a.rel="noopener noreferrer";
+    }
+    if(valid && !info.refs?.length) {
+      if(!info.record&&!cited) source("World English Bible · Protestant edition","https://ebible.org/engwebp/");
+      return;
+    }
+    const state=make("p","Searching the World English Bible…",box);
+    state.setAttribute("role","status");
+    api.load(counts).then(index=>{
+      if(!box.isConnected) return;
+      const found=valid ? info.refs.map(label=>index.byRef.get(label)).filter(Boolean) :
+        api.passages(index,question,range);
+      if(!found.length) {
+        state.textContent=range?"This passage has no matching text in this edition. Check the verse number or open the chapter.":
+          "No direct answer or matching verse found. Try a shorter phrase or a passage reference.";
+        if(range) button(box,"Open "+range.book+" "+range.chapter,()=>openScripture({book:range.book,chapter:range.chapter}));
+        for(const example of ["Who was Pilate?","What is grace?","John 3:16"])
+          button(box,example,()=>search(example));
+        return;
+      }
+      const count=found.length+(found.length===1?" verse":" verses");
+      const exact=found[0].words.includes(" "+api.clean(question)+" ");
+      state.textContent=valid?"Supporting passages · World English Bible":
+        range && wantsMeaning?"No direct explanation yet. Open a verse and select Literary Lens to explore its context.":
+        range?count+" in this passage":
+        exact?"Exact wording · "+count+" in the World English Bible":
+        "No direct answer yet. "+count+" match"+(found.length===1?"es":"")+" your search terms. Read the context before drawing a conclusion.";
+      let shown=0;
+      const list=make("div",null,box);
+      const more=button(box,"More verses",()=>append(true));
+      function append(move) {
+        const chunk=found.slice(shown,shown+ (move?6:3));
+        let first;
+        for(const verse of chunk) {
+          const item=make("article",null,list);
+          const link=button(item,verse.label+" ↗",()=>openScripture({book:verse.book,chapter:verse.chapter,verse:verse.verse,translation:"WEB"}));
+          first ||= link;
+          make("p",verse.text,item);
+        }
+        shown+=chunk.length;
+        more.hidden=shown>=found.length;
+        more.textContent="Show more verses ("+shown+" of "+found.length+")";
+        if(move) first?.focus();
+      }
+      append(false);
+      source("World English Bible · Protestant edition","https://ebible.org/engwebp/");
+    }).catch(()=>{state.textContent="Scripture text is unavailable. Search again to retry.";});
+  }
+
 function renderDiscover() {
   const panel = make("section", null, content);
   panel.className = "db-chat-workspace";
@@ -3451,26 +3529,8 @@ function renderDiscover() {
 
   });
 
-  // Free local excerpts stay separate from generated replies.
   if (!prototypeToken && lastQuery && !searchPending && !searchFailure && !lastVerseScope) {
-    const record = results.slice(0, 5).find(item =>
-      item.sourceReview?.status === "scope-checked" && item.sourceReview.scope &&
-      item.citations?.some(c => c.reviewStatus === "scope-checked")
-    );
-    if (record) {
-      const question = make("article", null, thread);
-      question.className = "db-chat-user";
-      make("p", lastQuery, question).className = "db-chat-answer";
-      const reply = make("article", null, thread);
-      reply.className = "db-chat-assistant";
-      make("small", "RELATED SOURCE · " + record.title, reply);
-      make("p", record.sourceReview.scope, reply).className = "db-chat-answer";
-      const source = record.citations.find(c => c.reviewStatus === "scope-checked");
-      const link = make("a", source.title, reply);
-      link.href = source.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    }
+    showSearchAnswer(thread,lastQuery);
   }
 
   // Preserve independent research search results.
@@ -3498,7 +3558,7 @@ function renderDiscover() {
     } else if (!searchPending && !results.length && lastVerseScope) {
       make("p", "No indexed records explicitly connect this passage and subject. This is a coverage gap, not a conclusion about Scripture.", body);
     } else if (!searchPending && !results.length && !findReference(lastQuery)) {
-      make("p", "No matching records. Try a person's name, an artifact, or a Bible reference such as John 18:28.", body);
+      make("p", "No additional research records matched this wording.", body);
     }
 
     const reference = findReference(lastQuery);
@@ -3512,7 +3572,7 @@ function renderDiscover() {
         button(body, "Explore all research for "+label, () => openPassageResearch(ref));
       });
       if (!prototypeToken && !searchPending) make("small","Public prototype: source search is available; generated answers require invited AI access.",body);
-    } else if (reference) {
+    } else if (reference && (prototypeToken || !parseResearchRange(window.DesertBibleAnswers.referenceText(lastQuery),bibleChapterCounts))) {
       renderScriptureCard(reference.title, body);
     }
 
@@ -3571,7 +3631,7 @@ function renderDiscover() {
     searchSection.appendChild(composer);
     const examples = make("div", null, searchSection);
     examples.className = "db-search-examples";
-    for (const example of ["John 18:28", "Pilate Stone", "Dead Sea Scrolls"]) {
+    for (const example of ["John 18:28", "Who was Pilate?", "Dead Sea Scrolls"]) {
       button(examples, example, () => investigate(example));
     }
 
@@ -3586,7 +3646,7 @@ function renderDiscover() {
 
   query.placeholder = prototypeToken
     ? "Ask your research question…"
-    : "Try John 18:28, the Pilate Stone, or the Dead Sea Scrolls";
+    : "Ask a Bible question, enter a phrase or try John 3:16";
 
   query.setAttribute("aria-label", prototypeToken ? "Ask DesertBible" : "Search Scripture and research");
   query.maxLength = 1500;
@@ -3679,7 +3739,7 @@ query.focus();
     "small",
     prototypeToken
       ? "Private AI preview · Verify every claim. Conversations are saved on this device."
-      : "Search existing research records and passages. AI Research Assistant — coming soon.",
+      : "Search all 66 books and the research library. Selected questions include sourced answers.",
     composer
   );
 const moveToQuestion = chatFollowLatest;

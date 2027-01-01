@@ -1160,3 +1160,22 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
 #dbStudyResearch .db-more-verse button:last-child { grid-column:1/-1 }
 #sources details > summary { cursor:pointer; min-height:44px; padding-block:12px; line-height:1.5 }
 #dbIntegrityDashboard > button { min-height:46px; margin:8px 0 18px; white-space:normal }
+
+#dbNavigator .db-direct {
+  max-width:72ch; margin:0 auto 22px; padding:clamp(14px,3vw,26px);
+  background:var(--dbn-panel); border:1px solid var(--dbn-line);
+  border-radius:20px; color:var(--dbn-text); overflow-wrap:anywhere;
+}
+#dbNavigator .db-direct h2 { font:normal clamp(22px,4vw,30px)/1.25 var(--db-serif,Georgia); margin:10px 0 }
+#dbNavigator .db-direct small { color:var(--dbn-gold); font:600 12px/1.5 system-ui; letter-spacing:1px }
+#dbNavigator .db-direct p { margin:10px 0; line-height:1.65; font-size:16px }
+#dbNavigator .db-direct .db-conclusion { font-size:18px }
+#dbNavigator .db-direct article { padding:6px 0 12px; border-top:1px solid var(--dbn-line) }
+#dbNavigator .db-direct article p { margin-top:0; font:19px/1.6 var(--db-serif,Georgia) }
+#dbNavigator .db-direct a, #dbNavigator .db-direct summary {
+  display:block; color:var(--dbn-gold); padding:11px 0; line-height:1.5; cursor:pointer;
+}
+#dbNavigator .db-direct summary { display:list-item }
+#dbNavigator .db-direct button { white-space:normal; min-height:44px; margin:4px 4px 4px 0 }
+#dbNavigator .db-direct button[hidden] { display:none }
+#dbNavigator .db-direct article button { background:none; border:none; padding:0; color:var(--dbn-gold); font-weight:600 }
