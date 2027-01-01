@@ -649,9 +649,7 @@
 
     function synchronizeNavigation() {
       if (!navigator.hidden) {
-        const activeTab = navigator.querySelector(
-          'button[aria-pressed="true"]'
-        )?.textContent.trim();
+        const activeTab = navigator.dataset.workspace;
 
         if (activeTab === "Settings") {
           updateNavigation("settings");

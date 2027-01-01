@@ -1130,3 +1130,33 @@ body:has(#dbNavigator.db-immersive-opening:not([hidden])) > header .db-main-navi
   width:46px; height:46px; min-width:46px; padding:0; font-size:24px;
   background:#e5c58d; color:#271e10; border:0;
 }
+
+/* Compact navigation and progressive disclosure */
+#dbNavigator .db-workspace-navigation {
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+}
+#dbNavigator .db-workspace-navigation select {
+  flex:1 1 125px; min-width:0; max-width:260px; min-height:46px; margin:0;
+  padding:8px 10px; font:16px/1.4 system-ui; border-radius:12px;
+  background:var(--dbn-panel); color:var(--dbn-text); border:1px solid var(--dbn-line);
+}
+#dbNavigator .db-result-preview {
+  max-width:72ch; margin:14px auto; padding:clamp(14px,3vw,24px);
+}
+#dbNavigator .db-result-preview > small { display:block; font-size:13px; line-height:1.6 }
+#dbNavigator .db-result-preview > button { margin:12px 0 }
+#dbNavigator .db-result-preview > details, #dbNavigator .db-record-dating {
+  border-top:1px solid var(--dbn-line);
+}
+#dbNavigator .db-result-preview > details > summary, #dbNavigator .db-record-dating > summary {
+  padding:13px 0; font:600 15px/1.5 system-ui; cursor:pointer; color:var(--dbn-gold);
+}
+#dbNavigator .db-research-body p { max-width:70ch; overflow-wrap:anywhere }
+#dbNavigator .db-navigator-content :is(h1,h2,h3,summary)[tabindex="-1"] { scroll-margin-top:100px }
+#dbStudyResearch .db-more-verse summary {
+  padding:14px 0; cursor:pointer; color:#efd19a; font:600 15px/1.45 system-ui;
+}
+#dbStudyResearch .db-more-verse button:nth-child(3) { grid-column:auto }
+#dbStudyResearch .db-more-verse button:last-child { grid-column:1/-1 }
+#sources details > summary { cursor:pointer; min-height:44px; padding-block:12px; line-height:1.5 }
+#dbIntegrityDashboard > button { min-height:46px; margin:8px 0 18px; white-space:normal }

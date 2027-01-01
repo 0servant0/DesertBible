@@ -11,6 +11,16 @@
     panel.id = "dbIntegrityDashboard";
     panel.className = "panel";
 
+    const directory = sources.querySelector(".db-source-list")?.parentElement;
+    if (directory) {
+      const drawer = document.createElement("details");
+      drawer.className = "panel";
+      const summary = document.createElement("summary");
+      summary.textContent = "Source collections & evidence standards";
+      drawer.append(summary);
+      directory.before(drawer);
+      drawer.append(directory);
+    }
     sources.prepend(panel);
 
     const style = document.createElement("style");
@@ -198,6 +208,9 @@
       const covenant = make("div", null, panel, "integrity-note");
       make("h3", "Our commitment to truth", covenant);
       make("p", "DesertBible is founded on Jesus Christ and committed to studying Scripture faithfully (John 14:6; Acts 17:11; 1 Thessalonians 5:21). We distinguish biblical testimony, Christian convictions, historical evidence and scholarly interpretation. We will acknowledge uncertainty and correct errors rather than overstate evidence.", covenant);
+      const example = make("button","Inspect the Pilate inscription record →",panel);
+      example.type = "button";
+      example.onclick = () => window.DesertBibleNavigator.openResearchRecord("ARC-031");
       const audit = database.audit();
 
       const grid = make(
@@ -231,7 +244,9 @@
       metric(grid, audit.scopedSourceCheckedRecords, "Records with a scoped source check");
       metric(grid, audit.generalResearchLeads, "General research links (occurrences)");
       make("p", "A scoped source check applies only to the stated claim or fact, not the entire record. General collection links are starting points, not claim-level citations.", panel);
-      make("h3", "Citation coverage", panel);
+      const coverageDetails = make("details",null,panel);
+      make("summary","Citation and documentation statistics",coverageDetails);
+      make("h3", "Citation coverage", coverageDetails);
 
       make(
         "p",
@@ -239,17 +254,17 @@
           audit.recordsWithCitations,
           audit.totalRecords
         )}% of indexed records contain citations.`,
-        panel
+        coverageDetails
       );
 
       progress(
-        panel,
+        coverageDetails,
         audit.recordsWithCitations,
         audit.totalRecords
       );
 
       const note = make(
-        "div", null, panel, "integrity-note"
+        "div", null, coverageDetails, "integrity-note"
       );
 
       make(
@@ -264,10 +279,10 @@
         note
       );
 
-      make("h3", "Documentation coverage", panel);
+      make("h3", "Documentation coverage", coverageDetails);
 
       const documentation = make(
-        "div", null, panel, "integrity-grid"
+        "div", null, coverageDetails, "integrity-grid"
       );
 
       metric(
@@ -647,6 +662,7 @@
         guide
       );
 
+      example.before(guide);
       const principles = [
         [
           "Biblical testimony",
@@ -716,18 +732,18 @@
       );
     }
 
-    window.addEventListener(
-      "desertbible:indexed",
-      render
-    );
-
-    render();
-
     if (window.DesertBibleIndex) {
-      window.DesertBibleIndex.initialize()
-        .then(render)
-        .catch(render);
-    }
+      make("p","Loading the research collection…",panel).setAttribute("role","status");
+      window.DesertBibleIndex.initialize().then(report=>{
+        render();
+        if (report.some(item=>item.status!=="Indexed")) {
+          panel.prepend(make("p","Some collections did not load. These totals cover only available records.",panel,"integrity-note"));
+        }
+      },()=>{
+        panel.replaceChildren();
+        make("p","The collection could not be loaded. Reload to check coverage.",panel);
+      });
+    } else render();
   }
 
   if (document.readyState === "loading") {

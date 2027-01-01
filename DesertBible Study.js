@@ -808,11 +808,14 @@ function closeResearch(restoreFocus = true) {
   });
   noteToggle.setAttribute("aria-expanded", "false");
 
-  button(actions, "Copy verse", () => {
+  const more = make("details",null,section,"db-more-verse");
+  make("summary","Copy, share & more",more);
+  const extras = make("div",null,more,"db-verse-action-grid");
+  button(extras, "Copy verse", () => {
     copyText(text);
   });
 
-  button(actions, "Share verse", async () => {
+  button(extras, "Share verse", async () => {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({
@@ -834,10 +837,10 @@ function closeResearch(restoreFocus = true) {
     const api=window.DesertBibleNavigator;if(typeof api?.openPassageResearch!=="function"){feedback.textContent="Research unavailable.";return;}
     closeResearch();api.openPassageResearch(savedReference,category);
   }
-  button(actions,"Travel into this passage →",()=>journey()).classList.add("db-verse-journey");
-  button(actions,"Ask Navigator",()=>{const api=window.DesertBibleNavigator;if(typeof api?.investigatePassage!=="function"){feedback.textContent="Navigator is unavailable.";return;}closeResearch();api.investigatePassage(savedReference,"this passage");});
-  button(actions,"Open My Studies",()=>{const api=window.DesertBibleNavigator;if(!api?.open){feedback.textContent="My Studies is unavailable.";return;}closeResearch();api.open("Notebook");});
-  button(actions,"Copy passage link",()=>copyText(url.href));
+  button(actions,"Explore passage research →",()=>journey()).classList.add("db-verse-journey");
+  button(extras,"Ask Navigator",()=>{const api=window.DesertBibleNavigator;if(typeof api?.investigatePassage!=="function"){feedback.textContent="Navigator is unavailable.";return;}closeResearch();api.investigatePassage(savedReference,"this passage");});
+  button(extras,"Open My Studies",()=>{const api=window.DesertBibleNavigator;if(!api?.open){feedback.textContent="My Studies is unavailable.";return;}closeResearch();api.open("Notebook");});
+  button(extras,"Copy passage link",()=>copyText(url.href));
 }
 
     const originalResearch =

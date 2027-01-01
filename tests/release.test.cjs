@@ -276,8 +276,8 @@ test("fresh visits autoplay; only an explicit pause persists during navigation",
   assert.ok(source.includes("mountHeroMotion(active ? hero : null)"));
   assert.match(css,/animation-play-state:paused/);
   assert.match(css,/#dbNavigator\[data-theme="contrast"\] \.db-live-scene/);
-  assert.ok(read("index.html").includes("Experience.css?v=19"));
-  assert.ok(read("index.html").includes("Navigator.js?v=49"));
+  assert.ok(read("index.html").includes("Experience.css?v=20"));
+  assert.ok(read("index.html").includes("Navigator.js?v=50"));
 });
  
 test("living art draws original images with continuous scene motion and pauses correctly",()=>{

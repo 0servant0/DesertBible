@@ -53,7 +53,7 @@
     let lastVerseScope = null;
     let activeFolder = store.folders?.includes(store.activeFolder) ? store.activeFolder : "General";
     let currentTab = "Discover";
-    let visibleCount = 20;
+    let visibleCount = 6;
     let indexing = null;
     let discoveryHome = true;
     let searchPending = false;
@@ -320,6 +320,7 @@
     );
 
     eyebrow.className = "dbn-label";
+    heading.hidden = true;
 
     make("h2", "Research Navigator", heading);
 
@@ -846,7 +847,7 @@ async function openScripture(reference, options = {}) {
       searchPending = true;
       searchFailure = false;
       results = [];
-      visibleCount = 20;
+      visibleCount = 6;
 
       const reference = findReference(query);
 
@@ -1355,10 +1356,18 @@ function renderSourceClassification(source, parent) {
 }
 
     function renderResult(item, parent) {
-      const panel = card(parent);
-
-      make("small", item.kind || "Research record", panel);
-      make("h3", item.title, panel);
+      const result = card(parent);
+      result.classList.add("db-result-preview");
+      result.dataset.record = item.id;
+      make("small", item.category || item.kind || "Research record", result);
+      make("h3", item.title, result);
+      make("p", window.DesertBibleChronology.preview(item), result);
+      make("small", (item.citations?.length || 0) + " listed citations · " +
+        (item.sourceReview?.status === "scope-checked" ? "Source scope checked" : "Not independently reviewed"), result);
+      const inspect = button(result,"Open record →",()=>openResearchRecord(item.id,item.category));
+      inspect.setAttribute("aria-label","Open record "+item.title);
+      const panel = make("details",null,result);
+      make("summary","Full text, sources & study tools",panel);
 
       const excerpt = make("p", item.text, panel);
       renderEvidenceIntegrity(item, panel);
@@ -1417,10 +1426,6 @@ function renderSourceClassification(source, parent) {
 
 
       const actions = row(panel);
-
-      button(actions, "Open research", () => {
-        openResearchRecord(item.id, item.category);
-      });
 
       button(actions, "Bookmark", () => {
         saveBookmark(item);
@@ -3092,7 +3097,7 @@ function renderInvestigationJourneys(parent) {
       hero.className = "db-discovery-hero db-board-hero";
       make("small","CONSUME THE WORD · EXPLORE HIS EVIDENCE",hero);
       make("h1","Follow the evidence.",hero);
-      make("p","Every passage opens a new investigation. Pick up where you left off, or follow your curiosity.",hero);
+      make("p","Start with a Bible verse or a question. Select a verse to explore its context, then save what you find in My Studies.",hero);
       const shortcuts = make("div",null,hero);
       shortcuts.className = "db-discovery-actions db-board-shortcuts";
       for (const [label,target,tab] of [["Read Scripture","scripture",null],["Research library","categories","Research"],["My studies","studies","Notebook"]]) {
@@ -3525,8 +3530,10 @@ function renderDiscover() {
 
     if (results.length > visibleCount) {
       button(body, "Explore more results", () => {
-        visibleCount += 20;
+        const firstNew=visibleCount;
+        visibleCount += 6;
         render();
+        requestAnimationFrame(()=>content.querySelectorAll(".db-result-preview > button")[firstNew]?.focus());
       });
     }
   }
@@ -3908,6 +3915,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const art=make("div",null,parent); art.className="db-journey-art"; art.dataset.scene=String(era.art); art.setAttribute("aria-hidden","true"); return art;
     }
     function resetJourneyFilters() {
+      recordTrail=[]; recordOrigin=null;
       Object.assign(researchState,{query:"",category:"",citations:"all",trail:"",era:"",selected:"",limit:18,passage:null,jumpToResults:false,verseTopic:null,verseScopeChapter:false,collectionPeriod:"",collectionExpanded:new Set(),collectionLimits:new Map()});
     }
     function openPassageResearch(reference,category="") {
@@ -4130,7 +4138,19 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         (query || !filters.trailIds ? a.item.title.localeCompare(b.item.title) : 0)).map(x => x.item);
     }
 
+    let recordTrail = [];
+    let recordOrigin = null;
     function openResearchRecord(id, category = "") {
+      const article = content.querySelector(".db-research-article");
+      if (!root.hidden && article && currentTab === "Research" && researchState.selected) {
+        recordTrail.push({id:researchState.selected, scroll:window.scrollY});
+        recordTrail = recordTrail.slice(-20);
+      } else {
+        recordTrail = [];
+        recordOrigin = root.hidden ? (document.querySelector("#sources:not(.hidden)") ? {tab:"Sources",label:"Sources",scroll:window.scrollY} : null) :
+          currentTab === "Discover" && !discoveryHome ? {tab:"Discover",label:"search results",id} :
+          currentTab === "Notebook" && !studyUI.editor ? {tab:"Notebook",label:"My Studies",scroll:window.scrollY} : null;
+      }
       researchState.selected = String(id || "");
       if (!id && category) return openCategory(category);
       if (!document.querySelector(".db-research-article")) researchState.returnScroll = currentTab === "Research" ? window.scrollY : 0;
@@ -4191,7 +4211,36 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         store.lastResearch = { id: item.id, title: item.title, category: item.category };
         if (!persist()) store.lastResearch = previous;
       }
-      const back = button(parent, "← Back to research", () => {
+      const previous = recordTrail.at(-1);
+      const backLabel = previous ? "previous record" : recordOrigin?.label || "research";
+      const back = button(parent, "← Back to " + backLabel, () => {
+        if (previous) {
+          recordTrail.pop();
+          researchState.selected = previous.id;
+          render();
+          requestAnimationFrame(()=>window.scrollTo({top:previous.scroll,behavior:"instant"}));
+          return;
+        }
+        if (recordOrigin) {
+          const origin = recordOrigin;
+          recordOrigin = null;
+          researchState.selected = "";
+          if (origin.tab === "Sources") {
+            document.querySelector('.db-main-navigation [data-destination="sources"]').click();
+            requestAnimationFrame(()=>window.scrollTo({top:origin.scroll,behavior:"instant"}));
+            return;
+          }
+          currentTab = origin.tab;
+          render();
+          requestAnimationFrame(()=>{
+            const result = [...content.querySelectorAll(".db-result-preview")].find(node=>node.dataset.record===origin.id);
+            if (result) {
+              result.scrollIntoView({block:"center"});
+              result.querySelector("button")?.focus({preventScroll:true});
+            } else window.scrollTo({top:origin.scroll||0,behavior:"instant"});
+          });
+          return;
+        }
         researchState.selected = "";
         const offset = researchState.returnScroll;
         render();
@@ -4218,14 +4267,14 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         make("h2", "What the checked sources establish", review);
         make("p", item.sourceReview.scope, review);
         make("small", `Checked ${item.sourceReview.checkedOn} · scoped review, not independent verification of the entire record`, review);
-      } else make("p", "Editorial research record: no earlier record-level scoped source review is recorded. See the date reference below if available.", body);
+      } else make("p", "This record has not been independently reviewed. Check the sources and limits below.", body);
       const chronology = window.DesertBibleChronology;
       const timing = chronology.classify(item);
       const periodInfo = chronology.periods.find(p => p.id === timing.period);
-      const datePanel = make("section", null, body);
+      const datePanel = make("details", null, body);
       datePanel.className = "db-record-dating";
+      make("summary", "Date & historical setting", datePanel);
       make("small", periodInfo.label, datePanel);
-      make("h2", "Date & historical setting", datePanel);
       make("p", timing.date || "No historical date is supplied. This record is organized by subject.", datePanel);
       make("small", timing.kind + " · Period placement is an editorial guide, not proof of the date.", datePanel);
       if (timing.check) {
@@ -4239,7 +4288,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       if (/Theology|Prophecy|Literary analysis|Scholarly commentary/.test(item.category)) {
         make("p", "Reading lens: this subject includes interpretation, commentary or literary analysis. A Scripture connection is not independent historical corroboration.", datePanel);
       }
-      make("h2", "Understand the record", body);
+      const overviewTitle = make("h2", "Overview", body);
       const overview = make("div", null, body); overview.className = "db-record-overview";
       chronology.sections(item.text || item.description).forEach(part => {
         const block=make("section",null,overview);
@@ -4247,6 +4296,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         make("p",part.text,block).className="db-record-description";
       });
 
+      datePanel.before(overviewTitle,overview);
       const tools = make("div", null, body);
       tools.className = "db-research-actions";
       const feedback = make("p", "", body);
@@ -4381,7 +4431,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const header = make("div", null, workspace);
       header.className = "db-research-hero db-history-hero";header.hidden=Boolean(researchState.passage);
       make("small","Research Library",header).className="db-research-kicker";make("h1", "Journey through the world of Scripture", header);
-      make("p","Step into the world behind the Word. Enter an era, examine its evidence and follow connections back to Scripture.",header);
+      make("p","Search for a passage or person, or choose an era to explore events in order.",header);
       const cited = items.filter(item => item.citations?.length).length;
       const stats = make("div", null, header);
       stats.className = "db-research-stats";
@@ -4612,6 +4662,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
           "Search for a passage or subject to discover matching research.",
           content
         );
+        button(content,"Start a search",()=>open("Discover"));
       }
     }
 
@@ -5018,7 +5069,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       const header = make("header", null, workspace); header.className = "ms-hero";
       make("small","Your private study journal",header).className="ms-hero-kicker";
       make("h1", "My Studies", header);
-      make("p", "A quiet place for Scripture, questions, reflections and everything you discover.", header);
+      make("p", "Write a note, return to a saved passage, or review your flashcards.", header);
       const heroActions = make("div", null, header); heroActions.className = "ms-actions";
       button(heroActions, "+ New note", () => newJournalNote()).className = "dbn-primary";
       button(heroActions, "Explore research", () => open("Research"));
@@ -5248,6 +5299,11 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         panel
       );
 
+      if (!store.history.length) {
+        make("p","Your recent searches will appear here.",panel);
+        button(panel,"Start a search",()=>open("Discover"));
+        return;
+      }
       store.history.forEach(item => {
         const entry = card(content);
 
@@ -5367,6 +5423,10 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         }
       });
 
+      panel.querySelectorAll("select").forEach(control=>{
+        const label=control.previousElementSibling?.textContent;
+        if (label) control.setAttribute("aria-label",label);
+      });
       const preview = card(content);
       make("h3", "AI Research Assistant — coming soon", preview);
       make("p", "The public prototype searches existing research. Invited testers can enable the private AI preview for this session.", preview);
@@ -5471,15 +5531,44 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       });
     }
 
-    const tabs = [
-      "Discover",
-      "Research",
-      "Connections",
-      "Notebook",
-      "Learning",
-      "History",
-      "Settings"
-    ];
+    // Use rendered sections so the menu follows the current page and its filters.
+    function renderSectionMenu() {
+      const sections = [...content.querySelectorAll("h1,h2,.db-record-dating > summary,#ms-saved-pages")]
+        .filter(node=>!node.closest("[hidden], .db-chat-thread, .db-fullscreen-hero") &&
+          (!node.closest("details") || node.matches("summary")) && node.getClientRects().length);
+      if (currentTab==="Settings") sections.push(...content.querySelectorAll("h3"));
+      const names = new Set();
+      function menu(label) {
+        const select = make("select",null,navigation);
+        select.setAttribute("aria-label",label);
+        make("option",label,select).value="";
+        return select;
+      }
+      if (sections.length>1) {
+        const jump=menu("On this page");
+        sections.forEach((node,i)=>{
+          const label = node.id==="ms-saved-pages"?"Saved pages":node.id==="db-study-backup-settings"?"Backup and restoration":node.textContent.trim();
+          if (!label || names.has(label) || node.closest("#ms-saved-pages") && !node.id) return;
+          names.add(label);
+          make("option",label,jump).value=String(i);
+        });
+        jump.onchange=()=>{
+          if (!jump.value) return;
+          const target=sections[Number(jump.value)];
+          jump.value="";
+          if (target.matches("summary")) target.parentNode.open=true;
+          if (!target.matches("summary")) target.tabIndex=-1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:"start",behavior:"instant"});
+        };
+      }
+      const study=menu("Study tools");
+      for (const [tab,label] of [["Connections","Search connections"],["Learning","Flashcards"],["History","Search history"]]) {
+        make("option",label,study).value=tab;
+      }
+      study.onchange=()=>{if(study.value) open(study.value);};
+      navigation.hidden = !!studyUI.editor && currentTab==="Notebook";
+    }
 
     // A full-bleed opening is reserved for the three landing pages. Record
     // details, note editors, search results and learning tools stay compact.
@@ -5609,6 +5698,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       // Reattach these nodes before clearing the previously rendered workspace.
       root.insertBefore(navigation, content);
       root.insertBefore(status, content);
+      root.dataset.workspace = currentTab;
       navigation.replaceChildren();
       content.replaceChildren();
 
@@ -5625,24 +5715,7 @@ root.classList.toggle("db-studies-mode", ["Notebook", "Library", "Learning"].inc
 
       // The primary site navigation already exposes Discover, My Studies
       // and Settings. Keep tool tabs within workspaces, not on the home screen.
-      navigation.hidden = isDiscoveryHome;
-      tabs.forEach(tab => {
-        const control = button(navigation, tab, () => {
-          open(tab);
-        });
-
-        control.setAttribute(
-          "aria-pressed",
-          String(currentTab === tab)
-        );
-
-        if (currentTab === tab) {
-          control.className = "dbn-primary";
-        }
-      });
-
-      // Discover home and the site navigation replace the ambiguous Close action.
-
+      navigation.hidden = false;
       applySettings();
 
       switch (currentTab) {
@@ -5679,6 +5752,7 @@ root.classList.toggle("db-studies-mode", ["Notebook", "Library", "Learning"].inc
           break;
       }
       arrangeFullscreenOpening();
+      renderSectionMenu();
     }
 
     function open(tab = "Discover") {
