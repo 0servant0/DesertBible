@@ -1,0 +1,24 @@
+#bibleVerses.db-lens-off .db-prophecy-marker { display:none }
+#bibleVerses .db-prophecy-marker {
+  display:block; margin:14px 0 4px; padding:9px 14px; text-align:left;
+  color:inherit; font:600 14px/1.45 system-ui; white-space:normal;
+  background:rgba(201,170,112,.12); border:1px solid #ae905d; border-radius:18px;
+}
+#dbStudyResearch .db-prophecy {
+  margin:16px 0; background:#181e1b; color:#f7f2e8; border:1px solid #84704d;
+  border-radius:16px; padding:0 15px; overflow-wrap:anywhere;
+}
+#dbStudyResearch .db-prophecy summary {
+  scroll-margin-top:80px; color:#efd19a; cursor:pointer; padding:15px 0;
+  font:600 15px/1.5 system-ui;
+}
+#dbStudyResearch .db-prophecy article { border-top:1px solid #514936; padding:16px 0 }
+#dbStudyResearch .db-prophecy h3 { margin:0 0 16px; color:#fff4dd; font:25px/1.25 Georgia,serif }
+#dbStudyResearch .db-prophecy strong { display:block; font:600 14px/1.6 system-ui; color:#edcd92 }
+#dbStudyResearch .db-prophecy button {
+  display:block; margin:6px 0; min-height:44px; padding:8px 14px; font-size:15px;
+  background:#293c34; color:#e1f4e8; border:1px solid #607e70; border-radius:12px;
+}
+#dbStudyResearch .db-prophecy p { font:16px/1.65 system-ui; margin:6px 0 20px; color:#f4efe5 }
+#dbStudyResearch .db-prophecy a { display:block; color:#c1e2d2; text-underline-offset:4px; line-height:1.7 }
+#dbStudyResearch .db-prophecy small { display:block; font:13px/1.6 system-ui; color:#d5cdbc; padding-bottom:14px }

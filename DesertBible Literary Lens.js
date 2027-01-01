@@ -501,6 +501,19 @@
       verses.forEach(verse => {
 
         const number = Number(verse.dataset.verse);
+        const hit = window.DesertBibleProphecy.lookup({book, chapter, verse:number}, translation)[0];
+        if (hit && hit.pair[hit.side][2] === number) {
+          const badge = document.createElement("button");
+          badge.className = "db-prophecy-marker";
+          badge.type = "button";
+          badge.textContent = "◇ " + hit.role + " · " + hit.pair[0];
+          badge.onclick = () => {
+            verse.click();
+            const panel = document.querySelector("#dbStudyResearch .db-prophecy");
+            if (panel && !panel.open) panel.querySelector("summary").click();
+          };
+          verse.before(badge);
+        }
 
         const match = matches.find(item =>
           number >= item[2] &&
