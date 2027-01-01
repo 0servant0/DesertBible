@@ -611,6 +611,7 @@
 
     // AUTOMATICALLY SUPPORT CONTINUOUS READING
 
+    window.dbDecorateChapter = decorateChapter;
     reader.querySelectorAll(".db-book-chapter")
       .forEach(decorateChapter);
 

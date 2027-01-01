@@ -321,14 +321,16 @@ footer {
 <script defer src="./DesertBible%20Living%20Art.js?v=2"></script>
 <script defer src="./DesertBible%20Chronology.js?v=1"></script>
 <script defer src="./Search%20Answers.js?v=1"></script>
-<script defer src="./Research%20Navigator.js?v=51"></script>
+<script defer src="./Research%20Navigator.js?v=52"></script>
 <script defer src="./DesertBible%20Foundation.js?v=5"></script>
  <script defer src="./DesertBible%20Integrity.js?v=4"></script>
 <script defer src="./DesertBible%20Prophecy.js?v=2"></script>
 <link rel="stylesheet" href="./prophecy.css?v=2">
 <script defer src="./Reading%20Context.js?v=1"></script>
-<script defer src="./DesertBible%20Study.js?v=9"></script>
-  <script defer src="./DesertBible%20Literary%20Lens.js?v=3"></script>
+<script defer src="./Passage%20Reader.js?v=1"></script>
+<link rel="stylesheet" href="./passage-reader.css?v=1">
+<script defer src="./DesertBible%20Study.js?v=10"></script>
+  <script defer src="./DesertBible%20Literary%20Lens.js?v=4"></script>
 <script>
 
 function showView(id) {
@@ -1343,6 +1345,16 @@ async function loadBibleChapter() {
 
 
 
+    // Match the public search edition and avoid additional per-chapter network waits.
+    if (window.DesertBibleAnswers) {
+      const index=await window.DesertBibleAnswers.load(bibleChapterCounts).catch(()=>null);
+      if (!active()) throw new Error("Request superseded.");
+      const rows=index?.rows.filter(v=>v.book===book && v.chapter===number);
+      if(rows?.length) {
+        groups.set(number,rows);
+        return rows;
+      }
+    }
     const reference = `${book} ${number}`;
 
     const url =
@@ -1562,6 +1574,7 @@ async function loadBibleChapter() {
       Number(node.dataset.chapter) > number
     );
 
+    window.dbDecorateChapter?.(section);
     bibleVerses.insertBefore(
       section,
       nextSection || null
@@ -1572,7 +1585,7 @@ async function loadBibleChapter() {
         anchor.getBoundingClientRect().top -
         before;
 
-      if (Math.abs(difference) > 1) {
+      if (Math.abs(difference) > 0.5) {
         window.scrollBy({
           top: difference,
           behavior: "instant"
@@ -1586,9 +1599,8 @@ async function loadBibleChapter() {
 
     if (!active()) return false;
 
-    renderChapter(number, items);
-
     updateStatus();
+    renderChapter(number, items);
 
     return true;
   }
@@ -1759,21 +1771,18 @@ function showBibleVerseResearch(reference) {
       make("p","Navigator is unavailable. Try again after refreshing.",details);
       return;
     }
-    document.querySelector("#dbStudyResearch .db-study-research-header button")?.click();
+    window.dbHideVersePanel?.();
     api.investigatePassage(ref,topic,question,others);
   }
 
   research.replaceChildren();
+  research.classList.remove("db-reading-tool");
 
   const eyebrow = make("div", "VERSE RESEARCH WORKSPACE", research);
   eyebrow.className = "eyebrow";
 
   make("h2", passage, research);
-  make(
-    "p",
-    "Start with the words of the verse. Compare translations and follow linked passages where available.",
-    research
-  );
+
 
   const categories = [
     ["Original language", "Inspect the words, grammar and lexicon"],
@@ -1793,6 +1802,11 @@ function showBibleVerseResearch(reference) {
     ["Visual exploration", "Explore relevant visual research"]
   ];
 
+  const drawer=document.getElementById("dbStudyResearch");
+  const standard=dbTranslationSelect.value!=="LXX";
+  const tools=window.DBPassageReader;
+  const inline=new Map();
+  let connections=[];
   const grid = make("div", undefined, research);
   grid.className = "categories db-verse-paths";
 
@@ -1830,7 +1844,7 @@ function showBibleVerseResearch(reference) {
 
     const stepUrl = "https://www.stepbible.org/?q=" + encodeURIComponent("version=BSB|reference="+passage);
     try {
-      const response = await fetch(interlinearSource);
+      const response = await fetch(interlinearSource,{signal:AbortSignal.timeout(15000)});
       if (!response.ok) {
         throw new Error(`Interlinear service returned ${response.status}.`);
       }
@@ -1852,7 +1866,7 @@ function showBibleVerseResearch(reference) {
 
       make(
         "p",
-        "The words below follow the original-text order in the published Berean Standard Bible interlinear dataset. English glosses are the dataset’s word-level renderings, not a claim that every word maps neatly to one English word.",
+        "Select a word to see its grammar and meaning. English glosses follow the Berean interlinear text in its original order.",
         details
       );
 
@@ -1945,7 +1959,7 @@ wordGrid.querySelectorAll(".db-language-word")
 button.setAttribute("aria-pressed", "true");
 
           wordDetails.replaceChildren();
-          wordDetails.scrollIntoView({block:"start",behavior:"auto"});
+          requestAnimationFrame(()=>{if(wordDetails.isConnected) drawer.scrollTop+=wordDetails.getBoundingClientRect().top-drawer.getBoundingClientRect().top-110;});
           make("h4", `Word ${index + 1} — ${passage}`, wordDetails);
           make("p", `Original form: ${word.text || "Not supplied"}`, wordDetails);
           make(
@@ -2033,9 +2047,7 @@ researchDirections.forEach(direction => {
       return;
     }
 
-    document.querySelector(
-      "#dbStudyResearch .db-study-research-header button"
-    )?.click();
+    window.dbHideVersePanel?.();
 
     api.open("Discover");
 
@@ -2563,9 +2575,9 @@ make(
       return {available:results.filter(Boolean), permittedProfiles};
   }
 
-  const editions = findEditions();
+  const editions = standard ? findEditions() : Promise.resolve({available:[]});
   const crossUrl = `${apiRoot}/d/open-cross-ref/${bookId}/${chapter}.json`;
-  const crossData = getJSON(crossUrl);
+  const crossData = standard ? getJSON(crossUrl) : Promise.resolve({chapter:{content:[]}});
   const paths = new Map();
   const checking = make("small","Checking editions and connections…",research);
   checking.setAttribute("role","status");
@@ -2577,16 +2589,35 @@ make(
     }),
     crossData.then(data => {
       const refs = data.chapter.content.find(row => Number(row.verse) === verseNumber)?.references || [];
-      if (refs.some(r => {
-        const book = Object.keys(bookIds).find(name => bookIds[name] === r.book);
-        return book && Number.isInteger(+r.chapter) && r.chapter > 0 && r.chapter <= bibleChapterCounts[book] &&
-          Number.isInteger(+r.verse) && r.verse > 0 &&
-          (r.endVerse == null || (Number.isInteger(+r.endVerse) && +r.endVerse >= +r.verse));
-      })) paths.get("Cross-references").hidden = false;
+      connections=tools.references(refs,bookIds,bibleChapterCounts);
+      if(connections.length) paths.get("Cross-references").hidden=false;
+    }),
+    (standard ? tools.notes(reference,bookIds,getJSON) : Promise.resolve(null)).then(note=>{
+      if (!note) return;
+      inline.set("Scholarly commentary",node=>tools.quote(node,note,reference));
+      paths.get("Scholarly commentary").hidden=false;
     }),
     window.DesertBibleIndex.initialize().then(() => {
-      const topics = window.DesertBibleNavigator.checkedVerseTopics(reference,
-        window.DesertBibleDatabase.all(), bibleChapterCounts);
+      const records=window.DesertBibleDatabase.all();
+      for(const [key,prefix] of [["Historical context","HC-"],["Literary analysis","LA-"]]) {
+        const context=records.find(r=>r.id.startsWith(prefix+"BOOK-") && r.passages[0]===reference.book);
+        const local=standard && records.find(r=>r.id.startsWith(prefix) && r.passages[0]===reference.book+" "+chapter && r.title.startsWith(reference.book+" "+chapter+" —"));
+        if(!context) continue;
+        inline.set(key,node=>{
+          for(const entry of [local,context].filter(Boolean)) {
+            const section=make("article",null,node);
+            make("small",entry===context?"Book overview":"Chapter context",section);
+            make("h4",entry.title,section);
+            if(entry.date) make("p",entry.date,section);
+            for(const para of entry.description.split(/\n\n/)) make("p",para,section);
+            if(entry.limitations) make("p",entry.limitations,section);
+            for(const c of entry.citations||[]) if(c.url.startsWith("https://")) link(section,c.title+" ↗",c.url);
+          }
+        });
+        paths.get(key).hidden=false;
+      }
+      if(!standard) return;
+      const topics = window.DesertBibleNavigator.checkedVerseTopics(reference,records,bibleChapterCounts);
       for (const [key, button] of paths) {
         const entries = topics.get(key === "Archaeological evidence" ? "Archaeology" : key);
         if (!entries?.length) continue;
@@ -2596,16 +2627,20 @@ make(
       }
     })
   ]).then(results => {
+    if(!standard) { checking.textContent="Only book overviews are shown because Septuagint verse numbering can differ."; return; }
     checking.textContent = results.some(r => r.status === "rejected")
       ? "Some sources could not be reached. Reselect the verse to retry."
-      : "Showing available study tools and findings with checked sources.";
+      : "";
   });
 
   const findings = new Map();
+  const order=["Cross-references","Scholarly commentary","Translation comparison","Original language","Historical context","Literary analysis"];
+  categories.sort(([a],[b])=>(order.includes(a)?order.indexOf(a):99)-(order.includes(b)?order.indexOf(b):99));
   categories.forEach(([key, label]) => {
     const button = make("button", undefined, grid);
     paths.set(key, button);
-    button.hidden = key !== "Original language";
+    button.hidden = !standard || key !== "Original language";
+    button.setAttribute("aria-label",key);
     button.className = "category";
     button.type = "button";
     make("h3", key, button);
@@ -2621,8 +2656,38 @@ make(
       grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
       insight.textContent="";
       pathActions.querySelector(".db-topic-ask")?.remove();
-      if (findings.has(key)) {
+      research.querySelector(".db-topics-back")?.remove();
+      research.classList.add("db-reading-tool");
+      const menuTop=drawer.scrollTop;
+      const back=make("button","← All topics",research);
+      back.type="button";
+      back.className="db-topics-back";
+      details.before(back);
+      back.onclick=()=>{
+        research.classList.remove("db-reading-tool");
+        back.remove();
+        details.replaceChildren();
+        button.setAttribute("aria-pressed","false");
+        drawer.scrollTop=menuTop;
+        button.focus({preventScroll:true});
+      };
+      drawer.scrollTop=0;
+      back.focus({preventScroll:true});
+      if(key==="Cross-references") {
         make("h3",key+" · "+passage,details);
+        const reading=make("div",null,details);
+        tools.cross(reading,reference,connections,bookIds,getJSON);
+        const advanced=make("details",null,details);
+        make("summary","Advanced filters, editions & comparison tools",advanced);
+        advanced.ontoggle=()=>{
+          if(advanced.open && !advanced.querySelector("section")) advancedCross(make("section",null,advanced));
+        };
+        return;
+      }
+      if (findings.has(key) || inline.has(key)) {
+        make("h3",key+" · "+passage,details);
+        inline.get(key)?.(details);
+        if(!findings.has(key)) return;
         for (const entry of findings.get(key)) {
           const card = make("article",null,details);
           card.className = "db-checked-finding";
@@ -2635,26 +2700,10 @@ make(
         more.type = "button";
         more.onclick = () => {
           const topic=key==="Archaeological evidence"?"Archaeology":key;
-          document.querySelector("#dbStudyResearch .db-study-research-header button")?.click();
+          window.dbHideVersePanel?.();
           window.DesertBibleNavigator.openVerseTopic({...reference,translation:dbTranslationSelect.value},topic);
         };
-        details.scrollIntoView({block:"start"});
         return;
-      }
-      const focusDetails=()=>{
-        if(!details.isConnected)return;
-        details.scrollIntoView({block:"start",behavior:"auto"});
-      };
-      {
-        requestAnimationFrame(focusDetails);
-        pathActions.hidden=false;
-        // The generic ask remains available; the contextual button below is specific to this tool.
-        pathActions.querySelector(".db-topic-ask")?.remove();
-        const topic=key==="Original language"?"Original languages":key;
-        const action=make("button","Investigate "+key.toLowerCase()+" in "+passage,pathActions);
-        action.type="button";action.className="db-topic-ask";
-        action.addEventListener("click",()=>askVerse(topic));
-        ask.textContent="Ask a broader verse question →";
       }
   if (key === "Original language") {
     showOriginalLanguage(details);
@@ -2783,7 +2832,7 @@ if (key === "Translation comparison") {
 
   make(
     "p",
-    "Compare the selected Scripture across multiple published Bible translations. The biblical text is retrieved directly from digital editions without AI-generated substitutions.",
+    "Compare the wording below. Open an edition for its full chapter and source notes.",
     details
   );
 
@@ -2800,10 +2849,13 @@ if (key === "Translation comparison") {
   // TRANSLATION SELECTION
   // ======================================
 
-  const controls = make("div", null, details);
+  const options = make("details",null,details);
+  make("summary","Choose translations or compare chapters",options);
+  const controls = make("div", null, options);
   controls.style.marginBottom = "20px";
 
   const output = make("div", null, details);
+  options.before(output);
 
   const status = make(
     "p",
@@ -2936,9 +2988,7 @@ investigateButton.addEventListener("click", () => {
     return;
   }
 
-  document.querySelector(
-    "#dbStudyResearch .db-study-research-header button"
-  )?.click();
+  window.dbHideVersePanel?.();
 
   api.open("Discover");
   api.investigatePassage({...reference,translation:dbTranslationSelect.value},"Translation comparison",question);
@@ -3031,6 +3081,8 @@ scripture.dataset.edition = getName(translation);
         );
       }
 
+      const editionDetails=make("details",null,card);
+      make("summary","Chapter, notes & edition information",editionDetails);
       if (profile) {
         field(
           card,
@@ -3057,7 +3109,7 @@ scripture.dataset.edition = getName(translation);
       chapterAction.type="button";
       chapterAction.addEventListener("click",()=>{
         chapterPanel.open=true;
-        (chapterPanel.querySelector("[data-selected-verse]")||chapterPanel).scrollIntoView({block:"center",behavior:"auto"});
+        drawer.scrollTop+=(chapterPanel.querySelector("[data-selected-verse]")||chapterPanel).getBoundingClientRect().top-drawer.getBoundingClientRect().top-110;
       });
       const wordAction=make("button","Explore original wording",editionActions);
       wordAction.type="button";
@@ -3209,6 +3261,8 @@ scripture.dataset.edition = getName(translation);
         "Verify Original Digital Scripture Text",
         endpoint
       );
+      while(editionDetails.nextSibling) editionDetails.append(editionDetails.nextSibling);
+      editionDetails.open=showChapter;
 
     } catch (error) {
       textArea.replaceChildren();
@@ -3506,6 +3560,8 @@ comparisonFeedback.textContent = "";
   }
 
   initializeTranslations();
+  const guide=make("details",null,details);
+  make("summary","Translation methods and sources",guide);
 
   // ======================================
   // TRANSLATION RESEARCH GUIDE
@@ -3514,7 +3570,7 @@ comparisonFeedback.textContent = "";
   make(
     "h3",
     "2. Understanding Translation Differences",
-    details
+    guide
   );
 
   const methods = [
@@ -3564,7 +3620,7 @@ comparisonFeedback.textContent = "";
     const panel = make(
       "details",
       null,
-      details
+      guide
     );
 
     make("summary", title, panel);
@@ -3578,7 +3634,7 @@ comparisonFeedback.textContent = "";
   make(
     "h3",
     "3. Investigate the Selected Passage",
-    details
+    guide
   );
 
   const researchLinks = [
@@ -3627,7 +3683,7 @@ comparisonFeedback.textContent = "";
   ];
 
   researchLinks.forEach(([label, url]) => {
-    addSource(details, label, url);
+    addSource(guide, label, url);
   });
 
   // ======================================
@@ -3637,7 +3693,7 @@ comparisonFeedback.textContent = "";
   make(
     "h3",
     "4. Textual Accuracy and Research Integrity",
-    details
+    guide
   );
 
   const standards = [
@@ -3654,7 +3710,7 @@ comparisonFeedback.textContent = "";
     make(
       "p",
       "• " + statement,
-      details
+      guide
     );
   });
 
@@ -5183,7 +5239,7 @@ comparisonFeedback.textContent = "";
 
   return;
 }
-    if (key === "Cross-references") {
+    function advancedCross(details) {
   details.replaceChildren();
 
   const book = reference.book;
@@ -6221,9 +6277,7 @@ directions.forEach(direction => {
         "Do not invent citations or claim unsupported certainty."
       ].join(" ");
 
-      document.querySelector(
-        "#dbStudyResearch .db-study-research-header button"
-      )?.click();
+      window.dbHideVersePanel?.();
 
       api.open("Discover");
       api.investigatePassage({...reference,translation:dbTranslationSelect.value},"Cross-references",question,[destination]);
@@ -11335,10 +11389,6 @@ make(
     details
   );
 });
-});
-research.scrollIntoView({
-  behavior: "smooth",
-  block: "start"
 });
 }
 

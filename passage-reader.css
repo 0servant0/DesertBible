@@ -1,0 +1,65 @@
+/* The drawer owns its scroll position. The reader keeps the selected line in place. */
+#dbStudyReader { overflow-anchor:none }
+#dbStudyResearch { scroll-behavior:auto; scrollbar-gutter:stable }
+#dbStudyResearch .db-study-research-header { gap:6px; padding:8px 12px }
+#dbStudyResearch .db-study-research-header strong { letter-spacing:1px; font-size:11px }
+#dbStudyResearch .db-study-research-header button { padding:8px 12px; font-size:14px; white-space:normal }
+#db-return-verse:not([hidden]) {
+  position:fixed; z-index:290; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+  border:1px solid #bda473; border-radius:28px; background:#18251f; color:#f6e4bd;
+  box-shadow:0 4px 18px #0004; min-height:44px; padding:10px 16px;
+  max-width:75vw; font:600 14px/1.4 system-ui; cursor:pointer;
+}
+#dbStudyResearch #verseResearch > h2,
+#dbStudyResearch #verseResearch > h2 + p:not(.db-verse-actions *),
+#dbStudyResearch #verseResearch:not(.db-reading-tool) > #researchDetails,
+#dbStudyResearch #verseResearch.db-reading-tool > :not(#researchDetails,.db-topics-back) { display:none }
+#dbStudyResearch #verseResearch .db-verse-actions { margin:0; padding:0; background:none; border:0; color:var(--text) }
+#dbStudyResearch .db-verse-actions > blockquote.db-verse-preview { margin:8px 0; font:19px/1.6 Georgia,serif; color:var(--text); background:transparent }
+#dbStudyResearch .db-verse-actions > cite { color:var(--muted) }
+#dbStudyResearch #verseResearch .db-verse-paths { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0 }
+#dbStudyResearch #verseResearch .db-verse-paths button.category { min-height:55px; padding:10px; color:var(--text); text-align:left; border-radius:12px }
+#dbStudyResearch #verseResearch .db-verse-paths .category h3 { color:inherit; font:600 14px/1.4 system-ui; margin:0; white-space:normal }
+#dbStudyResearch #verseResearch .db-verse-paths .category :is(p,small) { display:none }
+#dbStudyResearch .db-topics-back { position:sticky; top:62px; z-index:1; background:var(--panel); color:var(--gold); min-height:44px; padding:8px 13px; border-radius:22px }
+#dbStudyResearch #researchDetails { padding:4px 0 40px; border:0; background:transparent; min-width:0 }
+#dbStudyResearch #researchDetails :is(h3,h4) { font:normal 24px/1.3 Georgia,serif; margin:18px 0 10px; color:var(--text) }
+#dbStudyResearch #researchDetails h4 { font-size:21px }
+#dbStudyResearch #researchDetails p { line-height:1.65; font-size:16px; white-space:pre-line; margin:9px 0 15px; color:var(--text) }
+#dbStudyResearch #researchDetails blockquote { font:19px/1.65 Georgia,serif; padding:0 0 0 14px; background:none; margin:14px 0 20px; border-left:2px solid var(--gold); color:var(--text) }
+#dbStudyResearch #researchDetails article { border-top:1px solid var(--line); padding:16px 0 }
+#dbStudyResearch #researchDetails :is(button,summary) { white-space:normal; overflow-wrap:anywhere; min-height:44px; cursor:pointer; margin:6px 0 }
+#dbStudyResearch #researchDetails a { display:block; color:var(--gold); margin:10px 0; font:14px/1.55 system-ui; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere }
+#dbStudyResearch .db-scholar { margin:16px 0; background:var(--panel2); border-radius:13px; padding:14px }
+#dbStudyResearch .db-scholar strong { color:var(--gold) }
+#dbStudyResearch #researchDetails footer { text-align:left; padding:14px 0; margin:14px 0; border-block:1px solid var(--line) }
+#dbStudyResearch #researchDetails footer p { font-size:14px }
+#dbStudyResearch #researchDetails .db-translation-grid { grid-template-columns:minmax(0,1fr)!important }
+#dbStudyResearch #researchDetails .db-translation-card { animation:none }
+#dbNavigator .db-research-article { max-width:820px; padding:clamp(16px,4vw,48px); margin:20px auto 80px }
+#dbNavigator .db-research-article h1 { font:normal clamp(31px,5vw,52px)/1.13 Georgia,serif; letter-spacing:-.025em; margin:10px 0 20px }
+#dbNavigator .db-research-body :is(h2,h3) { font:normal clamp(23px,3vw,30px)/1.3 Georgia,serif; margin:28px 0 10px }
+#dbNavigator .db-research-body .db-record-overview { display:block }
+#dbNavigator .db-research-body .db-record-overview section { background:none; border:0; padding:0; margin:0 0 20px }
+#dbNavigator .db-research-body p.db-record-description { font:clamp(18px,2vw,21px)/1.75 Georgia,serif; max-width:64ch; margin:0 auto 20px }
+#dbNavigator .db-result-preview h3 { font:normal clamp(22px,3vw,28px)/1.25 Georgia,serif; margin:8px 0 }
+#dbNavigator .db-result-preview > p { font:18px/1.6 Georgia,serif }
+@media(max-width:480px){
+  #dbStudyResearch .db-study-research-header strong {font-size:10px; max-width:100px}
+  #dbStudyResearch #verseResearch { padding:12px }
+}
+#dbStudyResearch #verseResearch .db-verse-paths button.category::before { display:none }
+#dbStudyResearch #verseResearch .db-verse-paths button.category[aria-pressed=true] { border-color:var(--gold) }
+#dbNavigator .db-research-article .db-article-end {
+  margin-top:36px; padding:20px 0 0; text-align:left; border-top:1px solid var(--dbn-line);
+}
+#dbNavigator .db-article-end small { display:block; margin-bottom:14px; color:var(--dbn-muted) }
+#dbNavigator .db-article-end button { margin:0 8px 8px 0; min-height:44px }
+#dbStudyResearch .db-scholar button { padding:8px 12px }
+#dbStudyResearch #verseResearch .db-topics-back:focus-visible,
+#dbStudyResearch #verseResearch button:focus-visible,
+#db-return-verse:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+#dbStudyResearch #researchDetails .db-scholar p { white-space:pre-line }
+#dbStudyResearch #researchDetails .db-translation-card { padding:12px; overflow-wrap:anywhere }
+#dbStudyResearch #researchDetails .db-translation-card details { min-width:0 }
+#dbStudyResearch #researchDetails .db-translation-card summary { line-height:1.55 }

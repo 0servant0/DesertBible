@@ -4357,7 +4357,9 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       });
 
       datePanel.before(overviewTitle,overview);
-      const tools = make("div", null, body);
+      const toolkit=make("details",null,body);
+      make("summary","Save, highlight or listen",toolkit);
+      const tools = make("div", null, toolkit);
       tools.className = "db-research-actions";
       const feedback = make("p", "", body);
       feedback.setAttribute("role", "status");
@@ -4435,6 +4437,11 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       if (getCategories().some(category => normalize(category.title) === normalize(item.category))) {
         button(body, "Open " + item.category + " workspace", () => openCategoryWorkspace(item.category));
       }
+      const end=make("footer",null,article);
+      end.className="db-article-end";
+      make("small","DesertBible · "+item.category+" · "+item.id,end);
+      button(end,"↑ Back to article",()=>{title.focus({preventScroll:true});title.scrollIntoView({block:"center"});});
+      button(end,back.textContent,()=>back.click());
       renderTesterFeedback(body, item);
       requestAnimationFrame(() => { if (title.isConnected) title.focus({ preventScroll: true }); });
     }

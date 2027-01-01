@@ -287,24 +287,54 @@
     let readerLoading = false;
     let resumeProtected = Boolean(settings.lastPassage);
 
-function closeResearch(restoreFocus = true) {
-  research.classList.remove("db-drawer-open");
-
-  research.hidden = true;
-
-  workspace.classList.add("db-research-closed");
-
-  if (restoreFocus && selectedVerse?.isConnected && !scripture.classList.contains("hidden")) {
-    selectedVerse.focus({ preventScroll: true });
-  }
-  selectedVerse?.setAttribute("aria-pressed", "false");
-}
-
-    button(
-      researchHeader,
-      "Close",
-      () => closeResearch()
-    );
+    let origin=null;
+    const returnButton=button(document.body,"",returnToPassage);
+    returnButton.id="db-return-verse";
+    returnButton.hidden=true;
+    function updateReturn() {
+      if(!origin || !research.hidden) {returnButton.hidden=true;return;}
+      const rect=origin.node?.getClientRects()[0];
+      returnButton.hidden=!!rect && rect.bottom>140 && rect.top<innerHeight-60;
+    }
+    function preserve(node,top) {
+      if(!node?.getClientRects().length) return;
+      const delta=node.getBoundingClientRect().top-top;
+      if(Math.abs(delta)>1) window.scrollBy({top:delta,behavior:"instant"});
+    }
+    function closeResearch(restoreFocus = true) {
+      const top=selectedVerse?.getBoundingClientRect().top;
+      research.classList.remove("db-drawer-open");
+      research.hidden=true;
+      workspace.classList.add("db-research-closed");
+      if(restoreFocus && selectedVerse?.isConnected && !scripture.classList.contains("hidden")) {
+        preserve(selectedVerse,top);
+        selectedVerse.focus({preventScroll:true});
+      }
+      selectedVerse?.setAttribute("aria-pressed","false");
+      updateReturn();
+    }
+    async function returnToPassage() {
+      if(!origin) return;
+      const saved=origin;
+      closeResearch(false);
+      if(!saved.node?.isConnected || !saved.node.getClientRects().length) {
+        await window.DesertBibleNavigator.openScripture(saved.ref,{openResearch:false});
+      }
+      if(origin!==saved) return;
+      const r=saved.ref;
+      const target=Array.from(verses.querySelectorAll(".verse[data-verse]")).find(node=>
+        node.dataset.book===r.book && +node.dataset.chapter===+r.chapter && +node.dataset.verse===+r.verse);
+      if(!target) {updateReturn();return;}
+      preserve(target,saved.top>=120 && saved.top<innerHeight-46 ? saved.top : innerHeight*.4);
+      target.focus({preventScroll:true});
+      rememberPassage(r);
+      origin=null;
+      updateReturn();
+    }
+    window.dbHideVersePanel=()=>closeResearch(false);
+    const read=button(researchHeader,"Return to verse",returnToPassage);
+    window.addEventListener("scroll",updateReturn,{passive:true});
+    window.addEventListener("resize",updateReturn);
     research.hidden = true;
     workspace.classList.add("db-research-closed");
 
@@ -744,6 +774,8 @@ function closeResearch(restoreFocus = true) {
   make("cite", `${passage} · ${translation}`, section);
   window.DesertBibleContext.mount(section, reference, translation);
 
+  const grid=panel.querySelector(".db-verse-paths");
+  if(grid) section.append(grid);
   const actions = make(
     "div", null, section, "db-verse-action-grid"
   );
@@ -874,6 +906,13 @@ function closeResearch(restoreFocus = true) {
             '.verse[aria-pressed="true"]'
           );
 
+          const top=selectedVerse?.getBoundingClientRect().top ?? innerHeight*.4;
+          origin={node:selectedVerse,ref:{...reference,translation:currentTranslation()},top};
+          const verseLabel=formatReference(reference);
+          read.textContent="Return · "+verseLabel;
+          returnButton.textContent="← "+verseLabel;
+          returnButton.setAttribute("aria-label","Return to "+verseLabel);
+          returnButton.hidden=true;
           if (settings.readingMode) {
             settings.readingMode = false;
             applySettings();
@@ -891,6 +930,7 @@ workspace.classList.remove("db-research-closed");
             "db-drawer-open"
           );
 
+          preserve(selectedVerse,top);
           research.scrollTop = 0;
 
           resumeProtected = false;
