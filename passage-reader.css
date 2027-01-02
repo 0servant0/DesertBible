@@ -63,3 +63,72 @@
 #dbStudyResearch #researchDetails .db-translation-card { padding:12px; overflow-wrap:anywhere }
 #dbStudyResearch #researchDetails .db-translation-card details { min-width:0 }
 #dbStudyResearch #researchDetails .db-translation-card summary { line-height:1.55 }
+
+/* A single reading measure, shared by every library record. */
+#dbNavigator.db-reading-paper > [role=status]:not(:focus) {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+#dbNavigator.db-reading-paper .db-research-library {
+  width:min(100%, 820px); margin-inline:auto; padding:clamp(6px,2vw,24px);
+  box-sizing:border-box;
+}
+#dbNavigator.db-reading-paper .db-research-back {
+  background:transparent; border:0; color:var(--dbn-muted); margin:0 0 20px; padding:0;
+}
+#dbNavigator.db-reading-paper .db-research-article {
+  display:block; max-width:none; padding:0 0 30px; margin:0; border:0; box-shadow:none;
+  border-radius:0; background:none; color:var(--dbn-text); overflow-wrap:anywhere;
+}
+#dbNavigator .db-research-article .db-paper-title {
+  display:block; position:static; background:none; padding:0 0 clamp(24px,4vw,40px);
+  border:0; border-bottom:1px solid var(--dbn-line); text-align:left;
+}
+#dbNavigator .db-paper-title small, #dbNavigator .db-paper-title h2 {
+  display:flex; align-items:center; gap:13px; text-transform:uppercase;
+  font:600 12px/1.5 system-ui; letter-spacing:.14em; color:var(--dbn-gold);
+}
+#dbNavigator .db-paper-title small::after { content:""; height:1px; background:var(--dbn-line); flex:1 }
+#dbNavigator .db-paper-title h1 {
+  font:normal clamp(36px,5.4vw,62px)/1.08 Georgia,serif; margin:18px 0 32px;
+  letter-spacing:-.035em; text-wrap:balance; color:var(--dbn-text);
+}
+#dbNavigator .db-paper-title h2 { margin:0 0 10px }
+#dbNavigator .db-paper-title h2::before { content:""; width:28px; height:2px; background:currentColor }
+#dbNavigator .db-paper-title p.db-paper-lead {
+  font:normal clamp(21px,2.5vw,27px)/1.5 Georgia,serif; color:var(--dbn-text);
+  margin:0; white-space:pre-line; text-wrap:pretty;
+}
+#dbNavigator.db-reading-paper .db-research-body {
+  display:block; margin:28px 0; padding:0; background:none;
+}
+#dbNavigator.db-reading-paper .db-research-body :is(p,li) {
+  font:normal max(18px,1.06em)/1.72 Georgia,serif; color:var(--dbn-text);
+  max-width:100%; margin:0 0 1em; text-wrap:pretty;
+}
+#dbNavigator.db-reading-paper .db-research-body h2 {
+  border:none; padding:0; margin:1.5em 0 .45em; color:var(--dbn-text);
+  font:normal clamp(24px,3vw,31px)/1.2 Georgia,serif; letter-spacing:-.015em;
+}
+#dbNavigator.db-reading-paper .db-research-body strong {
+  font:600 .84em/1.6 system-ui; color:var(--dbn-gold);
+}
+#dbNavigator .db-paper-sources { padding-left:1.35em; margin:1.2em 0 2em }
+#dbNavigator .db-paper-sources li::marker {color:var(--dbn-gold)}
+#dbNavigator .db-paper-sources small { display:block; color:var(--dbn-muted); font:13px/1.5 system-ui }
+#dbNavigator .db-paper-passages { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; margin-bottom:28px }
+#dbNavigator .db-paper-passages button,#dbNavigator .db-paper-related button {
+  display:block; padding:6px 0; margin:0; border:none; background:none; text-align:left;
+  text-decoration:underline; text-underline-offset:5px; color:var(--dbn-gold); white-space:normal;
+}
+#dbNavigator.db-reading-paper .db-research-body > details {
+  padding:0; margin:0; border:none; border-top:1px solid var(--dbn-line); border-radius:0; background:none;
+}
+#dbNavigator.db-reading-paper .db-research-body > details > summary { padding:15px 0; font:500 16px/1.5 system-ui }
+#dbNavigator.db-reading-paper .db-research-body > details[open] {padding-bottom:18px}
+#dbNavigator.db-reading-paper .db-article-end {margin:0; padding:20px 0 36px}
+#dbNavigator.db-reading-paper .db-paper-title h1[tabindex="-1"]:focus {
+  outline:none !important; text-decoration-color:var(--dbn-gold)
+}
+#dbNavigator.db-reading-paper .db-paper-title:focus-within small::after { background:var(--dbn-gold) }
+#dbNavigator.db-reading-paper .db-research-back { margin-bottom:12px }
+#dbNavigator.db-reading-paper .db-workspace-navigation { margin-bottom:90px }

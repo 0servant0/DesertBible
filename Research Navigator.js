@@ -4309,54 +4309,82 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       back.className = "db-research-back";
       const article = make("article", null, parent);
       article.className = "db-research-article";
-      const eras=eraForRecord(item,items,typeof bibleChapterCounts==="object"?bibleChapterCounts:{});
-      if(eras.length){const scene=make("div",null,article);scene.className="db-record-scene";journeyArt(scene,eras[0]);make("small","Timeline connections · "+eras.map(era=>era.title).join(" · ")+" · Artistic illustration",scene);}
-      if(researchState.passage){const ref=researchState.passage;button(article,"← Return to "+ref.book+" "+ref.chapter+(ref.verse?":"+ref.verse:""),()=>openScripture(ref,{openResearch:true}));}
-      make("small", item.category, article).className = "db-research-kicker";
-      const title = make("h1", item.title, article);
-      title.tabIndex = -1;
-      const meta = make("div", null, article);
-      meta.className = "db-research-meta";
-      make("span", item.evidenceType || item.kind || "Research record", meta);
-      make("span", (item.citations?.length || 0) + " listed citations", meta);
-      make("span", item.sourceReview?.status === "scope-checked" ? "Scoped source check · not independently reviewed" : "Not independently reviewed", meta);
-      const body = make("div", null, article);
-      body.className = "db-research-body";
-      if (item.sourceReview?.status === "scope-checked") {
-        const review = make("section", null, body); review.className = "db-research-source";
-        make("h2", "What the checked sources establish", review);
-        make("p", item.sourceReview.scope, review);
-        make("small", `Checked ${item.sourceReview.checkedOn} · scoped review, not independent verification of the entire record`, review);
-      } else make("p", "This record has not been independently reviewed. Check the sources and limits below.", body);
-      const chronology = window.DesertBibleChronology;
-      const timing = chronology.classify(item);
-      const periodInfo = chronology.periods.find(p => p.id === timing.period);
-      const datePanel = make("details", null, body);
-      datePanel.className = "db-record-dating";
-      make("summary", "Date & historical setting", datePanel);
-      make("small", periodInfo.label, datePanel);
-      make("p", timing.date || "No historical date is supplied. This record is organized by subject.", datePanel);
-      make("small", timing.kind + " · Period placement is an editorial guide, not proof of the date.", datePanel);
-      if (timing.check) {
-        const checked = make("div", null, datePanel); checked.className = "db-research-source";
-        make("strong", "Chronology reference checked", checked);
-        make("p", timing.check.scope, checked);
-        const link = make("a", timing.check.title + " ↗", checked);
-        link.href = timing.check.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-        make("small", "Checked " + timing.check.checkedOn + " · date and identification only, not every claim.", checked);
+      const doc=window.DesertBibleArticle.compose(item);
+      const header=make("header",null,article);
+      header.className="db-paper-title";
+      make("small",item.category,header);
+      const title=make("h1",item.title,header);
+      title.tabIndex=-1;
+      if(doc.lead){
+        make("h2",doc.label,header);
+        make("p",doc.lead,header).className="db-paper-lead";
       }
-      if (/Theology|Prophecy|Literary analysis|Scholarly commentary/.test(item.category)) {
-        make("p", "Reading lens: this subject includes interpretation, commentary or literary analysis. A Scripture connection is not independent historical corroboration.", datePanel);
+      const body=make("div",null,article);
+      body.className="db-research-body";
+      const prose=(text,parent=body)=>{
+        const lines=text.split(/\s+\|\s+|\n/).map(line=>line.trim()).filter(Boolean);
+        if(lines.length>1 && lines.every(line=>/^(?:•|\d+[–:\-])/.test(line))){
+          const list=make("ul",null,parent);
+          lines.forEach(line=>make("li",line.replace(/^•\s*/,""),list));
+        } else make("p",text,parent);
+      };
+      for(const part of doc.sections){
+        if(part.heading && part.text.length<90 && !part.text.includes("\n")){
+          const paragraph=make("p",null,body);
+          make("strong",part.heading+" · ",paragraph);
+          paragraph.append(part.text);
+        } else {
+          if(part.heading)make("h2",part.heading,body);
+          prose(part.text);
+        }
       }
-      const overviewTitle = make("h2", "Overview", body);
-      const overview = make("div", null, body); overview.className = "db-record-overview";
-      chronology.sections(item.text || item.description).forEach(part => {
-        const block=make("section",null,overview);
-        if(part.heading)make("h3",part.heading,block);
-        make("p",part.text,block).className="db-record-description";
-      });
-
-      datePanel.before(overviewTitle,overview);
+      if(doc.date||doc.origin||doc.check){
+        make("h2","Historical setting",body);
+        if(doc.date && doc.origin && doc.date.length+doc.origin.length<110){
+          prose(doc.date+" · "+doc.origin);
+        } else {
+          if(doc.date) prose(doc.date);
+          if(doc.origin) prose(doc.origin);
+        }
+        if(doc.check){
+          prose(doc.check.scope);
+          const link=make("a",doc.check.title+" ↗",body);
+          link.href=doc.check.url;
+          link.target="_blank";link.rel="noopener noreferrer";
+        }
+      }
+      if(doc.scope){
+        make("h2","What the source establishes",body);
+        prose(doc.scope);
+      }
+      if(doc.limits.length){
+        make("h2","How to interpret the evidence",body);
+        doc.limits.forEach(text=>prose(text));
+      }
+      const counts=typeof bibleChapterCounts==="object"?bibleChapterCounts:{};
+      if(doc.passages.length){
+        make("h2","Connected Scripture",body);
+        const refs=make("div",null,body);
+        refs.className="db-paper-passages";
+        for(const value of doc.passages){
+          const ref=parseResearchRange(value,counts);
+          if(ref) button(refs,value,()=>openScripture(ref));
+          else make("span",value,refs);
+        }
+      }
+      if(doc.sources.length){
+        make("h2","Sources",body);
+        const list=make("ol",null,body);
+        list.className="db-paper-sources";
+        for(const source of doc.sources){
+          const entry=make("li",null,list);
+          const link=make("a",source.title+" ↗",entry);
+          link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";
+          const status=source.reviewStatus==="scope-checked"?"Checked for the stated claim":
+            source.linkKind==="general research lead"?"General collection":"Listed reference · unchecked";
+          make("small",status,entry);
+        }
+      }
       const toolkit=make("details",null,body);
       make("summary","Save, highlight or listen",toolkit);
       const tools = make("div", null, toolkit);
@@ -4387,62 +4415,33 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         noteFeedback.textContent = result;
         if (result.startsWith("Saved in")) note.value = "";
       });
-      const fields = [["Origin & provenance", item.provenance],
-        ["Why it matters", item.significance], ["What the evidence cannot establish", item.limitations]];
-      fields.forEach(([label, value]) => {
-        if (!value && label !== "What the evidence cannot establish") return;
-        make("h2", label, body);
-        make("p", value || "Specific limitations have not been documented. Do not infer that none exist.", body);
-      });
-
-      make("h2", "Sources & citations", body);
-      make("p", "These links are supplied by the research record. Their presence does not establish that a source supports every claim.", body);
-      (item.citations || []).forEach(source => {
-        let url;
-        try { url = new URL(source.url); } catch (_) { return; }
-        if (url.protocol !== "https:") return;
-        const sourceCard = make("div", null, body);
-        sourceCard.className = "db-research-source";
-        const link = make("a", source.title, sourceCard);
-        link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
-        make("small", url.hostname + " · Opens in a new tab", sourceCard);
-        make("small", source.reviewStatus === "scope-checked" ? "Specific source checked" : source.linkKind === "general research lead" ? "General research lead — not direct evidence" : "Reference not yet checked", sourceCard);
-        if (source.sourceType) make("small", source.sourceType, sourceCard);
-      });
-      if (!item.citations?.length) make("p", "No individual citation is listed. Treat this as a starting point, not established evidence.", body);
-
-      make("h2", "Scripture connections", body);
-      const refs = make("div", null, body);
-      refs.className = "db-research-actions";
-      const counts = typeof bibleChapterCounts === "object" ? bibleChapterCounts : {};
-      (item.passages || []).forEach(value => {
-        String(value).split(";").forEach(segment => {
-          const reference = parseResearchRange(segment, counts);
-          if (reference) button(refs, segment.trim() + " ↗", () => openScripture(reference));
-          else make("p", segment.trim(), refs);
-        });
-      });
-      if (!item.passages?.length) make("p", "No specific Scripture connection is documented.", body);
       const ranges = recordRanges(item, counts);
       const related = items.filter(other => other.id !== item.id && other.category !== item.category &&
         recordRanges(other, counts).some(r => ranges.some(a => researchRangeOverlap(a, r))))
         .sort((a, b) => Number(Boolean(b.citations?.length)) - Number(Boolean(a.citations?.length))).slice(0, 6);
-      if (related.length) {
-        make("h2", "Continue investigating", body);
-        make("p", "Records from other subjects with overlapping listed Scripture references. This is a textual connection, not proof of a historical relationship.", body);
-        const list = make("div", null, body);
-        list.className = "db-research-related";
-        related.forEach(other => button(list, other.title + " · " + other.category, () => openResearchRecord(other.id)));
+      if(related.length){
+        const list=make("details",null,body);
+        list.className="db-paper-related";
+        make("summary","Related reading",list);
+        make("small","These records reference overlapping passages.",list);
+        related.forEach(other=>button(list,other.title,()=>openResearchRecord(other.id)));
       }
-      if (getCategories().some(category => normalize(category.title) === normalize(item.category))) {
-        button(body, "Open " + item.category + " workspace", () => openCategoryWorkspace(item.category));
+      if(researchState.passage){
+        const ref=researchState.passage;
+        button(body,"← Return to "+verseLabel(ref),()=>openScripture(ref,{openResearch:true}));
       }
+      if(getCategories().some(c=>normalize(c.title)===normalize(item.category))){
+        button(toolkit,"Explore "+item.category,()=>openCategoryWorkspace(item.category));
+      }
+      const feedbackPanel=make("details",null,body);
+      make("summary","Suggest a correction",feedbackPanel);
+      renderTesterFeedback(feedbackPanel,item);
       const end=make("footer",null,article);
       end.className="db-article-end";
       make("small","DesertBible · "+item.category+" · "+item.id,end);
       button(end,"↑ Back to article",()=>{title.focus({preventScroll:true});title.scrollIntoView({block:"center"});});
       button(end,back.textContent,()=>back.click());
-      renderTesterFeedback(body, item);
+
       requestAnimationFrame(() => { if (title.isConnected) title.focus({ preventScroll: true }); });
     }
 
@@ -5635,6 +5634,9 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       }
       study.onchange=()=>{if(study.value) open(study.value);};
       navigation.hidden = !!studyUI.editor && currentTab==="Notebook";
+      const paper=content.querySelector(".db-research-article");
+      root.classList.toggle("db-reading-paper",!!paper);
+      if(paper) paper.after(navigation);
     }
 
     // A full-bleed opening is reserved for the three landing pages. Record
