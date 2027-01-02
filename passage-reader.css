@@ -140,3 +140,7 @@
 #dbStudyResearch .db-reading-map {margin:16px 0;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);line-height:1.6}
 #dbStudyResearch .db-reading-map summary {cursor:pointer;font:600 15px/1.5 system-ui;padding:10px 0;color:var(--gold)}
 #dbStudyResearch .db-reading-map .db-focus-verse {border-inline-start:3px solid var(--gold);padding-inline-start:12px;font-weight:600}
+#dbStudyResearch .db-scholar small {display:block;margin-top:4px;color:var(--muted);line-height:1.5}
+#dbStudyResearch .db-scholar a,#dbStudyResearch .db-more-scholars a {display:block;margin-top:12px;text-underline-offset:4px}
+#dbStudyResearch .db-more-scholars summary {cursor:pointer;color:var(--gold);padding:12px 0;font:600 15px/1.45 system-ui}
+#dbStudyResearch .db-more-scholars details {border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}

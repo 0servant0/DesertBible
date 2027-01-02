@@ -14087,26 +14087,8 @@ if (workspace === null) return;
 
   function commentaryURL(source) {
 
-    if (source.url) return source.url;
-
-    const book = currentBook()[1];
-
-    const chapter = $("scChapter").value || "1";
-
-    const verse = $("scVerse").value;
-
-    if (!verse) {
-
-      return "https://biblehub.com/commentaries/" +
-        source.id + "/" + book + "/" +
-        chapter + ".htm";
-
-    }
-
-    return "https://biblehub.com/commentaries/" +
-      source.id + "/" + book + "/" +
-      chapter + "-" + verse + ".htm";
-
+    if (source.url && !["calvin","haydock","spurgeon"].includes(source.id)) return source.url;
+    return window.DBCommentary.chapterLink(source.id,currentBook()[0],$("scChapter").value||"1");
   }
 
   function comprehensiveURL() {

@@ -212,16 +212,49 @@
   }
 
   async function notes(ref,ids,get) {
-    const url="https://bible.helloao.org/api/c/adam-clarke/"+ids[ref.book]+"/"+ref.chapter+".simple.json";
-    const data=await get(url);
-    if(data.commentary?.id!=="adam-clarke"||data.book?.id!==ids[ref.book]||Number(data.chapter?.number)!==+ref.chapter) return null;
-    const text=data.chapter.content.find(item=>item.type==="verse"&&Number(item.number)===+ref.verse)?.text?.trim();
-    return text?{url,text}:null;
+    const api=window.DBCommentary,code=ids[ref.book];
+    const sources=api.sources(code);
+    const fetchNote=source=>api.lookup(source,ref,code,get).catch(()=>null);
+    if(!sources.length)return null;
+    const first=await fetchNote(sources[0]);
+    const others=onNote=>Promise.all(sources.slice(1).map(async source=>{
+      const result=await fetchNote(source);
+      if(result&&onNote)onNote(result);
+      return result;
+    })).then(rows=>rows.filter(Boolean));
+    if(first)return {...first,others};
+    const [fallback,...rest]=await others();
+    return fallback?{...fallback,others:async onNote=>rest.forEach(onNote)}:null;
   }
   function quote(parent,note,ref) {
-    if(!note) return;
+    if(!note)return;
+    displayNote(parent,note,ref);
+    const more=add(parent,"details",null,"db-more-scholars");
+    add(more,"summary","Compare scholars on "+label(ref));
+    const status=add(more,"p","Loading commentary…");
+    more.ontoggle=async()=>{
+      if(!more.open)return;
+      more.ontoggle=null;
+      const list=add(more,"div");
+      const directory=add(more,"details");
+      add(directory,"summary","More chapter commentaries");
+      const authors=[["ellicott","Ellicott"],["pulpit","The Pulpit Commentary"],["poole","Matthew Poole and contributors"],["wesley","John Wesley"],["haydock","Haydock Catholic Bible Commentary"]];
+      if(ref.book==="Psalms")authors.push(["spurgeon","Spurgeon · The Treasury of David"]);
+      if(window.DBCommentary.sources(window.DBCommentary.books[ref.book]).some(s=>s.scope==="nt"))authors.push(["meyer","Meyer"],["vincent","Vincent’s Word Studies"]);
+      for(const [id,name] of authors)link(directory,name+" · "+ref.book+" "+ref.chapter,window.DBCommentary.chapterLink(id,ref.book,ref.chapter));
+      link(more,"Compare editions on Bible Hub",window.DBCommentary.compare(ref.book,ref.chapter,ref.verse));
+      await note.others(item=>{
+        const panel=add(list,"details");
+        add(panel,"summary",item.source.name);
+        displayNote(panel,item,ref);
+      });
+      status.remove();
+    };
+  }
+  function displayNote(parent,note,ref) {
     const aside=add(parent,"aside",null,"db-scholar");
-    add(aside,"strong","Adam Clarke · "+label(ref));
+    add(aside,"strong",note.source.name+" · "+ref.book+" "+ref.chapter+":"+range(note.start,note.end));
+    add(aside,"small",note.source.work);
     const text=add(aside,"p",note.text);
     if(note.text.length>440) {
       const short=note.text.slice(0,420).replace(/\s+\S*$/,"")+"…";
@@ -237,7 +270,7 @@
         if(open) aside.scrollIntoView({block:"nearest"});
       };
     }
-    link(aside,"Commentary and Critical Notes on the Bible · Chapter source",note.url);
+    link(aside,"Read chapter commentary",note.url);
   }
   async function cross(parent,ref,refs,ids,get) {
     const status=add(parent,"p","Opening connected passages…");
@@ -272,7 +305,11 @@
         } else add(article,"p","The complete range is unavailable in this edition.");
         const commentary=add(article,"div");
         notes(r,ids,get).then(note=>{
-          if(!note || !commentary.isConnected) return;
+          if(!commentary.isConnected)return;
+          if(!note){
+            link(commentary,"Compare commentaries on "+label(r),window.DBCommentary.compare(r.book,r.chapter,r.verse));
+            return;
+          }
           const drawer=commentary.closest("#dbStudyResearch");
           const before=commentary.getBoundingClientRect();
           const above=drawer && before.bottom<drawer.getBoundingClientRect().top;
@@ -294,7 +331,7 @@
     link(footer,"OpenBible.info cross-references via HelloAO","https://www.openbible.info/labs/cross-references/");
     link(footer,"CC BY 4.0 · ranked and grouped","https://creativecommons.org/licenses/by/4.0/");
     link(footer,"Berean Standard Bible","https://berean.bible/");
-    link(footer,"Adam Clarke’s chapter outlines","https://bible.helloao.org/api/c/adam-clarke/complete.simple.json");
+    link(footer,"Compare commentaries on "+label(ref),window.DBCommentary.compare(ref.book,ref.chapter,ref.verse));
     link(footer,"World English Bible","https://ebible.org/engwebp/");
   }
   window.DBPassageReader={context,links,reason,explain,renderConnection,evidence,connectionInEdition,references,notes,quote,cross};
