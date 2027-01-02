@@ -145,7 +145,7 @@
         add(setting,"p",field(chapter,"Historical setting"));
       }
       add(setting,"small","Book background · "+ref.book);
-      add(setting,"p",history.date+" "+field(history,"Historical background"));
+      add(setting,"p",field(history,"Historical background")+" "+history.date);
       add(setting,"small","Audience · Historical interpretation");
       add(setting,"p",field(history,"Audience"));
       const authorship=field(history,"Authorship");
@@ -162,6 +162,11 @@
         seen.add(entry.scope);
         evidence ||= row("Historical evidence");
         add(evidence,"small",(entry.exact?"Passage":"Wider context")+" · "+entry.match);
+        const meaning=window.DBPassageReader.evidence(entry.scope);
+        if(meaning){
+          add(evidence,"p",meaning);
+          add(evidence,"small","Source and limits");
+        }
         add(evidence,"p",entry.scope);
         for(const source of entry.sources) {
           const a=add(evidence,"a",source.title+" ↗");

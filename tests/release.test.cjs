@@ -277,7 +277,7 @@ test("fresh visits autoplay; only an explicit pause persists during navigation",
   assert.match(css,/animation-play-state:paused/);
   assert.match(css,/#dbNavigator\[data-theme="contrast"\] \.db-live-scene/);
   assert.ok(read("index.html").includes("Experience.css?v=21"));
-  assert.ok(read("index.html").includes("Navigator.js?v=53"));
+  assert.ok(read("index.html").includes("Navigator.js?v=54"));
 });
  
 test("living art draws original images with continuous scene motion and pauses correctly",()=>{

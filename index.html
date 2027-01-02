@@ -322,14 +322,14 @@ footer {
 <script defer src="./DesertBible%20Chronology.js?v=1"></script>
 <script defer src="./Search%20Answers.js?v=1"></script>
 <script defer src="./Research%20Article.js?v=1"></script>
-<script defer src="./Research%20Navigator.js?v=53"></script>
+<script defer src="./Research%20Navigator.js?v=54"></script>
 <script defer src="./DesertBible%20Foundation.js?v=5"></script>
- <script defer src="./DesertBible%20Integrity.js?v=4"></script>
-<script defer src="./DesertBible%20Prophecy.js?v=2"></script>
+ <script defer src="./DesertBible%20Integrity.js?v=5"></script>
+<script defer src="./DesertBible%20Prophecy.js?v=3"></script>
 <link rel="stylesheet" href="./prophecy.css?v=2">
-<script defer src="./Reading%20Context.js?v=1"></script>
-<script defer src="./Passage%20Reader.js?v=1"></script>
-<link rel="stylesheet" href="./passage-reader.css?v=2">
+<script defer src="./Reading%20Context.js?v=2"></script>
+<script defer src="./Passage%20Reader.js?v=2"></script>
+<link rel="stylesheet" href="./passage-reader.css?v=3">
 <script defer src="./DesertBible%20Study.js?v=10"></script>
   <script defer src="./DesertBible%20Literary%20Lens.js?v=4"></script>
 <script>
@@ -1961,28 +1961,11 @@ button.setAttribute("aria-pressed", "true");
 
           wordDetails.replaceChildren();
           requestAnimationFrame(()=>{if(wordDetails.isConnected) drawer.scrollTop+=wordDetails.getBoundingClientRect().top-drawer.getBoundingClientRect().top-110;});
-          make("h4", `Word ${index + 1} — ${passage}`, wordDetails);
-          make("p", `Original form: ${word.text || "Not supplied"}`, wordDetails);
-          make(
-            "p",
-            `Transliteration: ${word.transliteration || "Not supplied"}`,
-            wordDetails
-          );
-          make(
-            "p",
-            `English gloss: ${word.gloss || "Not supplied"}`,
-            wordDetails
-          );
-          make(
-            "p",
-            `Language: ${word.language || "Not specified"}`,
-            wordDetails
-          );
-          make(
-            "p",
-            `Grammatical parsing: ${word.parsingFull || word.parsing || "Not supplied by this dataset"}`,
-            wordDetails
-          );
+          make("h4",word.text || "Word "+(index+1),wordDetails);
+          if(word.gloss) make("p","In this verse, the Berean interlinear renders this word as “"+word.gloss+"”." ,wordDetails);
+          for(const [name,value] of [["Transliteration",word.transliteration],["Language",word.language],["Grammar",word.parsingFull||word.parsing]]) {
+            if(value) make("p",name+" · "+value,wordDetails);
+          }
 
           const wordActions = make("div", undefined, wordDetails);
 
@@ -2058,7 +2041,7 @@ researchDirections.forEach(direction => {
 
 make(
   "p",
-  "A word's meaning depends on grammar, literary context and usage. A Strong's identifier or English gloss alone does not establish its meaning.",
+  "Read the word in its sentence. Grammar shows how it relates to the words around it, and the lexicon gives its wider range of meanings.",
   wordDetails
 ).className = "db-language-principle";
 
@@ -2609,8 +2592,15 @@ make(
             const section=make("article",null,node);
             make("small",entry===context?"Book overview":"Chapter context",section);
             make("h4",entry.title,section);
+            const parts=window.DesertBibleChronology.sections(entry.description);
+            const lead=parts.find(p=>/^(Historical setting|Historical background|Major themes|Literary observations)$/i.test(p.heading)) || parts[0];
+            if(lead) make("p",lead.text,section).className="db-finding-lead";
+            for(const part of parts) {
+              if(part===lead) continue;
+              if(part.heading) make("strong",part.heading,section);
+              make("p",part.text,section);
+            }
             if(entry.date) make("p",entry.date,section);
-            for(const para of entry.description.split(/\n\n/)) make("p",para,section);
             if(entry.limitations) make("p",entry.limitations,section);
             for(const c of entry.citations||[]) if(c.url.startsWith("https://")) link(section,c.title+" ↗",c.url);
           }
@@ -2694,6 +2684,11 @@ make(
           card.className = "db-checked-finding";
           make("small",(entry.exact ? "Passage connection · " : "Broader chapter context · ")+entry.match,card);
           make("h4",entry.title,card);
+          const takeaway=tools.evidence(entry.scope);
+          if(takeaway) {
+            make("p",takeaway,card).className="db-finding-lead";
+            make("strong","Source and limits",card);
+          }
           make("p",entry.scope,card);
           for (const source of entry.sources) link(card,source.title+" ↗",source.url);
         }
@@ -2833,7 +2828,7 @@ if (key === "Translation comparison") {
 
   make(
     "p",
-    "Compare the wording below. Open an edition for its full chapter and source notes.",
+    "Compare how each edition expresses the same thought. A change in a verb or image can bring a different detail into focus.",
     details
   );
 
@@ -5599,7 +5594,7 @@ comparisonFeedback.textContent = "";
     ],
     [
       "Interpretive Caution",
-      "A cross-reference indicates a proposed relationship. It does not automatically establish identical meaning, authorial intention or prophetic fulfillment."
+      "Cross-references help you follow a theme, trace a quotation or compare two accounts. The surrounding text helps identify the kind of connection."
     ]
   ];
 
@@ -6209,11 +6204,15 @@ connector.setAttribute("aria-hidden", "true");
 
 make("strong", title, relationship);
 
-make(
-  "p",
-  "These passages are connected by the cross-reference dataset. The nature and significance of their relationship require contextual investigation.",
-  comparisonBody
-);
+const comparisonNote=make("div",null,comparisonBody);
+window.DesertBibleAnswers.load(bibleChapterCounts).then(index=>{
+  if(!comparisonNote.isConnected) return;
+  const args=tools.connectionInEdition(reference,ref,bookIds,index);
+  if(args) {
+    make("small","World English Bible comparison",comparisonNote);
+    tools.renderConnection(comparisonNote,...args);
+  }
+}).catch(()=>{});
 
 const directions = [
   {
@@ -6288,7 +6287,7 @@ directions.forEach(direction => {
 
 make(
   "p",
-  "Research principle: Scripture should be interpreted within its literary and historical context. A cross-reference alone does not establish identical meaning or authorial intention.",
+  "Read each verse in its paragraph to see how the writer develops the idea.",
   comparisonBody
 ).className = "db-connection-principle";
 

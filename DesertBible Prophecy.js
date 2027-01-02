@@ -52,6 +52,21 @@
       "Matthew 11:5 echoes Isaiah’s images and the good news of Isaiah 61:1. This is an allusion. Matthew does not introduce it as a direct quotation.",48]
   ];
 
+  const significance={
+    "Immanuel":"Matthew uses the name Immanuel, meaning God with us, to explain what Jesus’ birth means for his readers.",
+    "A ruler from Bethlehem":"The birthplace links Jesus to David’s hometown and to the promise of a ruler who will care for Israel like a shepherd.",
+    "Called out of Egypt":"Matthew presents Jesus as sharing Israel’s story. The journey through Egypt becomes a way to understand what it means for Jesus to be God’s Son.",
+    "Rachel’s tears":"Rachel’s voice gives the grieving families of Bethlehem a place in Israel’s longer story of loss and hope.",
+    "The king arrives in humility":"The donkey tells the crowd what kind of king is arriving. The next verse in Zechariah describes peace replacing weapons of war.",
+    "The king enters Jerusalem":"John shows the disciples looking back after Jesus’ glorification and recognizing the meaning of his humble entrance.",
+    "Dividing the garments":"John uses the sufferer’s prayer to show the humiliation Jesus endured even in the handling of his clothes.",
+    "The silent servant":"The official’s question about the servant becomes Philip’s starting point for explaining Jesus.",
+    "Bearing our suffering":"Matthew sees Jesus’ care for sick people as a way the servant bears human suffering.",
+    "Healing through suffering":"Peter uses the image of healing to describe leaving sin behind and returning to the shepherd.",
+    "At God’s right hand":"Peter uses the royal image to explain what Jesus’ resurrection means for his authority as Lord.",
+    "Signs of restoration":"Jesus invites John’s disciples to recognize God’s promised restoration in the lives of people who can now see, hear and walk."
+  };
+
   function lookup({book,chapter,verse}, translation) {
     if (translation === "LXX") return [];
     const hits = [];
@@ -95,6 +110,10 @@
         } else link.onclick = () => follow({book,chapter,verse});
         add(card,"p",pair[i+2]);
       }
+      if(significance[pair[0]]) {
+        add(card,"strong","Why it matters");
+        add(card,"p",significance[pair[0]]);
+      }
       add(card,"strong","The evidence");
       add(card,"p",pair[5]);
       add(card,"strong","Early church reading");
@@ -105,7 +124,7 @@
       source.target = "_blank";
       source.rel = "noopener noreferrer";
     }
-    add(box,"small","Passages are summarized. Early church writings show how Christians read these texts. They are not independent eyewitness accounts of the events.");
+    add(box,"small","These summaries trace how early Christians read the passages. The church writings document later interpretation rather than eyewitness testimony.");
   }
-  window.DesertBibleProphecy = {lookup,mount};
+  window.DesertBibleProphecy = {lookup,mount,significance};
 })();

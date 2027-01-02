@@ -25,3 +25,20 @@ test("specific parallels, word matches and unexplained links are distinguished",
  assert.match(reason("a","b","the wilderness","in the wilderness"),/shared|share/);
  assert.match(reason("a","b","a tree","a city"),/no specific reason/);
 });
+test("relevance and interpretive limits are separate in either direction",()=>{
+ const {explain}=ctx.window.DBPassageReader;
+ const a=explain("John 19:1","Isaiah 53:5","","");
+ assert.match(a.why,/suffering/);
+ assert.match(a.limit,/quoting/);
+ assert.equal(explain("Isaiah 53:5","John 19:1","","").body,a.body);
+ const match=explain("John 3:16","Romans 5:8","","");
+ assert.match(match.body,/Paul/);
+ assert.match(match.why,/love/);
+ const fallback=explain("x","y","sea","grass");
+ assert.equal(fallback.kind,"Suggested comparison");
+ assert.ok(!fallback.why);
+});
+test("each scoped source in the current library has a relevance note",()=>{
+ const entries=require("../research-data.json").filter(r=>r.sourceReview.status==="scope-checked");
+ for(const item of entries)assert.ok(ctx.window.DBPassageReader.evidence(item.sourceReview.scope),item.id);
+});

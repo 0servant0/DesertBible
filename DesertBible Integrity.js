@@ -269,13 +269,13 @@
 
       make(
         "strong",
-        "A citation is not proof of accuracy.",
+        "How to check a citation",
         note
       );
 
       make(
         "p",
-        "Citation coverage measures the presence of references, not their relevance, authenticity or ability to support a claim. Independent review is still required.",
+        "Open the source and compare its wording with the claim. Check the author, date and context. The percentage above counts listed references only.",
         note
       );
 
@@ -522,7 +522,7 @@
         if (!missing.length) {
           make(
             "p",
-            "No missing fields of this type were detected. This does not establish factual accuracy.",
+            "All records include this field. Accuracy requires a separate review.",
             results,
             "integrity-note"
           );
@@ -647,7 +647,7 @@
 
       make(
         "p",
-        "Coverage gaps identify missing documentation within indexed records. They do not measure complete biblical coverage or determine whether a historical claim is true.",
+        "Use these gaps to find records that need more documentation. A complete record still needs a separate check for accuracy.",
         gaps,
         "integrity-note"
       );

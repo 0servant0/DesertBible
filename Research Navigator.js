@@ -3255,10 +3255,10 @@ function renderInvestigationJourneys(parent) {
       const count=found.length+(found.length===1?" verse":" verses");
       const exact=found[0].words.includes(" "+api.clean(question)+" ");
       state.textContent=valid?"Supporting passages · World English Bible":
-        range && wantsMeaning?"No direct explanation yet. Open a verse and select Literary Lens to explore its context.":
+        range && wantsMeaning?"Read the passage below. Select a verse for Literary Lens and its historical context.":
         range?count+" in this passage":
         exact?"Exact wording · "+count+" in the World English Bible":
-        "No direct answer yet. "+count+" match"+(found.length===1?"es":"")+" your search terms. Read the context before drawing a conclusion.";
+        "Related Scripture · "+count+" match"+(found.length===1?"es":"")+" your search terms. Read the context before drawing a conclusion.";
       let shown=0;
       const list=make("div",null,box);
       const more=button(box,"More verses",()=>append(true));
@@ -3578,7 +3578,7 @@ function renderDiscover() {
 
     make(
       "small",
-      lastVerseScope ? "Reference matches, not independently verified conclusions." : "Keyword matches, not independently verified conclusions.",
+      lastVerseScope ? "These records cite the selected passage or its chapter." : "These records share your search terms. Check the cited evidence in each record.",
       body
     );
 
@@ -4076,7 +4076,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
         const scope={references:[ref],categories:verseTopics[researchState.verseTopic]||[]};
         const direct=scopedVerseRecords(items,scope,counts);
         const chapterMatches=scopedVerseRecords(items,{...scope,chapter:true},counts);
-        make("p",direct.length ? direct.length+" records with overlapping Scripture references in this subject." : chapterMatches.length ? "No verse-specific match. Showing broader chapter connections, not direct evidence for this verse." : "No indexed connections for this subject.",info);
+        make("p",direct.length ? direct.length+" records with overlapping Scripture references in this subject." : chapterMatches.length ? "These records explain the surrounding chapter. Their scope is broader than this verse." : "No indexed connections for this subject.",info);
       }
       make("p",eras.length?"Timeline connections: "+eras.map(era=>era.title).join(" · "):"No explicit timeline-event connection is indexed for this chapter. Explore its textual research below.",info);
       const actions=make("div",null,info);actions.className="db-research-actions";
@@ -4086,7 +4086,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       button(actions,"Explore whole chapter",()=>{researchState.verseTopic=null;researchState.collectionPeriod="";researchState.collectionExpanded.clear();researchState.collectionLimits.clear();researchState.query=ref.book+" "+ref.chapter;researchState.category="";researchState.limit=18;render();});
       if(researchState.verseTopic && connected.length)button(actions,"Explore all linked subjects",()=>openPassageResearch(ref));
       button(actions,"All history",()=>{resetJourneyFilters();render();window.scrollTo({top:0,behavior:"auto"});});
-      make("small","Connections reflect listed Scripture references, not proof of a historical claim. Artwork is illustrative.",info);
+      make("small","Use the Scripture references to trace each record back to the text. Artwork is illustrative.",info);
       const subjects=make("div",null,parent);subjects.className="db-journey-subjects";
       const groups=new Map();[...connected,...broader].forEach(item=>groups.set(item.category,(groups.get(item.category)||0)+1));
       [...groups].sort((a,b)=>b[1]-a[1]).forEach(([name,count])=>button(subjects,name+" · "+count+" chapter-linked",()=>{researchState.verseTopic=null;researchState.collectionPeriod="";researchState.collectionExpanded.clear();researchState.collectionLimits.clear();researchState.category=name;researchState.query=ref.book+" "+ref.chapter;researchState.limit=18;researchState.jumpToResults=true;render();}));
@@ -4355,6 +4355,8 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
       }
       if(doc.scope){
         make("h2","What the source establishes",body);
+        const takeaway=window.DBPassageReader.evidence(doc.scope);
+        if(takeaway && takeaway!==doc.lead) prose(takeaway);
         prose(doc.scope);
       }
       if(doc.limits.length){
@@ -4686,7 +4688,7 @@ const searchTask = search(publicQuery || contextualSearch, scope).catch(error =>
 
       make(
         "p",
-        "Explore categories connected by matching search terms. These connections do not establish historical or theological relationships.",
+        "Follow a search term across subjects to compare how each field uses it. These links are based on matching words.",
         content
       );
 

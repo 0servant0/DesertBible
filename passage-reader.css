@@ -132,3 +132,8 @@
 #dbNavigator.db-reading-paper .db-paper-title:focus-within small::after { background:var(--dbn-gold) }
 #dbNavigator.db-reading-paper .db-research-back { margin-bottom:12px }
 #dbNavigator.db-reading-paper .db-workspace-navigation { margin-bottom:90px }
+
+#dbStudyResearch #researchDetails .db-connection-note { margin:18px 0; padding-inline-start:14px; border-inline-start:2px solid var(--gold) }
+#dbStudyResearch #researchDetails .db-connection-note strong { display:block; color:var(--gold); font:600 15px/1.5 system-ui }
+#dbStudyResearch #researchDetails .db-connection-note small { display:block; font:14px/1.5 system-ui; color:var(--muted) }
+#dbStudyResearch #researchDetails p.db-finding-lead { font:19px/1.6 Georgia,serif; margin-bottom:18px }
