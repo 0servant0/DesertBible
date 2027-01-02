@@ -327,9 +327,11 @@ footer {
  <script defer src="./DesertBible%20Integrity.js?v=5"></script>
 <script defer src="./DesertBible%20Prophecy.js?v=3"></script>
 <link rel="stylesheet" href="./prophecy.css?v=2">
-<script defer src="./Reading%20Context.js?v=2"></script>
-<script defer src="./Passage%20Reader.js?v=2"></script>
-<link rel="stylesheet" href="./passage-reader.css?v=3">
+<script defer src="./Reading%20Context.js?v=3"></script>
+<script defer src="./section-guide.js?v=1"></script>
+<script defer src="./Passage%20Threads.js?v=1"></script>
+<script defer src="./Passage%20Reader.js?v=3"></script>
+<link rel="stylesheet" href="./passage-reader.css?v=4">
 <script defer src="./DesertBible%20Study.js?v=10"></script>
   <script defer src="./DesertBible%20Literary%20Lens.js?v=4"></script>
 <script>
@@ -1807,7 +1809,7 @@ function showBibleVerseResearch(reference) {
   const standard=dbTranslationSelect.value!=="LXX";
   const tools=window.DBPassageReader;
   const inline=new Map();
-  let connections=[];
+  let connections=standard?tools.links(reference):[];
   const grid = make("div", undefined, research);
   grid.className = "categories db-verse-paths";
 
@@ -2573,7 +2575,7 @@ make(
     }),
     crossData.then(data => {
       const refs = data.chapter.content.find(row => Number(row.verse) === verseNumber)?.references || [];
-      connections=tools.references(refs,bookIds,bibleChapterCounts);
+      connections=tools.links(reference,tools.references(refs,bookIds,bibleChapterCounts));
       if(connections.length) paths.get("Cross-references").hidden=false;
     }),
     (standard ? tools.notes(reference,bookIds,getJSON) : Promise.resolve(null)).then(note=>{
@@ -2630,7 +2632,7 @@ make(
   categories.forEach(([key, label]) => {
     const button = make("button", undefined, grid);
     paths.set(key, button);
-    button.hidden = !standard || key !== "Original language";
+    button.hidden = !standard || (key !== "Original language" && !(key==="Cross-references" && connections.length));
     button.setAttribute("aria-label",key);
     button.className = "category";
     button.type = "button";
@@ -2667,7 +2669,12 @@ make(
       if(key==="Cross-references") {
         make("h3",key+" · "+passage,details);
         const reading=make("div",null,details);
-        tools.cross(reading,reference,connections,bookIds,getJSON);
+        make("p","Opening connected passages…",reading);
+        crossData.catch(()=>null).then(()=>{
+          if(!reading.isConnected)return;
+          reading.replaceChildren();
+          tools.cross(reading,reference,connections,bookIds,getJSON);
+        });
         const advanced=make("details",null,details);
         make("summary","Advanced filters, editions & comparison tools",advanced);
         advanced.ontoggle=()=>{

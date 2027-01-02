@@ -137,3 +137,6 @@
 #dbStudyResearch #researchDetails .db-connection-note strong { display:block; color:var(--gold); font:600 15px/1.5 system-ui }
 #dbStudyResearch #researchDetails .db-connection-note small { display:block; font:14px/1.5 system-ui; color:var(--muted) }
 #dbStudyResearch #researchDetails p.db-finding-lead { font:19px/1.6 Georgia,serif; margin-bottom:18px }
+#dbStudyResearch .db-reading-map {margin:16px 0;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);line-height:1.6}
+#dbStudyResearch .db-reading-map summary {cursor:pointer;font:600 15px/1.5 system-ui;padding:10px 0;color:var(--gold)}
+#dbStudyResearch .db-reading-map .db-focus-verse {border-inline-start:3px solid var(--gold);padding-inline-start:12px;font-weight:600}

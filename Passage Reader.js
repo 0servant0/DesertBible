@@ -38,69 +38,130 @@
     ["John 19:1","Isaiah 53:5","Christians read the flogging of Jesus alongside the wounds of Isaiah’s servant.","The servant passage gives Christians a way to understand Jesus’ suffering as suffering on behalf of others.","John 19:1 narrates the flogging without directly quoting Isaiah."]
   ];
 
-  // These are reading aids, distinct from the attributed commentary below.
-  const themes=[
-    [/\b(forgiv\w*|forgave|pardon\w*)\b/,"forgiveness","Look at who grants forgiveness and who receives it. That distinction helps separate a promise of mercy from a call to extend it."],
-    [/\b(resurrection|raised from the dead|rise from the dead|rose from the dead)\b/,"resurrection","Notice whose life is restored or promised. That helps distinguish testimony about an event from hope for the future."],
-    [/\b(eternal life|everlasting life)\b/,"eternal life","Read the words immediately around the promise to see who receives life and how each writer describes it."],
-    [/\b(shepherd\w*|flock|sheep)\b/,"shepherding","The image makes dependence concrete. Look for the person responsible for the flock and what the sheep need."],
-    [/\b(covenant|covenants)\b/,"covenant","Identifying the parties to each covenant clarifies who receives a promise or takes on an obligation."],
-    [/\b(sacrifice\w*|offering\w*)\b/,"offerings","Compare what is offered and why. The purpose of a gift can change the meaning of an otherwise similar act."],
-    [/\b(pray\w*|supplication\w*)\b/,"prayer","The speaker and the request reveal what the people in each passage are seeking from God."],
-    [/\b(love|loves|loved|loving)\b/,"love","The person who loves and the action that follows show what each writer means by love."],
-    [/\b(trust\w*|faith|believ\w*)\b/,"trust","Follow the object of trust in each verse. It helps explain the choices or hopes each writer describes."],
-    [/\b(deliverance|salvation|saved|save|savior)\b/,"deliverance","Identify the danger in each setting. Rescue from an enemy and salvation from sin can use similar vocabulary."],
-    [/\b(kingdom|throne|reign\w*)\b/,"rule and authority","Compare who holds authority and how it is exercised to see the kind of rule each passage describes."],
-    [/\b(wisdom|wise|understanding)\b/,"wisdom","Look for the decision or action shaped by wisdom. This shows what each writer wants the reader to practice."],
-    [/\b(sin|sins|sinner|sinners|transgression\w*)\b/,"sin","Compare the action described with its consequences. This helps identify the particular harm or remedy each writer emphasizes."],
-    [/\b(grace|mercy|merciful)\b/,"grace and mercy","Identify who receives help and what changes for them. That brings the effect of mercy into view."],
-    [/\b(fear|afraid|terrified)\b/,"fear","What prompts the fear matters. The context can distinguish reverence from a response to danger."]
-  ];
-  const ignore=new Set("there their shall them these those whom with will when your were from then into have they this that said says what which also every been some behold come came himself before after because would might should over even away could among things other unto until like made more many against through about went very same therefore yourselves himself again only still being another saying answered having under while toward where every these".split(" "));
-  const words=text=>text.toLowerCase().match(/[a-z]+/g)||[];
-  function excerpt(text,word){
-    const tokens=text.trim().split(/\s+/);
-    const i=tokens.findIndex(t=>words(t).includes(word));
-    return (i>4?"…":"")+tokens.slice(Math.max(0,i-4),i+5).join(" ")+(i+5<tokens.length?"…":"");
+  const chapterMessage={
+    "John 3":"Jesus describes new birth by the Spirit. The promise of life through the Son leads into John the Baptist’s testimony about who Jesus is.",
+    "Romans 5":"Paul begins with peace with God, explains how Christ reconciles enemies, then contrasts death through Adam with life through Christ.",
+    "1 John 4":"The letter connects confessing Jesus Christ come in the flesh with loving others as God has loved us.",
+    "Psalms 23":"The speaker moves from green pastures through a dark valley to a table surrounded by enemies. God’s presence holds those scenes together.",
+    "Philippians 4":"Paul urges the church toward peace and prayer, then describes the contentment he learned through changing circumstances and the help he received.",
+    "John 1":"The Word through whom the world came into being enters human life. The rest of the chapter follows witnesses learning to recognize Jesus.",
+    "Genesis 1":"God brings order and life to the world and entrusts its creatures to human beings made in his image.",
+    "Micah 1":"Micah traces the consequences of rebellion from Samaria to Judah’s towns and mourns as danger reaches Jerusalem.",
+    "John 13":"Jesus washes his disciples’ feet before his departure and calls them to love one another as he has loved them.",
+    "Ruth 2":"Ruth’s search for food brings her to Boaz’s field. Naomi recognizes that the man who protected Ruth is one of their family redeemers.",
+    "Exodus 12":"The instructions for the Passover meal become a way for future generations to remember Israel’s deliverance from Egypt.",
+    "Isaiah 53":"The speakers reconsider the servant’s suffering. They come to see a burden borne on behalf of others.",
+    "John 19":"John follows Jesus from Pilate’s judgment to burial, identifying moments in the crucifixion that he reads as fulfillment of Scripture."
+  };
+  function context(label,end) {
+    const [key,v]=label.split(":");
+    const data=window.DBSections?.[key];
+    if(!data) return;
+    const [sections,notes]=data;
+    const selected=sections.filter(([l,h])=>l<=(end||+v)&&h>=+v);
+    if(!selected.length)return;
+    const [lo,,title]=selected[0],hi=selected.at(-1)[1];
+    const outline=notes.find(([l,h])=>l<=+v&&h>=+v);
+    return {key,lo,hi,title,sections,selected,outline,message:chapterMessage[key]};
   }
-  function explain(a,b,first,second) {
+  const range=(l,h)=>l===h?l:l+"–"+h;
+  function showContext(parent,ref,end,index) {
+    const info=context(ref,end);
+    if(!info)return;
+    const {key,sections,selected,message,outline}=info;
+    const box=add(parent,"div",null,"db-reading-map");
+    for(const [l,h,title] of selected) add(box,"strong",key+":"+range(l,h)+" · "+title);
+    if(message)add(box,"p",message);
+    else if(outline)add(box,"p","“"+outline[2]+"” — Adam Clarke, outline of "+key+":"+range(...outline));
+    const drawer=add(box,"details");
+    add(drawer,"summary","Read "+key+" in context");
+    drawer.ontoggle=()=>{
+      if(!drawer.open||drawer.childElementCount>1)return;
+      for(const [l,h,title] of sections){
+        const part=add(drawer,"details");
+        add(part,"summary",range(l,h)+" · "+title);
+        part.open=selected.some(s=>s[0]===l);
+        for(let n=l;n<=h;n++){
+          const text=index?.byRef.get(key+":"+n)?.text;
+          if(text)add(part,"p",n+"  "+text,n>=+ref.split(":")[1]&&n<=(end||+ref.split(":")[1])?"db-focus-verse":"");
+        }
+      }
+      add(drawer,"small","World English Bible · Berean Standard Bible headings adapted to WEB numbering");
+    };
+  }
+  function links(ref,raw=[]) {
+    const extra=[];
+    for(const {pair,side} of window.DesertBibleProphecy?.lookup(ref)||[]){
+      const [book,chapter,verse,end]=pair[3-side];
+      extra.push({book,chapter,verse,end});
+    }
+    for(const hit of window.DBThreads?.lookup(ref)||[]) extra.push(hit.target);
+    for(const hit of window.DBThreads?.cited(ref)||[]) extra.push(hit.target);
+    for(const [a,b] of [...readings,...window.DesertBibleContext?.paths||[]]){
+      const other=a===label(ref)?b:b===label(ref)?a:null;
+      if(other&&window.DBThreads)extra.push(window.DBThreads.parse(other));
+    }
+    const all=[...raw,...extra];
+    const unique=new Map(all.map(r=>[label(r)+"-"+r.end,r]));
+    const ranked=[...unique.values()].map(r=>{
+      const {priority=0,body}=explain(label(ref),label(r),"","",r.end);
+      return {r,priority,body};
+    });
+    // Keep a specific verse reading, but group repeated pointers to the same study.
+    const studies=new Set();
+    return ranked.sort((a,b)=>b.priority-a.priority ||
+      (a.priority>0 ? (b.r.end-b.r.verse)-(a.r.end-a.r.verse) : 0))
+      .filter(({body,priority})=>{
+        if(priority!==2 && priority!==3)return true;
+        if(studies.has(body))return false;
+        studies.add(body);
+        return true;
+      }).map(x=>x.r);
+  }
+  function explain(a,b,first,second,end) {
     const matches=([x,y])=>x===a&&y===b||y===a&&x===b;
     const pair=readings.find(matches);
-    if(pair) return {body:pair[2],why:pair[3],limit:pair[4]};
+    if(pair) return {priority:4,body:pair[2],why:pair[3],limit:pair[4]};
     const path=window.DesertBibleContext?.paths.find(matches);
-    if(path) return {body:path[2],kind:"Christian reading"};
+
     const passage=a.match(/^(.+) (\d+):(\d+)$/);
     if(passage && window.DesertBibleProphecy) {
       const hits=window.DesertBibleProphecy.lookup({book:passage[1],chapter:+passage[2],verse:+passage[3]});
       for(const {pair,side} of hits) {
-        const [book,ch,start,end]=pair[3-side];
+        const [book,ch,start,last]=pair[3-side];
         const other=b.match(/^(.+) (\d+):(\d+)$/);
-        if(other && other[1]===book && +other[2]===ch && +other[3]>=start && +other[3]<=end)
-          return {body:pair[3]+" "+pair[4],why:window.DesertBibleProphecy.significance?.[pair[0]]||pair[5],kind:"Christian reading"};
+        if(other && other[1]===book && +other[2]===ch && (end||+other[3])>=start && +other[3]<=last)
+          return {priority:3,body:pair[3]+" "+pair[4],why:window.DesertBibleProphecy.significance?.[pair[0]]||pair[5],kind:"Christian reading",limit:pair[5]};
       }
     }
-    const theme=themes.find(([pattern])=>pattern.test(first.toLowerCase())&&pattern.test(second.toLowerCase()));
-    if(theme) {
-      const [pattern,name,why]=theme;
-      const one=first.toLowerCase().match(pattern)[0],two=second.toLowerCase().match(pattern)[0];
-      return {body:a+" reads “"+excerpt(first,words(one)[0])+"” and "+b+" reads “"+excerpt(second,words(two)[0])+"”",why,kind:"Shared theme · "+name};
+    if(passage&&window.DBThreads){
+      const ref=window.DBThreads.parse(a);
+      const intersects=({target:r})=>
+        b.split(":")[0]===r.book+" "+r.chapter && +b.split(":")[1]<=r.end && (end||+b.split(":")[1])>=r.verse;
+      const hit=window.DBThreads.lookup(ref).find(intersects);
+      if(hit)return {priority:2,kind:hit.title+" · Passage comparison",body:hit.body,why:hit.why,limit:"Read together · "+hit.here.replace("-","–")+" and "+hit.there.replace("-","–")};
+      const citation=window.DBThreads.cited(ref).find(intersects);
+      if(citation)return {priority:1.5,kind:"Scripture citation · "+citation.title,
+        body:"The Berean Standard Bible footnote at "+citation.from+" points to "+citation.to.replace("-","–")+".",
+        why:citation.why,limit:citation.note===citation.to.replace("-","–")?null:"BSB source note · "+citation.note};
     }
-    const left=words(first),right=words(second),set=new Set(right);
-    const common=[...new Set(left)].filter(w=>w.length>=4&&!ignore.has(w)&&set.has(w)).sort((x,y)=>y.length-x.length);
-    if(common.length){
-      const word=common[0];
-      return {kind:"Shared wording",body:"The verses share the word “"+word+".” "+a+" reads “"+excerpt(first)+"” and "+b+" reads “"+excerpt(second)+"”",why:"Reading “"+word+"” in each sentence helps you compare how the two writers use it.",limit:"The wording alone does not establish a direct quotation."};
+    if(path)return {priority:1,body:path[2],kind:"Christian reading"};
+    const source=context(a),target=context(b,end);
+    if(source&&target){
+      const left=source.selected.map(s=>s[2]).join(" / ");
+      const right=target.selected.map(s=>s[2]).join(" / ");
+      if(source.key===target.key&&source.lo===target.lo)
+        return {kind:"Within the same passage",body:a+" and "+b+" belong to “"+left+"” ("+source.key+":"+range(source.lo,source.hi)+").",why:source.message};
+      return {kind:"Suggested comparison",body:a+" appears in “"+left+"”. "+b+" appears in “"+right+"”.",limit:"The index suggests this pairing. Its specific significance has not been verified."};
     }
-    const chapter=a.split(":")[0];
-    if(chapter===b.split(":")[0]) return {kind:"Chapter context",body:a+" and "+b+" belong to the same chapter.",why:"Read the verses between them to trace how the passage develops.",limit:"The index gives no specific reason for this pairing."};
     return {kind:"Suggested comparison",body:"OpenBible readers paired "+a+" with "+b+".",limit:"The index gives no specific reason for this pairing."};
   }
   function reason(...args) {
     const result=explain(...args);
     return [result.body,result.why,result.limit].filter(Boolean).join(" ");
   }
-  function renderConnection(parent,a,b,first,second) {
-    const result=explain(a,b,first,second);
+  function renderConnection(parent,a,b,first,second,end,index,showSource=true) {
+    const result=explain(a,b,first,second,end);
     const section=add(parent,"section",null,"db-connection-note");
     add(section,"strong",result.kind||"How they connect");
     add(section,"p",result.body);
@@ -109,6 +170,8 @@
       add(section,"p",result.why);
     }
     if(result.limit) add(section,"small",result.limit);
+    if(showSource)showContext(section,a,null,index);
+    showContext(section,b,end,index);
   }
   const evidenceNotes=[
     [/1QIsa/, "The Great Isaiah Scroll lets readers compare Isaiah’s wording across more than two thousand years of transmission."],
@@ -132,7 +195,7 @@
       if(!row)return null;
       lines.push(row.text);
     }
-    return first&&lines.length?[from,to,first.text,lines.join(" ")]:null;
+    return first&&lines.length?[from,to,first.text,lines.join(" "),+(related.endVerse??related.verse),index]:null;
   }
   function references(raw,ids,counts) {
     const seen=new Set(), result=[];
@@ -185,6 +248,7 @@
     const selected=index.byRef.get(label(ref));
     status.textContent="World English Bible · "+refs.length+" linked passages";
     if(selected) add(parent,"blockquote",selected.text);
+    showContext(parent,label(ref),null,index);
     const list=add(parent,"div");
     const more=add(parent,"button","Read more passages");
     more.type="button";
@@ -203,7 +267,7 @@
         if(lines.length===r.end-r.verse+1) {
           add(article,"blockquote",lines.join(" "));
           if(selected) {
-            renderConnection(article,label(ref),label(r),selected.text,lines.join(" "));
+            renderConnection(article,label(ref),label(r),selected.text,lines.join(" "),r.end,index,false);
           }
         } else add(article,"p","The complete range is unavailable in this edition.");
         const commentary=add(article,"div");
@@ -226,10 +290,12 @@
     more.onclick=next;
     next();
     const footer=add(parent,"footer");
-    add(footer,"p","Connections are editorial comparisons or shared wording. Named notes are historical interpretations of the indicated verse.");
+    add(footer,"p","Passage comparisons are editorial readings. Section headings are from the Berean Standard Bible. Named notes are historical interpretations of the indicated verse.");
     link(footer,"OpenBible.info cross-references via HelloAO","https://www.openbible.info/labs/cross-references/");
     link(footer,"CC BY 4.0 · ranked and grouped","https://creativecommons.org/licenses/by/4.0/");
+    link(footer,"Berean Standard Bible","https://berean.bible/");
+    link(footer,"Adam Clarke’s chapter outlines","https://bible.helloao.org/api/c/adam-clarke/complete.simple.json");
     link(footer,"World English Bible","https://ebible.org/engwebp/");
   }
-  window.DBPassageReader={reason,explain,renderConnection,evidence,connectionInEdition,references,notes,quote,cross};
+  window.DBPassageReader={context,links,reason,explain,renderConnection,evidence,connectionInEdition,references,notes,quote,cross};
 })();

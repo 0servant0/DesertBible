@@ -20,9 +20,9 @@ test("cross references retain ranges and omit duplicates or invalid destinations
  const hits=references([row,row,{...row,verse:19},{...row,chapter:22},{...row,book:"X"}],{John:"JHN"},{John:21});
  assert.equal(hits.length,1);assert.equal(hits[0].end,18);
 });
-test("specific parallels, word matches and unexplained links are distinguished",()=>{
+test("shared words alone do not establish significance",()=>{
  assert.match(reason("John 3:16","Romans 5:8","",""),/Paul/);
- assert.match(reason("a","b","the wilderness","in the wilderness"),/shared|share/);
+ assert.match(reason("a","b","the wilderness","in the wilderness"),/no specific reason/);
  assert.match(reason("a","b","a tree","a city"),/no specific reason/);
 });
 test("relevance and interpretive limits are separate in either direction",()=>{

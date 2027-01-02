@@ -105,6 +105,38 @@
       add(node,"summary",title);
       return node;
     };
+    if(translation!=="LXX" && window.DBThreads) {
+      const hits=window.DBThreads.lookup(ref);
+      for(const hit of window.DBThreads.cited(ref)){
+        if(hits.some(h=>h.target.book===hit.target.book&&h.target.chapter===hit.target.chapter&&h.target.verse<=hit.target.verse&&h.target.end>=hit.target.end))continue;
+        hits.push({...hit,body:"Berean Standard Bible footnote at "+hit.from+" · "+hit.note});
+      }
+      const current=ref.book+" "+ref.chapter+":"+ref.verse;
+      const map=window.DBPassageReader.context(current);
+      if(map) {
+        const panel=row("Passage in context · "+map.title);
+        if(map.message)add(panel,"p",map.message);
+        for(const [lo,hi,title] of map.sections) {
+          const line=add(panel,"p");
+          add(line,lo===map.lo?"strong":"span",lo+(lo===hi?"":"–"+hi)+" · "+title);
+        }
+        add(panel,"small","Berean Standard Bible headings · adapted to WEB numbering");
+      }
+      if(hits.length) {
+        const panel=row("Connected passages · "+hits.length);
+        for(const hit of hits) {
+          const card=add(panel,"article");
+          add(card,"h3",hit.title);
+          add(card,"small",hit.here.replace("-","–")+" · "+hit.there.replace("-","–"));
+          add(card,"p",hit.body);
+          add(card,"strong","Why it matters");
+          add(card,"p",hit.why);
+          const button=add(card,"button","Read "+hit.there.replace("-","–")+" ↗");
+          button.type="button";
+          button.onclick=()=>follow(hit.target);
+        }
+      }
+    }
     const path=pick(ref);
     if (path && translation!=="LXX") {
       const panel=row("Christ connection");
